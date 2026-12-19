@@ -1409,10 +1409,16 @@
       if (host) {
         var h1 = document.querySelector('.hero-names-script');
         if (h1) h1.textContent = host;
+        document.querySelectorAll('.thankyou-names-script, .photo-overlay-names, .footer-names').forEach(function (el) {
+          el.textContent = host;
+        });
       }
       if (date) {
         var dEl = document.querySelector('.hero-date-num');
         if (dEl) dEl.textContent = date.toUpperCase();
+        document.querySelectorAll('.thankyou-date, .photo-overlay-date').forEach(function (el) {
+          el.textContent = date;
+        });
       }
       var slug = params.get('slug');
       var token = params.get('token');
@@ -1434,25 +1440,87 @@
         var vEl = document.querySelector('.hero-date-city');
         if (vEl) vEl.textContent = venue.toUpperCase();
       }
-      // Inject user-uploaded Memory / Pre-Wedding Photos into Hero & Gallery when provided
+      // Directly replace template sample photos (Hero, Love Story, Gallery & Lightbox, Closing) with user-uploaded photos
       var galleryParam = params.get('gallery');
       if (galleryParam) {
         var imgs = galleryParam.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
         if (imgs.length) {
+          var coupleLabel = host || 'Our Wedding';
+          var venueLabel = venue || 'Wedding Celebration';
+
+          // 1. Replace Hero Cover image
           var heroImg = document.querySelector('.hero-img');
-          if (heroImg) heroImg.src = imgs[0];
+          if (heroImg) {
+            heroImg.src = imgs[0];
+            heroImg.alt = coupleLabel + ' Cover Photo';
+          }
+
+          // 2. Replace Love Story couple portrait
+          var storyImg = document.querySelector('img[src*="story_couple"]');
+          if (storyImg) {
+            storyImg.src = imgs[1] || imgs[0];
+            storyImg.alt = coupleLabel + ' Love Story';
+          }
+
+          // 3. Replace Closing Silhouette image
+          var closingImg = document.querySelector('img[src*="closing_silhouette"]');
+          if (closingImg) {
+            closingImg.src = imgs[imgs.length - 1];
+            closingImg.alt = coupleLabel + ' Closing Photo';
+          }
+
+          // 4. Directly replace every .gallery-item card & lightbox data-full inside #gallery, hiding unused sample cards
           var gallerySection = document.getElementById('gallery');
           if (gallerySection) {
-            var customBox = document.createElement('div');
-            customBox.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 18px 22px;';
-            imgs.forEach(function (src) {
-              var im = document.createElement('img');
-              im.src = src;
-              im.alt = 'Couple Memory';
-              im.style.cssText = 'width:100%;height:190px;object-fit:cover;border-radius:14px;border:1px solid rgba(203,162,67,0.45);';
-              customBox.appendChild(im);
+            var cards = Array.prototype.slice.call(gallerySection.querySelectorAll('.gallery-item'));
+            cards.forEach(function (card, idx) {
+              if (idx < imgs.length) {
+                var src = imgs[idx];
+                card.style.display = '';
+                card.setAttribute('data-full', src);
+                card.setAttribute('data-chapter', 'Our Memory Gallery');
+                card.setAttribute('data-title', coupleLabel + ' • Moment ' + (idx + 1));
+                card.setAttribute('data-location', venueLabel);
+                card.setAttribute('data-desc', 'Captured memory from ' + coupleLabel + '.');
+                var cardImg = card.querySelector('img');
+                if (cardImg) {
+                  cardImg.src = src;
+                  cardImg.alt = coupleLabel + ' Memory ' + (idx + 1);
+                }
+                var pill = card.querySelector('.story-pill-badge');
+                if (pill) pill.textContent = venueLabel;
+                var titleEl = card.querySelector('.story-card-title');
+                if (titleEl) titleEl.textContent = 'Moment ' + (idx + 1);
+                var descEl = card.querySelector('.story-card-desc');
+                if (descEl) descEl.textContent = coupleLabel;
+              } else {
+                card.style.display = 'none';
+              }
             });
-            gallerySection.insertBefore(customBox, gallerySection.querySelector('.gallery-grid') || null);
+
+            // Hide empty duo rows and empty chapters so zero sample Kristian & Hatha content remains
+            gallerySection.querySelectorAll('.story-cards-duo').forEach(function (duo) {
+              var visibleInDuo = Array.prototype.some.call(duo.querySelectorAll('.gallery-item'), function (c) {
+                return c.style.display !== 'none';
+              });
+              if (!visibleInDuo) duo.style.display = 'none';
+            });
+
+            var visibleChapterCount = 0;
+            gallerySection.querySelectorAll('.story-chapter-block').forEach(function (block) {
+              var visibleInBlock = Array.prototype.some.call(block.querySelectorAll('.gallery-item'), function (c) {
+                return c.style.display !== 'none';
+              });
+              if (!visibleInBlock) {
+                block.style.display = 'none';
+              } else {
+                visibleChapterCount++;
+                var chTitle = block.querySelector('.chapter-title');
+                if (chTitle && visibleChapterCount === 1) chTitle.textContent = 'Our Wedding Memories';
+                var chLoc = block.querySelector('.chapter-location-tag');
+                if (chLoc) chLoc.innerHTML = '<span class="location-gem">❖</span> ' + venueLabel;
+              }
+            });
           }
         }
       }

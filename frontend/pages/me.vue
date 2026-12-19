@@ -385,17 +385,19 @@
               </div>
             </div>
 
-            <!-- 5. Memory / Pre-Wedding Photos Upload -->
+            <!-- 5. Replace Template Photos (Memory / Pre-Wedding Upload) -->
             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 kh-text">
-                    5. កម្រងរូបភាពអនុស្សាវរីយ៍ &bull; Memory / Pre-Wedding Photos
+                    5. ប្តូររូបភាពក្នុងធៀប &bull; Replace Template Photos
                   </h3>
-                  <p class="text-[11px] text-slate-500">Upload multiple PNG, JPG, or WEBP photos (max 8 MB each).</p>
+                  <p class="text-[11px] text-slate-500">
+                    Your uploaded photos directly replace the template's sample images: #1 Hero Cover, #2 Love Story, Last Closing, and all Gallery cards.
+                  </p>
                 </div>
                 <label class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shadow-sm">
-                  {{ uploadingMemory ? 'Uploading...' : '+ Upload Memory Photos' }}
+                  {{ uploadingMemory ? 'Uploading...' : '+ Upload & Replace Photos' }}
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -406,24 +408,46 @@
                 </label>
               </div>
 
-              <div v-if="orderForm.galleryImages.length" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1">
+              <div v-if="orderForm.galleryImages.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
                 <div
                   v-for="(imgUrl, idx) in orderForm.galleryImages"
                   :key="idx"
-                  class="relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square"
+                  class="relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square group"
                 >
-                  <img :src="imgUrl" alt="Memory photo" class="w-full h-full object-cover" />
+                  <img :src="imgUrl" alt="Template replacement photo" class="w-full h-full object-cover" />
+                  <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-sm">
+                    {{ getPhotoSlotLabel(idx, orderForm.galleryImages.length) }}
+                  </span>
                   <button
                     type="button"
-                    class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
+                    title="Remove photo"
+                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
                     @click="orderForm.galleryImages.splice(idx, 1)"
                   >
                     &times;
                   </button>
+                  <div v-if="orderForm.galleryImages.length > 1" class="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1">
+                    <button
+                      type="button"
+                      :disabled="idx === 0"
+                      class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
+                      @click="moveOrderPhoto(idx, -1)"
+                    >
+                      &larr;
+                    </button>
+                    <button
+                      type="button"
+                      :disabled="idx === orderForm.galleryImages.length - 1"
+                      class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
+                      @click="moveOrderPhoto(idx, 1)"
+                    >
+                      &rarr;
+                    </button>
+                  </div>
                 </div>
               </div>
               <div v-else class="text-center py-4 rounded-xl border border-dashed border-slate-300 text-xs text-slate-400">
-                No memory photos uploaded yet (you can also add or edit photos anytime in Edit / Media).
+                No custom photos uploaded yet — template sample photos will be shown until you upload yours here or in Edit / Media.
               </div>
             </div>
 
@@ -618,6 +642,22 @@ async function submitOrder() {
   } finally {
     creatingOrder.value = false
   }
+}
+
+function getPhotoSlotLabel(idx: number, total: number) {
+  if (idx === 0) return '1. Hero Cover'
+  if (idx === 1) return '2. Love Story'
+  if (idx === total - 1 && total > 2) return `${idx + 1}. Closing`
+  return `${idx + 1}. Gallery`
+}
+
+function moveOrderPhoto(idx: number, delta: number) {
+  const target = idx + delta
+  if (target < 0 || target >= orderForm.galleryImages.length) return
+  const list = orderForm.galleryImages
+  const tmp = list[idx]
+  list[idx] = list[target]
+  list[target] = tmp
 }
 
 async function deleteOrder(ev: EventWithStats) {

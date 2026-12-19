@@ -57,7 +57,20 @@
           {{ hostLine }}
         </h1>
 
-        <p class="text-sm opacity-75 mb-6 kh-text">{{ eventTitle }}</p>
+        <p class="text-sm opacity-75 mb-5 kh-text">{{ eventTitle }}</p>
+
+        <!-- User-Uploaded Hero Cover Photo -->
+        <div
+          v-if="galleryImages && galleryImages.length"
+          class="mb-5 rounded-2xl overflow-hidden border shadow-sm"
+          :style="{ borderColor: `${config.colors.primary}35` }"
+        >
+          <img
+            :src="galleryImages[0]"
+            :alt="`${hostLine} cover photo`"
+            class="w-full h-52 sm:h-60 object-cover"
+          />
+        </div>
 
         <!-- Personalized Guest Box -->
         <div
@@ -107,6 +120,19 @@
           {{ hostLine }}
         </h1>
         <p class="text-sm font-semibold opacity-80 kh-text mb-4">{{ eventTitle }}</p>
+
+        <!-- User-Uploaded Hero Cover Photo -->
+        <div
+          v-if="galleryImages && galleryImages.length"
+          class="mb-5 rounded-2xl overflow-hidden border shadow-sm"
+          :style="{ borderColor: `${config.colors.primary}35` }"
+        >
+          <img
+            :src="galleryImages[0]"
+            :alt="`${hostLine} hero photo`"
+            class="w-full h-56 sm:h-64 object-cover"
+          />
+        </div>
 
         <!-- Parents of Groom & Bride Block (មាតាបិតាទាំងសងខាង) -->
         <div
