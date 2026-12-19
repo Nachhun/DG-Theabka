@@ -185,13 +185,14 @@
               </div>
             </div>
 
-            <!-- Uploaded Photos 3D Flying Orbit Gallery (Click any photo to pop up!) -->
+            <!-- Uploaded Photos 3D Flying Orbit Gallery (Light Pearl & Gold Wedding Style, Click any photo to pop up!) -->
             <div v-if="galleryImages && galleryImages.length" class="space-y-3">
               <PhotoOrbit3D
                 :images="galleryImages"
                 :moments="weddingDetails?.photoMoments || []"
                 title="កម្រងរូបភាពអនុស្សាវរីយ៍ 3D"
                 :accent-color="gold"
+                theme="light-wedding"
                 :compact="compact"
               />
             </div>
@@ -211,8 +212,8 @@
               <div class="text-xs" :style="{ color: goldMuted }">{{ khqrGift?.accountName || hostLine }}</div>
             </div>
 
-            <!-- Native RSVP Slot -->
-            <div v-if="config.sections.rsvp" class="rounded-2xl p-4 border text-left" :style="{ borderColor: `${gold}55` }">
+            <!-- Native RSVP Slot (royal gold themed) -->
+            <div v-if="config.sections.rsvp" class="tl-rsvp-gold rounded-2xl p-4 border text-left" :style="{ borderColor: `${gold}55`, backgroundColor: '#fffdf7' }">
               <slot name="rsvp">
                 <div class="font-moul text-sm text-center mb-1 gold-foil-text">បញ្ជាក់ការចូលរួម &bull; RSVP</div>
                 <p class="text-xs text-center kh-text" :style="{ color: goldMuted }">ភ្ញៀវកិត្តិយសអាចបញ្ជាក់ការចូលរួម និងផ្ញើពាក្យជូនពរនៅទីនេះ។</p>
@@ -328,6 +329,16 @@ const formattedUpperDate = computed(() => {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+.tl-rsvp-gold :deep(h2),
+.tl-rsvp-gold :deep(h3),
+.tl-rsvp-gold :deep(.text-slate-900),
+.tl-rsvp-gold :deep(.text-slate-800) {
+  color: #9a6c0f !important;
+}
+.tl-rsvp-gold :deep(.text-slate-600),
+.tl-rsvp-gold :deep(.text-slate-500) {
+  color: #a47a22 !important;
 }
 .tl-lace-sidebar {
   position: absolute;

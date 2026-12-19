@@ -1,10 +1,15 @@
 <template>
   <div
-    class="orbit-wrapper relative w-full overflow-hidden rounded-3xl border select-none py-8 px-3 sm:py-10"
-    :style="{
-      borderColor: `${accentColor}55`,
-      background: 'radial-gradient(ellipse at 50% 45%, #2b2113 0%, #140f09 55%, #090705 100%)'
-    }"
+    class="orbit-wrapper relative w-full overflow-hidden rounded-3xl border select-none py-6 px-3 sm:py-8"
+    :style="isLight
+      ? {
+          borderColor: `${accentColor}66`,
+          background: 'radial-gradient(ellipse at 50% 32%, #ffffff 0%, #f2fbfa 52%, #fcf3de 100%)'
+        }
+      : {
+          borderColor: `${accentColor}55`,
+          background: 'radial-gradient(ellipse at 50% 45%, #2b2113 0%, #140f09 55%, #090705 100%)'
+        }"
   >
     <!-- Glowing Golden Bokeh & Dust Particles (Deterministic for SSR safety) -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
@@ -17,47 +22,60 @@
           top: dot.top,
           width: dot.size,
           height: dot.size,
-          opacity: dot.opacity,
-          background: 'radial-gradient(circle, rgba(255,224,140,0.95) 0%, rgba(212,175,55,0.2) 60%, transparent 100%)',
+          opacity: isLight ? dot.opacity * 0.75 : dot.opacity,
+          background: isLight
+            ? 'radial-gradient(circle, rgba(212,175,55,0.55) 0%, rgba(62,198,182,0.18) 60%, transparent 100%)'
+            : 'radial-gradient(circle, rgba(255,224,140,0.95) 0%, rgba(212,175,55,0.2) 60%, transparent 100%)',
           animationDelay: dot.delay
         }"
       />
       <!-- Sweeping Golden Orbital Light Trails (SVG) -->
-      <svg viewBox="0 0 600 380" class="absolute inset-0 w-full h-full opacity-55" preserveAspectRatio="none">
+      <svg viewBox="0 0 600 380" class="absolute inset-0 w-full h-full" :class="isLight ? 'opacity-65' : 'opacity-55'" preserveAspectRatio="none">
         <defs>
           <linearGradient id="orbitGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stop-color="#D4AF37" stop-opacity="0" />
-            <stop offset="30%" stop-color="#FDE68A" stop-opacity="0.7" />
-            <stop offset="70%" stop-color="#D4AF37" stop-opacity="0.55" />
+            <stop offset="30%" :stop-color="isLight ? '#C99726' : '#FDE68A'" stop-opacity="0.75" />
+            <stop offset="70%" :stop-color="isLight ? '#3EC6B6' : '#D4AF37'" stop-opacity="0.55" />
             <stop offset="100%" stop-color="#D4AF37" stop-opacity="0" />
           </linearGradient>
         </defs>
-        <ellipse cx="300" cy="195" rx="265" ry="96" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="1.6" transform="rotate(-6 300 195)" />
-        <ellipse cx="300" cy="202" rx="235" ry="82" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="1" stroke-opacity="0.65" transform="rotate(4 300 202)" />
-        <ellipse cx="300" cy="188" rx="285" ry="118" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="0.9" stroke-opacity="0.4" transform="rotate(-11 300 188)" />
+        <ellipse cx="300" cy="245" rx="265" ry="72" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="1.8" transform="rotate(-4 300 245)" />
+        <ellipse cx="300" cy="252" rx="235" ry="58" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="1.1" stroke-opacity="0.7" transform="rotate(3 300 252)" />
+        <ellipse cx="300" cy="238" rx="285" ry="88" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="0.9" stroke-opacity="0.45" transform="rotate(-7 300 238)" />
       </svg>
     </div>
 
     <!-- Optional Section Heading -->
-    <div v-if="title" class="relative z-20 text-center mb-3">
-      <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300/80 mb-0.5">
+    <div v-if="title" class="relative z-20 text-center mb-2">
+      <div
+        class="text-[10px] font-bold uppercase tracking-[0.22em] mb-0.5"
+        :style="{ color: isLight ? '#20998b' : 'rgba(252,211,77,0.85)' }"
+      >
         3D MEMORY GALLERY
       </div>
-      <h2 class="text-lg font-bold font-moulpali text-amber-100">{{ title }}</h2>
+      <h2
+        class="text-lg font-bold font-moulpali"
+        :class="isLight ? 'orbit-gold-title' : 'text-amber-100'"
+      >
+        {{ title }}
+      </h2>
     </div>
 
-    <!-- 3D Perspective Stage -->
+    <!-- 3D Perspective Stage (Hero Portrait elevated cleanly above the lower 3D Orbiting Halo) -->
     <div
-      class="orbit-stage relative mx-auto flex items-center justify-center"
-      :class="compact ? 'h-[310px]' : 'h-[360px] sm:h-[420px]'"
+      class="orbit-stage relative mx-auto flex flex-col items-center justify-start pt-2"
+      :class="compact ? 'h-[330px]' : 'h-[375px] sm:h-[425px]'"
       @mouseenter="isHovered = true"
       @mouseleave="isHovered = false"
     >
-      <!-- Center Featured White-Bordered Hero Portrait (Click to Pop Up) -->
+      <!-- Center Featured Hero Portrait (Bridal Arch in Light Wedding Mode; Click to Pop Up) -->
       <button
         type="button"
-        class="orbit-center-frame relative z-20 bg-white p-1.5 sm:p-2 shadow-2xl transition-all duration-500 cursor-pointer hover:scale-[1.03] focus:outline-none"
-        :class="compact ? 'w-[146px] h-[205px]' : 'w-[170px] h-[238px] sm:w-[205px] sm:h-[285px]'"
+        class="orbit-center-frame relative z-20 bg-white p-1.5 sm:p-2 transition-all duration-500 cursor-pointer hover:scale-[1.03] focus:outline-none"
+        :class="[
+          compact ? 'w-[144px] h-[196px]' : 'w-[166px] h-[226px] sm:w-[196px] sm:h-[266px]',
+          isLight ? 'rounded-t-full rounded-b-2xl border-2 border-[#d4af37]/80 orbit-center-light' : ''
+        ]"
         title="Click to zoom photo"
         @click="openLightbox(activeIndex)"
       >
@@ -65,26 +83,34 @@
           :src="displayPhotos[activeIndex]?.src"
           :alt="displayPhotos[activeIndex]?.title || 'Featured Couple Memory'"
           class="w-full h-full object-cover block"
+          :class="isLight ? 'rounded-t-full rounded-b-xl' : ''"
         />
         <div
           v-if="displayPhotos[activeIndex]?.title"
-          class="absolute inset-x-1.5 bottom-1.5 bg-black/55 backdrop-blur-sm text-amber-100 text-[10px] font-bold px-2 py-1 text-center truncate kh-text"
+          class="absolute inset-x-2 bottom-2 backdrop-blur-sm text-[10px] font-bold px-2 py-0.5 text-center truncate kh-text"
+          :class="isLight ? 'rounded-lg bg-white/88 text-[#8d6310] border border-[#d4af37]/40' : 'bg-black/55 text-amber-100'"
         >
           {{ displayPhotos[activeIndex].title }}
         </div>
       </button>
 
-      <!-- 3D Rotating Ring of Orbiting White-Bordered Photos (Click to Pop Up) -->
+      <!-- 3D Rotating Halo Ring positioned smoothly below the portrait's face so it NEVER blocks the couple -->
       <div
-        class="orbit-ring absolute inset-0 flex items-center justify-center pointer-events-none"
-        :class="{ 'orbit-paused': paused || isHovered || lightboxOpen }"
+        class="orbit-ring absolute inset-x-0 flex items-center justify-center pointer-events-none"
+        :class="[
+          compact ? 'top-[62%] h-[110px]' : 'top-[63%] h-[125px]',
+          { 'orbit-paused': paused || isHovered || lightboxOpen }
+        ]"
       >
         <button
           v-for="(item, idx) in ringPhotos"
           :key="`${item.src}-${idx}`"
           type="button"
-          class="orbit-card pointer-events-auto absolute bg-white p-1 shadow-xl cursor-pointer transition-transform duration-300 hover:brightness-110 focus:outline-none"
-          :class="compact ? 'w-[76px] h-[60px]' : 'w-[88px] h-[68px] sm:w-[106px] sm:h-[80px]'"
+          class="orbit-card pointer-events-auto absolute bg-white p-1 cursor-pointer transition-transform duration-300 hover:brightness-110 focus:outline-none"
+          :class="[
+            compact ? 'w-[74px] h-[56px]' : 'w-[86px] h-[64px] sm:w-[104px] sm:h-[78px]',
+            isLight ? 'rounded-xl border border-[#d4af37]/75 orbit-card-light' : 'rounded-md'
+          ]"
           :style="getOrbitCardStyle(idx, ringPhotos.length)"
           :title="item.title || `View Moment ${idx + 1}`"
           @click="openLightbox(item.originalIndex)"
@@ -94,6 +120,7 @@
             :alt="item.title || `Memory ${idx + 1}`"
             loading="lazy"
             class="w-full h-full object-cover block"
+            :class="isLight ? 'rounded-lg' : 'rounded-sm'"
           />
         </button>
       </div>
@@ -164,28 +191,40 @@
 
     <!-- Bottom Caption & Spin Controls -->
     <div class="relative z-20 mt-2 flex flex-wrap items-center justify-between gap-2 px-3">
-      <div class="text-xs text-amber-100/90 kh-text truncate max-w-[70%]">
-        <span class="font-bold text-amber-300">{{ displayPhotos[activeIndex]?.title || `Moment ${activeIndex + 1}` }}</span>
+      <div
+        class="text-xs kh-text truncate max-w-[65%]"
+        :class="isLight ? 'text-[#8d6310]' : 'text-amber-100/90'"
+      >
+        <span class="font-bold" :style="{ color: isLight ? '#9a6c0f' : '#fcd34d' }">{{ displayPhotos[activeIndex]?.title || `Moment ${activeIndex + 1}` }}</span>
         <span v-if="displayPhotos[activeIndex]?.caption" class="opacity-80"> &mdash; {{ displayPhotos[activeIndex].caption }}</span>
       </div>
       <div class="flex items-center gap-1.5">
         <button
           type="button"
-          class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition"
+          :class="isLight
+            ? 'border-[#d4af37]/60 bg-white/85 text-[#8d6310] hover:bg-amber-50'
+            : 'border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20'"
           @click="prevPhoto"
         >
           &larr;
         </button>
         <button
           type="button"
-          class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition"
+          :class="isLight
+            ? 'border-[#d4af37]/60 bg-white/85 text-[#8d6310] hover:bg-amber-50'
+            : 'border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20'"
           @click="paused = !paused"
         >
           {{ paused ? 'Play 3D' : 'Pause' }}
         </button>
         <button
           type="button"
-          class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition"
+          :class="isLight
+            ? 'border-[#d4af37]/60 bg-white/85 text-[#8d6310] hover:bg-amber-50'
+            : 'border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20'"
           @click="nextPhoto"
         >
           &rarr;
@@ -204,12 +243,16 @@ const props = withDefaults(defineProps<{
   title?: string
   accentColor?: string
   compact?: boolean
+  theme?: 'dark-gold' | 'light-wedding'
 }>(), {
   moments: () => [],
   title: 'កម្រងរូបភាព 3D',
   accentColor: '#D4AF37',
-  compact: false
+  compact: false,
+  theme: 'dark-gold'
 })
+
+const isLight = computed(() => props.theme === 'light-wedding')
 
 const activeIndex = ref(0)
 const paused = ref(false)
@@ -240,8 +283,8 @@ const ringPhotos = computed(() => {
 
 function getOrbitCardStyle(idx: number, total: number) {
   const angle = (360 / Math.max(1, total)) * idx
-  const radius = props.compact ? 155 : 225
-  const yWave = Math.round(Math.sin((angle * Math.PI) / 180) * (props.compact ? 18 : 26))
+  const radius = props.compact ? 150 : 210
+  const yWave = Math.round(Math.sin((angle * Math.PI) / 180) * (props.compact ? 10 : 14))
   return {
     transform: `rotateY(${angle}deg) translateZ(${radius}px) translateY(${yWave}px)`
   }
@@ -303,8 +346,19 @@ const bokehDots = [
   transform-style: preserve-3d;
 }
 
+.orbit-gold-title {
+  background: linear-gradient(135deg, #9a6c0f 0%, #c99726 50%, #8f620d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
 .orbit-center-frame {
   box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 28px rgba(212, 175, 55, 0.25);
+}
+
+.orbit-center-light {
+  box-shadow: 0 16px 36px rgba(184, 134, 24, 0.22), 0 0 24px rgba(62, 198, 182, 0.16);
 }
 
 .orbit-ring {
@@ -321,16 +375,20 @@ const bokehDots = [
   backface-visibility: visible;
 }
 
+.orbit-card-light {
+  box-shadow: 0 10px 24px rgba(141, 99, 16, 0.2), 0 0 12px rgba(212, 175, 55, 0.28);
+}
+
 .orbit-bokeh {
   animation: bokehTwinkle 4.5s ease-in-out infinite;
 }
 
 @keyframes orbitSpin3d {
   from {
-    transform: rotateX(-8deg) rotateY(0deg);
+    transform: rotateX(-14deg) rotateY(0deg);
   }
   to {
-    transform: rotateX(-8deg) rotateY(360deg);
+    transform: rotateX(-14deg) rotateY(360deg);
   }
 }
 
