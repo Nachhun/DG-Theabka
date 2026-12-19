@@ -1,5 +1,29 @@
 <template>
+  <!-- Dedicated Native Nuxt Component: Turquoise Lovebird Classic Card -->
+  <TurquoiseLovebirdCard
+    v-if="config.themeStyle === 'turquoise-lovebird'"
+    :config="config"
+    :event-title="eventTitle"
+    :host-line="hostLine"
+    :wedding-details="weddingDetails"
+    :guest-display-name="guestDisplayName"
+    :event-date="eventDate"
+    :venue-name="venueName"
+    :venue-address="venueAddress"
+    :map-url="mapUrl"
+    :greeting-text="greetingText"
+    :schedule="schedule"
+    :khqr-gift="khqrGift"
+    :gallery-images="galleryImages"
+    :compact="compact"
+  >
+    <template #rsvp>
+      <slot name="rsvp" />
+    </template>
+  </TurquoiseLovebirdCard>
+
   <div
+    v-else
     class="w-full overflow-hidden relative transition-all duration-500"
     :class="[
       compact ? 'rounded-[28px] border-[6px] border-slate-900 shadow-2xl' : 'min-h-screen',

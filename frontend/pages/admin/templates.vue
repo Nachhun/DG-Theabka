@@ -174,6 +174,7 @@
                   <option value="leaf">Botanical Garden Leaf</option>
                   <option value="pastel">Soft Pastel Silk</option>
                   <option value="ocean-curtain-ribbon">Ocean Curtain Azure</option>
+                  <option value="turquoise-lovebird">Turquoise Lovebird Classic</option>
                   <option value="midnight-gala">Midnight Gold Gala</option>
                 </select>
                 <select v-model="form.uiConfig.coverEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">

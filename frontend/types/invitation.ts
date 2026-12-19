@@ -22,7 +22,7 @@ export interface TemplateUiConfig {
     body: string
   }
   ornamentStyle: 'khmer-gold' | 'minimal-line' | 'floral-blush'
-  themeStyle?: 'crimson' | 'wine' | 'ivory' | 'ivory-rose-gold' | 'leaf' | 'pastel' | 'ocean-curtain-ribbon' | 'midnight-gala' | 'royal-emerald'
+  themeStyle?: 'crimson' | 'wine' | 'ivory' | 'ivory-rose-gold' | 'leaf' | 'pastel' | 'ocean-curtain-ribbon' | 'midnight-gala' | 'royal-emerald' | 'turquoise-lovebird'
   coverBadgeText: string
   ctaButtonText: string
   coverEffect?: 'standard' | '3d-door' | 'curtain-ribbon' | 'book-flip' | 'wax-seal' | 'photo-arch' | 'envelope-flap'
