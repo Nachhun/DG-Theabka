@@ -73,60 +73,174 @@
         {{ errorMsg }}
       </p>
 
-      <!-- Users Table -->
-      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
-        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
-          <h2 class="font-extrabold text-slate-900">Registered Users ({{ users.length }})</h2>
+      <!-- Role Filter & Search Bar -->
+      <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition"
+            :class="roleFilter === 'all' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'"
+            @click="roleFilter = 'all'"
+          >
+            All Roles ({{ users.length }})
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition"
+            :class="roleFilter === 'admin' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-800 border-amber-200 hover:bg-amber-50'"
+            @click="roleFilter = 'admin'"
+          >
+            Admins Only ({{ adminUsers.length }})
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-full text-xs font-bold border transition"
+            :class="roleFilter === 'user' ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-blue-800 border-blue-200 hover:bg-blue-50'"
+            @click="roleFilter = 'user'"
+          >
+            Customers / Users ({{ customerUsers.length }})
+          </button>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
-                <th class="px-5 py-3">Name &amp; Email</th>
-                <th class="px-5 py-3">Phone</th>
-                <th class="px-5 py-3">Role</th>
-                <th class="px-5 py-3">Events</th>
-                <th class="px-5 py-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100 text-sm">
-              <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50/60">
-                <td class="px-5 py-3.5">
-                  <div class="font-bold text-slate-900">{{ u.name }}</div>
-                  <div class="text-xs text-slate-500">{{ u.email }}</div>
-                </td>
-                <td class="px-5 py-3.5 text-slate-600">{{ u.phone || '—' }}</td>
-                <td class="px-5 py-3.5">
-                  <span
-                    class="px-2.5 py-1 rounded-full text-xs font-bold"
-                    :class="u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'"
-                  >
-                    {{ u.role.toUpperCase() }}
-                  </span>
-                </td>
-                <td class="px-5 py-3.5 font-semibold text-slate-700">{{ u.eventsCount }}</td>
-                <td class="px-5 py-3.5 text-right space-x-2">
-                  <button
-                    v-if="u.id !== user.id"
-                    type="button"
-                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
-                    @click="toggleRole(u)"
-                  >
-                    Make {{ u.role === 'admin' ? 'User' : 'Admin' }}
-                  </button>
-                  <button
-                    v-if="u.id !== user.id"
-                    type="button"
-                    class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100"
-                    @click="deleteUser(u)"
-                  >
-                    Delete
-                  </button>
-                  <span v-else class="text-xs text-slate-400 font-semibold">Current Admin</span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <input
+          v-model="userSearch"
+          type="text"
+          placeholder="Search name, email, or phone..."
+          class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
+        />
+      </div>
+
+      <div class="space-y-6">
+        <!-- ROLE SECTION 1: ADMINISTRATORS (ADMIN) -->
+        <div
+          v-if="roleFilter === 'all' || roleFilter === 'admin'"
+          class="bg-white rounded-2xl border-2 border-amber-200 overflow-hidden shadow-sm"
+        >
+          <div class="px-5 py-4 bg-amber-50/70 border-b border-amber-200/70 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-700">Role: System Administrators</div>
+              <h2 class="font-extrabold text-slate-900">Admins &amp; Staff ({{ adminUsers.length }})</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">
+              FULL ACCESS
+            </span>
+          </div>
+
+          <div v-if="!adminUsers.length" class="p-6 text-center text-xs text-slate-500">
+            No administrators match your search.
+          </div>
+
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-amber-50/30 text-xs font-bold uppercase text-slate-500 border-b border-amber-100">
+                  <th class="px-5 py-3">Admin Name &amp; Email</th>
+                  <th class="px-5 py-3">Phone</th>
+                  <th class="px-5 py-3">Role</th>
+                  <th class="px-5 py-3">Events</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                <tr v-for="u in adminUsers" :key="u.id" class="hover:bg-amber-50/30">
+                  <td class="px-5 py-3.5">
+                    <div class="font-bold text-slate-900">{{ u.name }}</div>
+                    <div class="text-xs text-slate-500">{{ u.email }}</div>
+                  </td>
+                  <td class="px-5 py-3.5 text-slate-600">{{ u.phone || '—' }}</td>
+                  <td class="px-5 py-3.5">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">
+                      ADMIN
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 font-semibold text-slate-700">{{ u.eventsCount }}</td>
+                  <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                    <button
+                      v-if="u.id !== user.id"
+                      type="button"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      @click="toggleRole(u)"
+                    >
+                      Demote to User
+                    </button>
+                    <button
+                      v-if="u.id !== user.id"
+                      type="button"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100"
+                      @click="deleteUser(u)"
+                    >
+                      Delete
+                    </button>
+                    <span v-else class="text-xs text-amber-700 font-bold">Current Admin</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ROLE SECTION 2: REGISTERED CUSTOMERS / HOSTS (USER) -->
+        <div
+          v-if="roleFilter === 'all' || roleFilter === 'user'"
+          class="bg-white rounded-2xl border-2 border-blue-200/80 overflow-hidden shadow-sm"
+        >
+          <div class="px-5 py-4 bg-blue-50/60 border-b border-blue-200/70 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-blue-700">Role: Registered Wedding Couples / Hosts</div>
+              <h2 class="font-extrabold text-slate-900">Customers &amp; Users ({{ customerUsers.length }})</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-900">
+              STANDARD USER
+            </span>
+          </div>
+
+          <div v-if="!customerUsers.length" class="p-6 text-center text-xs text-slate-500">
+            No customer accounts match your search.
+          </div>
+
+          <div v-else class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-blue-50/25 text-xs font-bold uppercase text-slate-500 border-b border-blue-100">
+                  <th class="px-5 py-3">Customer Name &amp; Email</th>
+                  <th class="px-5 py-3">Phone</th>
+                  <th class="px-5 py-3">Role</th>
+                  <th class="px-5 py-3">Events</th>
+                  <th class="px-5 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                <tr v-for="u in customerUsers" :key="u.id" class="hover:bg-blue-50/25">
+                  <td class="px-5 py-3.5">
+                    <div class="font-bold text-slate-900">{{ u.name }}</div>
+                    <div class="text-xs text-slate-500">{{ u.email }}</div>
+                  </td>
+                  <td class="px-5 py-3.5 text-slate-600">{{ u.phone || '—' }}</td>
+                  <td class="px-5 py-3.5">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-blue-100 text-blue-800">
+                      USER
+                    </span>
+                  </td>
+                  <td class="px-5 py-3.5 font-semibold text-slate-700">{{ u.eventsCount }}</td>
+                  <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                    <button
+                      type="button"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100"
+                      @click="toggleRole(u)"
+                    >
+                      Promote to Admin
+                    </button>
+                    <button
+                      type="button"
+                      class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100"
+                      @click="deleteUser(u)"
+                    >
+                      Delete
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </template>
@@ -151,9 +265,24 @@ useHead({ title: 'Users & MySQL — Admin | DG Invitation' })
 await fetchUser()
 
 const users = ref<AdminUserRow[]>([])
+const roleFilter = ref<'all' | 'admin' | 'user'>('all')
+const userSearch = ref('')
 const dbStatus = ref<DbStatus | null>(null)
 const toast = ref('')
 const errorMsg = ref('')
+
+const filteredUsers = computed(() => {
+  const q = userSearch.value.trim().toLowerCase()
+  if (!q) return users.value
+  return users.value.filter(u =>
+    (u.name || '').toLowerCase().includes(q) ||
+    (u.email || '').toLowerCase().includes(q) ||
+    (u.phone || '').toLowerCase().includes(q)
+  )
+})
+
+const adminUsers = computed(() => filteredUsers.value.filter(u => u.role === 'admin'))
+const customerUsers = computed(() => filteredUsers.value.filter(u => u.role !== 'admin'))
 
 async function loadAll() {
   errorMsg.value = ''
