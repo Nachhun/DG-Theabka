@@ -131,209 +131,297 @@
           </div>
         </div>
 
-        <!-- Middle: Template UI Editor Form -->
-        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h2 class="font-extrabold text-slate-900">
-              {{ editingId ? 'Edit UI Template' : 'Create UI Template' }}
-            </h2>
-            <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
-              <input v-model="form.isActive" type="checkbox" class="rounded text-blue-700" />
-              Published
-            </label>
-          </div>
-
-          <form class="space-y-3.5" @submit.prevent="saveTemplate">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Template Name</label>
-              <input v-model="form.name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+        <!-- Middle: Easy 3-Tab Template Editor Form -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <!-- Header + Published Switch -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h2 class="font-extrabold text-slate-900">
+                  {{ editingId ? 'Edit Template' : 'New Template' }}
+                </h2>
+                <p class="text-[11px] text-slate-500">Pick a preset or fill in 3 quick tabs</p>
+              </div>
+              <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                <input v-model="form.isActive" type="checkbox" class="rounded text-emerald-600" />
+                Published
+              </label>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <!-- 1-Click Style Presets -->
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                1-Click Style Presets
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button
+                  v-for="preset in quickPresets"
+                  :key="preset.key"
+                  type="button"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:border-amber-400 hover:bg-amber-50 hover:text-amber-900 transition"
+                  @click="applyPreset(preset.key)"
+                >
+                  {{ preset.label }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Clean 3-Tab Switcher -->
+            <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-100 text-xs font-bold">
+              <button
+                type="button"
+                class="py-2 rounded-lg transition"
+                :class="editorTab === 'basic' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                @click="editorTab = 'basic'"
+              >
+                1. Basic
+              </button>
+              <button
+                type="button"
+                class="py-2 rounded-lg transition"
+                :class="editorTab === 'design' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                @click="editorTab = 'design'"
+              >
+                2. Design
+              </button>
+              <button
+                type="button"
+                class="py-2 rounded-lg transition"
+                :class="editorTab === 'advanced' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-800'"
+                @click="editorTab = 'advanced'"
+              >
+                3. .ZIP &amp; More
+              </button>
+            </div>
+          </div>
+
+          <form class="space-y-4 flex-1 flex flex-col justify-between" @submit.prevent="saveTemplate">
+            <!-- TAB 1: BASIC INFO & COVER PHOTO -->
+            <div v-if="editorTab === 'basic'" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Template Name *</label>
+                <input
+                  v-model="form.name"
+                  required
+                  placeholder="e.g. Royal Angkor Gold 3D"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none"
+                />
+              </div>
+
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
-                <select v-model="form.category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                <select v-model="form.category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
                   <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
                 </select>
               </div>
+
+              <!-- Visual Cover Photo Uploader -->
+              <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-slate-700">Cover Photo</span>
+                  <label class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer shadow-xs shrink-0">
+                    {{ uploadingThumb ? 'Uploading...' : '+ Upload Photo' }}
+                    <input type="file" accept="image/*" :disabled="uploadingThumb" class="hidden" @change="onUploadThumb" />
+                  </label>
+                </div>
+                <div class="flex items-center gap-3">
+                  <div class="w-16 h-20 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 flex items-center justify-center">
+                    <img
+                      v-if="form.uiConfig.thumbnailUrl"
+                      :src="form.uiConfig.thumbnailUrl"
+                      alt="Cover Preview"
+                      class="w-full h-full object-cover"
+                    />
+                    <span v-else class="text-[10px] text-slate-400 text-center px-1">No photo</span>
+                  </div>
+                  <input
+                    v-model="form.uiConfig.thumbnailUrl"
+                    placeholder="/templates/ba-vanpich-hatha/ba-01.webp"
+                    class="flex-1 min-w-0 px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Base Layout</label>
-                <select v-model="form.layoutKey" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                  <option value="khmer-royal">Khmer Royal</option>
-                  <option value="modern-minimal">Modern Minimal</option>
-                  <option value="romantic-floral">Romantic Floral</option>
-                </select>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
+                <textarea
+                  v-model="form.description"
+                  rows="2"
+                  placeholder="Short description shown on template card..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm resize-y"
+                />
               </div>
             </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Theme Style &amp; Opening Animation</label>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <select v-model="form.uiConfig.themeStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option value="crimson">Khmer Crimson Silk</option>
-                  <option value="wine">Royal Wine Velvet</option>
-                  <option value="royal-emerald">Angkor Emerald Gold</option>
-                  <option value="ivory">Royal Ivory Gold</option>
-                  <option value="ivory-rose-gold">Ivory Rose-Gold</option>
-                  <option value="leaf">Botanical Garden Leaf</option>
-                  <option value="pastel">Soft Pastel Silk</option>
-                  <option value="ocean-curtain-ribbon">Ocean Curtain Azure</option>
-                  <option value="turquoise-lovebird">Turquoise Lovebird Classic</option>
-                  <option value="midnight-gala">Midnight Gold Gala</option>
-                </select>
-                <select v-model="form.uiConfig.coverEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option value="standard">Royal Silk Cover</option>
-                  <option value="3d-door">3D Double Palace Doors</option>
-                  <option value="curtain-ribbon">Silk Curtain &amp; Ribbon</option>
-                  <option value="book-flip">3D Book-Flip Folio</option>
-                  <option value="envelope-flap">3D Envelope Flap</option>
-                  <option value="wax-seal">Wax Seal Photo Arch</option>
-                  <option value="photo-arch">Tall Photo Arch</option>
-                </select>
-                <select v-model="form.uiConfig.galleryStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option value="orbit-3d">Gallery: 3D Orbiting Photo Ring</option>
-                  <option value="ornate-frame">Gallery: Ornate Gold Frame</option>
-                  <option value="polaroid-tape">Gallery: Polaroid Washi Tape</option>
-                  <option value="masonry-arch">Gallery: Arched Portraits</option>
-                  <option value="editorial-grid">Gallery: Editorial Grid</option>
-                </select>
-                <select v-model="form.uiConfig.particleEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option value="gold-petals">Effect: Gold Petals (❖)</option>
-                  <option value="hearts">Effect: Floating Hearts (♥)</option>
-                  <option value="sakura">Effect: Sakura Petals (✿)</option>
-                  <option value="sparkles">Effect: Gold Sparkles (✦)</option>
-                  <option value="none">Effect: None</option>
-                </select>
+            <!-- TAB 2: STYLE, COLORS & TEXT -->
+            <div v-else-if="editorTab === 'design'" class="space-y-3.5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Theme Style</label>
+                  <select v-model="form.uiConfig.themeStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    <option value="crimson">Khmer Crimson Silk</option>
+                    <option value="wine">Royal Wine Velvet</option>
+                    <option value="royal-emerald">Angkor Emerald Gold</option>
+                    <option value="ivory">Royal Ivory Gold</option>
+                    <option value="ivory-rose-gold">Ivory Rose-Gold</option>
+                    <option value="leaf">Botanical Garden Leaf</option>
+                    <option value="pastel">Soft Pastel Silk</option>
+                    <option value="ocean-curtain-ribbon">Ocean Curtain Azure</option>
+                    <option value="turquoise-lovebird">Turquoise Lovebird Classic</option>
+                    <option value="midnight-gala">Midnight Gold Gala</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Opening Animation</label>
+                  <select v-model="form.uiConfig.coverEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    <option value="standard">Royal Silk Cover</option>
+                    <option value="3d-door">3D Double Palace Doors</option>
+                    <option value="curtain-ribbon">Silk Curtain &amp; Ribbon</option>
+                    <option value="book-flip">3D Book-Flip Folio</option>
+                    <option value="envelope-flap">3D Envelope Flap</option>
+                    <option value="wax-seal">Wax Seal Photo Arch</option>
+                    <option value="photo-arch">Tall Photo Arch</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Photo Gallery Style</label>
+                  <select v-model="form.uiConfig.galleryStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    <option value="polaroid-tape">Gold-Taped Polaroid</option>
+                    <option value="orbit-3d">3D Orbiting Photo Ring</option>
+                    <option value="ornate-frame">Ornate Gold Frame</option>
+                    <option value="masonry-arch">Arched Portraits</option>
+                    <option value="editorial-grid">Editorial Grid</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Floating Effect</label>
+                  <select v-model="form.uiConfig.particleEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    <option value="gold-petals">Gold Petals</option>
+                    <option value="hearts">Floating Hearts</option>
+                    <option value="sakura">Sakura Petals</option>
+                    <option value="sparkles">Gold Sparkles</option>
+                    <option value="none">None</option>
+                  </select>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
-              <textarea v-model="form.description" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm resize-y" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Cover Badge Text (Khmer / EN)</label>
-              <input v-model="form.uiConfig.coverBadgeText" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm kh-text" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Open Button Text</label>
-              <input v-model="form.uiConfig.ctaButtonText" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm kh-text" />
-            </div>
-
-            <!-- Custom Full HTML Suite & Thumbnail (for Luxury Templates like Royal Burgundy) -->
-            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
-              <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-900">
-                Full HTML Suite &amp; 3D Card Cover (Optional)
-              </div>
+              <!-- Color Swatches -->
               <div>
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-                  <label class="block text-[11px] font-bold text-slate-700">Custom HTML Template Path</label>
-                  <label class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shrink-0">
-                    {{ uploadingZip ? 'Extracting ZIP...' : '+ Upload .zip Bundle' }}
+                <label class="block text-[11px] font-bold text-slate-600 mb-1.5">Colors</label>
+                <div class="grid grid-cols-5 gap-2">
+                  <label class="text-center text-[10px] font-bold text-slate-500">
+                    <input v-model="form.uiConfig.colors.background" type="color" class="w-full h-8 rounded-lg cursor-pointer" />
+                    BG
+                  </label>
+                  <label class="text-center text-[10px] font-bold text-slate-500">
+                    <input v-model="form.uiConfig.colors.surface" type="color" class="w-full h-8 rounded-lg cursor-pointer" />
+                    Card
+                  </label>
+                  <label class="text-center text-[10px] font-bold text-slate-500">
+                    <input v-model="form.uiConfig.colors.primary" type="color" class="w-full h-8 rounded-lg cursor-pointer" />
+                    Gold
+                  </label>
+                  <label class="text-center text-[10px] font-bold text-slate-500">
+                    <input v-model="form.uiConfig.colors.accent" type="color" class="w-full h-8 rounded-lg cursor-pointer" />
+                    Accent
+                  </label>
+                  <label class="text-center text-[10px] font-bold text-slate-500">
+                    <input v-model="form.uiConfig.colors.text" type="color" class="w-full h-8 rounded-lg cursor-pointer" />
+                    Text
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Heading Font</label>
+                  <select v-model="form.uiConfig.fonts.heading" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                    <option>Moul</option>
+                    <option>Moulpali</option>
+                    <option>Noto Serif Khmer</option>
+                    <option>Great Vibes</option>
+                    <option>Alex Brush</option>
+                    <option>Cormorant Garamond</option>
+                    <option>Playfair Display</option>
+                    <option>Plus Jakarta Sans</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Body Font</label>
+                  <select v-model="form.uiConfig.fonts.body" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                    <option>Kantumruy Pro</option>
+                    <option>Battambang</option>
+                    <option>Noto Sans Khmer</option>
+                    <option>Plus Jakarta Sans</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 gap-2.5">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Cover Badge Text</label>
+                  <input v-model="form.uiConfig.coverBadgeText" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs kh-text" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-600 mb-1">Open Button Text</label>
+                  <input v-model="form.uiConfig.ctaButtonText" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs kh-text" />
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: .ZIP UPLOAD & SECTIONS -->
+            <div v-else class="space-y-3.5">
+              <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="text-xs font-extrabold text-amber-900">Custom HTML .ZIP Suite</div>
+                  <label class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shrink-0">
+                    {{ uploadingZip ? 'Extracting...' : '+ Upload .zip File' }}
                     <input type="file" accept=".zip,application/zip" :disabled="uploadingZip" class="hidden" @change="onUploadTemplateZip" />
                   </label>
                 </div>
                 <input
                   v-model="form.uiConfig.customHtmlUrl"
                   placeholder="/templates/royal-burgundy/index.html"
-                  class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
+                  class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono"
                 />
+                <p class="text-[11px] text-slate-600 leading-relaxed">
+                  Leave empty for native Vue templates, or upload a <code class="px-1 rounded bg-white">.zip</code> bundle (auto-injects <code class="px-1 rounded bg-white break-all">/templates/dg-bridge.js</code>).
+                </p>
               </div>
+
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">3D Card Thumbnail (Upload or URL)</label>
-                <div class="flex gap-1.5">
-                  <input
-                    v-model="form.uiConfig.thumbnailUrl"
-                    placeholder="/templates/royal-burgundy/assets/img/hero_couple.webp"
-                    class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
-                  />
-                  <label class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer shrink-0">
-                    {{ uploadingThumb ? '...' : 'Upload' }}
-                    <input type="file" accept="image/*" :disabled="uploadingThumb" class="hidden" @change="onUploadThumb" />
-                  </label>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Base Layout</label>
+                <select v-model="form.layoutKey" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="khmer-royal">Khmer Royal</option>
+                  <option value="modern-minimal">Modern Minimal</option>
+                  <option value="romantic-floral">Romantic Floral</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Enabled Card Sections</label>
+                <div class="grid grid-cols-2 gap-2 text-xs font-semibold text-slate-700">
+                  <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200"><input v-model="form.uiConfig.sections.envelopeIntro" type="checkbox" /> Opening Cover</label>
+                  <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200"><input v-model="form.uiConfig.sections.countdown" type="checkbox" /> Countdown</label>
+                  <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200"><input v-model="form.uiConfig.sections.schedule" type="checkbox" /> Schedule</label>
+                  <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200"><input v-model="form.uiConfig.sections.googleMap" type="checkbox" /> Google Map</label>
+                  <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200"><input v-model="form.uiConfig.sections.khqrGift" type="checkbox" /> KHQR Gift</label>
+                  <label class="inline-flex items-center gap-1.5 p-2 rounded-xl bg-slate-50 border border-slate-200"><input v-model="form.uiConfig.sections.rsvp" type="checkbox" /> RSVP &amp; Wishes</label>
                 </div>
               </div>
-              <div class="rounded-lg bg-white/80 border border-amber-200 px-2.5 py-2 text-[11px] text-slate-600 space-y-1">
-                <div class="font-bold text-amber-900">Auto Photo &amp; Data Replacement Bridge:</div>
-                <p>Add <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-800">&lt;script src="/templates/dg-bridge.js"&gt;&lt;/script&gt;</code> before <code class="px-1 py-0.5 rounded bg-slate-100">&lt;/body&gt;</code> in any custom HTML template to auto-replace couple names, parents, venue, RSVP, and uploaded photos.</p>
-              </div>
             </div>
 
-            <!-- Color Pickers -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-2">Theme Colors (uiConfig)</label>
-              <div class="grid grid-cols-5 gap-2">
-                <label class="text-center text-[10px] font-bold text-slate-500">
-                  <input v-model="form.uiConfig.colors.background" type="color" class="w-full h-9 rounded-lg cursor-pointer" />
-                  BG
-                </label>
-                <label class="text-center text-[10px] font-bold text-slate-500">
-                  <input v-model="form.uiConfig.colors.surface" type="color" class="w-full h-9 rounded-lg cursor-pointer" />
-                  Card
-                </label>
-                <label class="text-center text-[10px] font-bold text-slate-500">
-                  <input v-model="form.uiConfig.colors.primary" type="color" class="w-full h-9 rounded-lg cursor-pointer" />
-                  Primary
-                </label>
-                <label class="text-center text-[10px] font-bold text-slate-500">
-                  <input v-model="form.uiConfig.colors.accent" type="color" class="w-full h-9 rounded-lg cursor-pointer" />
-                  Accent
-                </label>
-                <label class="text-center text-[10px] font-bold text-slate-500">
-                  <input v-model="form.uiConfig.colors.text" type="color" class="w-full h-9 rounded-lg cursor-pointer" />
-                  Text
-                </label>
-              </div>
+            <!-- Always-Visible Save CTA -->
+            <div class="pt-3 border-t border-slate-100">
+              <button
+                type="submit"
+                :disabled="saving"
+                class="w-full py-3 rounded-xl font-extrabold text-sm text-white shadow-md hover:brightness-110 transition disabled:opacity-50"
+                style="background: linear-gradient(135deg, #c99726 0%, #9a6c0f 100%);"
+              >
+                {{ saving ? 'Saving...' : (editingId ? 'Save Template Changes' : 'Create Template') }}
+              </button>
             </div>
-
-            <!-- Fonts -->
-            <div class="grid grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Heading Font</label>
-                <select v-model="form.uiConfig.fonts.heading" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option>Moul</option>
-                  <option>Moulpali</option>
-                  <option>Noto Serif Khmer</option>
-                  <option>Great Vibes</option>
-                  <option>Alex Brush</option>
-                  <option>Cormorant Garamond</option>
-                  <option>Playfair Display</option>
-                  <option>Plus Jakarta Sans</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Body Font</label>
-                <select v-model="form.uiConfig.fonts.body" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option>Kantumruy Pro</option>
-                  <option>Battambang</option>
-                  <option>Noto Sans Khmer</option>
-                  <option>Plus Jakarta Sans</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Section Toggles -->
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1.5">Enabled Sections</label>
-              <div class="flex flex-wrap gap-3 text-xs font-semibold text-slate-700">
-                <label class="inline-flex items-center gap-1.5"><input v-model="form.uiConfig.sections.envelopeIntro" type="checkbox" /> Envelope</label>
-                <label class="inline-flex items-center gap-1.5"><input v-model="form.uiConfig.sections.countdown" type="checkbox" /> Countdown</label>
-                <label class="inline-flex items-center gap-1.5"><input v-model="form.uiConfig.sections.schedule" type="checkbox" /> Schedule</label>
-                <label class="inline-flex items-center gap-1.5"><input v-model="form.uiConfig.sections.googleMap" type="checkbox" /> Map</label>
-                <label class="inline-flex items-center gap-1.5"><input v-model="form.uiConfig.sections.khqrGift" type="checkbox" /> KHQR Gift</label>
-                <label class="inline-flex items-center gap-1.5"><input v-model="form.uiConfig.sections.rsvp" type="checkbox" /> RSVP</label>
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              :disabled="saving"
-              class="w-full py-2.5 rounded-xl font-bold text-sm bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50"
-            >
-              {{ saving ? 'Saving...' : (editingId ? 'Update Template UI' : 'Create Template UI') }}
-            </button>
           </form>
         </div>
 
@@ -427,8 +515,78 @@ function defaultUiConfig(): TemplateUiConfig {
 }
 
 const BASE_CATEGORIES = ['Khmer Luxury', 'Modern & Global', '3D Door Reveal', 'Wedding', 'Engagement / Birthday', 'Housewarming', 'Corporate']
+const editorTab = ref<'basic' | 'design' | 'advanced'>('basic')
 const loadingTemplates = ref(false)
 const deletingId = ref<string | null>(null)
+
+const quickPresets = [
+  { key: 'khmer-gold', label: 'Khmer Gold 3D' },
+  { key: 'turquoise', label: 'Turquoise Card' },
+  { key: 'rose-envelope', label: 'Rose Envelope' },
+  { key: 'minimal', label: 'Minimal Vogue' },
+  { key: 'midnight-3d', label: 'Midnight 3D Orbit' }
+]
+
+function applyPreset(key: string) {
+  form.uiConfig.customHtmlUrl = ''
+  if (key === 'khmer-gold') {
+    form.category = '3D Door Reveal'
+    form.layoutKey = 'khmer-royal'
+    form.uiConfig.themeStyle = 'crimson'
+    form.uiConfig.coverEffect = '3d-door'
+    form.uiConfig.galleryStyle = 'polaroid-tape'
+    form.uiConfig.particleEffect = 'gold-petals'
+    form.uiConfig.colors = { background: '#2b0912', surface: '#3b0e19', primary: '#d4af37', accent: '#691224', text: '#fff8e7' }
+    form.uiConfig.fonts = { heading: 'Moul', body: 'Kantumruy Pro' }
+    form.uiConfig.coverBadgeText = 'សិរីមង្គលអាពាហ៍ពិពាហ៍ • ROYAL WEDDING'
+    form.uiConfig.ctaButtonText = 'បើកទ្វារធៀបអញ្ជើញ • Open 3D Doors'
+  } else if (key === 'turquoise') {
+    form.category = 'Khmer Luxury'
+    form.layoutKey = 'romantic-floral'
+    form.uiConfig.themeStyle = 'turquoise-lovebird'
+    form.uiConfig.coverEffect = 'standard'
+    form.uiConfig.galleryStyle = 'polaroid-tape'
+    form.uiConfig.particleEffect = 'sparkles'
+    form.uiConfig.colors = { background: '#f0f9f8', surface: '#ffffff', primary: '#3ec6b6', accent: '#b88618', text: '#8d6310' }
+    form.uiConfig.fonts = { heading: 'Great Vibes', body: 'Kantumruy Pro' }
+    form.uiConfig.coverBadgeText = 'WEDDING DAY • សិរីមង្គលអាពាហ៍ពិពាហ៍'
+    form.uiConfig.ctaButtonText = 'បើកធៀបអញ្ជើញ • Open Classic Card'
+  } else if (key === 'rose-envelope') {
+    form.category = 'Modern & Global'
+    form.layoutKey = 'romantic-floral'
+    form.uiConfig.themeStyle = 'ivory-rose-gold'
+    form.uiConfig.coverEffect = 'envelope-flap'
+    form.uiConfig.galleryStyle = 'polaroid-tape'
+    form.uiConfig.particleEffect = 'hearts'
+    form.uiConfig.colors = { background: '#fff5f7', surface: '#ffffff', primary: '#c026d3', accent: '#86198f', text: '#4a154b' }
+    form.uiConfig.fonts = { heading: 'Great Vibes', body: 'Kantumruy Pro' }
+    form.uiConfig.coverBadgeText = 'TOGETHER FOREVER • សិរីមង្គលអាពាហ៍ពិពាហ៍'
+    form.uiConfig.ctaButtonText = 'បើកស្រោមសំបុត្រ • Open Invitation'
+  } else if (key === 'minimal') {
+    form.category = 'Modern & Global'
+    form.layoutKey = 'modern-minimal'
+    form.uiConfig.themeStyle = 'ivory'
+    form.uiConfig.coverEffect = 'photo-arch'
+    form.uiConfig.galleryStyle = 'polaroid-tape'
+    form.uiConfig.particleEffect = 'none'
+    form.uiConfig.colors = { background: '#f8fafc', surface: '#ffffff', primary: '#b88618', accent: '#1e293b', text: '#334155' }
+    form.uiConfig.fonts = { heading: 'Cormorant Garamond', body: 'Kantumruy Pro' }
+    form.uiConfig.coverBadgeText = 'MINIMALIST CELEBRATION'
+    form.uiConfig.ctaButtonText = 'បើកធៀបអញ្ជើញ • Open Invitation'
+  } else if (key === 'midnight-3d') {
+    form.category = '3D Door Reveal'
+    form.layoutKey = 'khmer-royal'
+    form.uiConfig.themeStyle = 'midnight-gala'
+    form.uiConfig.coverEffect = '3d-door'
+    form.uiConfig.galleryStyle = 'orbit-3d'
+    form.uiConfig.particleEffect = 'sparkles'
+    form.uiConfig.colors = { background: '#0b1120', surface: '#111827', primary: '#d4af37', accent: '#1e293b', text: '#fef3c7' }
+    form.uiConfig.fonts = { heading: 'Playfair Display', body: 'Kantumruy Pro' }
+    form.uiConfig.coverBadgeText = 'MIDNIGHT GOLD GALA • 3D SUITE'
+    form.uiConfig.ctaButtonText = 'បើកទ្វារធៀប 3D • Open 3D Suite'
+  }
+  toast.value = `Applied "${quickPresets.find(p => p.key === key)?.label}" preset! Check Live Preview on the right.`
+}
 
 const form = reactive({
   name: '',
