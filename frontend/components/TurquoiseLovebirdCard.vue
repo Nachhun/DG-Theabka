@@ -185,15 +185,12 @@
               </div>
             </div>
 
-            <!-- Uploaded Photos 3D Flying Orbit Gallery (Light Pearl & Gold Wedding Style, Click any photo to pop up!) -->
+            <!-- Uploaded Photos Gold-Taped Polaroid Scrapbook Gallery (Teabka Wedding Style, Click any photo to pop up!) -->
             <div v-if="galleryImages && galleryImages.length" class="space-y-3">
-              <PhotoOrbit3D
+              <PolaroidScrapbookGallery
                 :images="galleryImages"
                 :moments="weddingDetails?.photoMoments || []"
-                title="កម្រងរូបភាពអនុស្សាវរីយ៍ 3D"
-                :accent-color="gold"
-                theme="light-wedding"
-                :compact="compact"
+                title="កម្រងរូបភាពអនុស្សាវរីយ៍"
               />
             </div>
 
