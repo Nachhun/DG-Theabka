@@ -124,10 +124,107 @@
               v-model="orderSearch"
               type="text"
               placeholder="Search order title, host, or venue..."
-              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-600"
             />
           </div>
-          <div class="overflow-x-auto">
+          <!-- Mobile Native Card List (Zero Horizontal Scroll!) -->
+          <div class="md:hidden divide-y divide-slate-100">
+            <div v-for="ev in filteredEvents" :key="`m-${ev.id}`" class="p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="text-[11px] font-mono text-slate-400">#{{ ev.id.slice(-6).toUpperCase() }}</span>
+                  <span
+                    v-if="(ev as any).isPaid"
+                    class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase"
+                  >
+                    PAID &bull; {{ ((ev as any).planCode || 'VIP').toUpperCase() }}
+                  </span>
+                  <span
+                    v-else
+                    class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 uppercase"
+                  >
+                    FREE PREVIEW
+                  </span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 shrink-0 max-w-[150px] truncate">
+                  {{ ev.templateName }}
+                </span>
+              </div>
+
+              <div>
+                <div class="text-sm font-extrabold text-slate-900 kh-text leading-snug">{{ ev.title }}</div>
+                <div class="text-xs text-slate-500 mt-0.5 kh-text">{{ ev.hostLine }} &bull; {{ ev.eventType }}</div>
+              </div>
+
+              <div class="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-600 space-y-0.5">
+                <div class="font-semibold text-slate-800">{{ ev.eventDate.replace('T', ' ') }}</div>
+                <div class="kh-text truncate">{{ ev.venueName }}</div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+                <div class="rounded-lg bg-slate-100 text-slate-700 py-1.5">{{ ev.stats.total }} Guests</div>
+                <div class="rounded-lg bg-amber-50 text-amber-700 py-1.5">{{ ev.stats.sent }} Sent</div>
+                <div class="rounded-lg bg-emerald-50 text-emerald-700 py-1.5">{{ ev.stats.attending }} RSVP</div>
+              </div>
+
+              <!-- Primary Royal Gold Pay KHQR Button on Mobile -->
+              <button
+                v-if="!(ev as any).isPaid"
+                type="button"
+                class="w-full py-2.5 rounded-xl text-xs font-extrabold text-white shadow-sm active:scale-[0.99] transition"
+                style="background: linear-gradient(135deg, #c99726 0%, #9a6c0f 100%);"
+                @click="openCheckout(ev)"
+              >
+                Pay KHQR &amp; Unlock Full Invitation
+              </button>
+
+              <!-- Clean 2-Column Mobile Action Grid -->
+              <div class="grid grid-cols-2 gap-2">
+                <NuxtLink
+                  :to="`/dashboard/events/${ev.id}/guests`"
+                  class="text-center py-2 rounded-xl text-xs font-bold bg-blue-700 text-white"
+                >
+                  Guests &amp; Send
+                </NuxtLink>
+                <NuxtLink
+                  :to="`/dashboard?edit=${ev.id}`"
+                  class="text-center py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-800"
+                >
+                  Edit / Photos
+                </NuxtLink>
+                <a
+                  :href="`/i/${ev.slug}?preview=1`"
+                  target="_blank"
+                  class="text-center py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700"
+                >
+                  View Card
+                </a>
+                <button
+                  type="button"
+                  class="text-center py-2 rounded-xl text-xs font-bold border border-slate-200 text-slate-700"
+                  @click="copyOrderLink(ev)"
+                >
+                  Copy Link
+                </button>
+                <NuxtLink
+                  :to="`/dashboard/events/${ev.id}/checkin`"
+                  class="text-center py-2 rounded-xl text-xs font-bold bg-amber-50 text-amber-800"
+                >
+                  Check-In QR
+                </NuxtLink>
+                <button
+                  type="button"
+                  class="text-center py-2 rounded-xl text-xs font-bold bg-red-50 text-red-700"
+                  @click="deleteOrder(ev)"
+                >
+                  Delete
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Desktop Table View -->
+          <div class="hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">

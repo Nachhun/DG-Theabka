@@ -78,7 +78,70 @@
           <div class="text-base font-extrabold text-slate-800">No orders found</div>
           <p class="text-xs text-slate-500">When customers submit KHQR payment slips from /me, they will appear here for 1-click approval.</p>
         </div>
-        <div v-else class="overflow-x-auto">
+        <!-- Mobile Card List (Zero Horizontal Scroll!) -->
+        <div v-else class="md:hidden divide-y divide-slate-100">
+          <div v-for="ord in orders" :key="`mo-${ord.id}`" class="p-4 space-y-3 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-mono font-extrabold text-slate-900">{{ ord.orderCode }}</span>
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                :class="ord.status === 'paid'
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : ord.status === 'rejected'
+                    ? 'bg-rose-100 text-rose-800'
+                    : 'bg-amber-100 text-amber-800'"
+              >
+                {{ ord.status }}
+              </span>
+            </div>
+
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-0.5 min-w-0">
+                <div class="font-extrabold text-slate-900 kh-text">{{ ord.eventTitle }}</div>
+                <div class="text-slate-600">{{ ord.userName }} &bull; {{ ord.userPhone || ord.userEmail }}</div>
+                <div class="pt-1">
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-extrabold uppercase text-[10px]">
+                    {{ ord.planCode }}
+                  </span>
+                  <span class="ml-1.5 font-extrabold text-sm text-[#9a6c0f]">${{ ord.amountUsd.toFixed(2) }}</span>
+                </div>
+              </div>
+              <button
+                v-if="ord.paymentSlipUrl"
+                type="button"
+                class="w-16 h-16 rounded-xl overflow-hidden border-2 border-amber-300 shrink-0 shadow-xs"
+                @click="previewSlip = ord.paymentSlipUrl"
+              >
+                <img :src="ord.paymentSlipUrl" alt="Bank Slip" class="w-full h-full object-cover" />
+              </button>
+            </div>
+
+            <div v-if="ord.status === 'pending'" class="grid grid-cols-2 gap-2 pt-1">
+              <button
+                type="button"
+                :disabled="busyId === ord.id"
+                class="py-2.5 rounded-xl text-xs font-extrabold bg-emerald-600 text-white disabled:opacity-50"
+                @click="approveOrder(ord)"
+              >
+                {{ busyId === ord.id ? '...' : 'Approve & Unlock' }}
+              </button>
+              <button
+                type="button"
+                :disabled="busyId === ord.id"
+                class="py-2.5 rounded-xl text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 disabled:opacity-50"
+                @click="rejectOrder(ord)"
+              >
+                Reject
+              </button>
+            </div>
+            <div v-else class="text-[11px] text-slate-500">
+              {{ ord.adminNote || 'Processed' }} <span v-if="ord.approvedBy">by {{ ord.approvedBy }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Desktop Table View -->
+        <div v-if="orders.length" class="hidden md:block overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
