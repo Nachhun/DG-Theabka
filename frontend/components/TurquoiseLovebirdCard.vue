@@ -4,10 +4,10 @@
     :class="compact ? 'rounded-[28px] border-[6px] border-slate-900 shadow-2xl' : 'min-h-screen bg-[#f0f9f8]'"
   >
     <div
-      class="mx-auto bg-white min-h-full relative overflow-hidden shadow-xl text-[#111111]"
+      class="mx-auto bg-white min-h-full relative overflow-hidden shadow-xl text-[#8d6310]"
       :class="opened ? 'max-w-lg' : 'max-w-[400px] sm:max-w-[420px]'"
     >
-      <!-- ==================== FRONT COVER (Authentic Classic Turquoise Card Artwork + Live Dynamic Overlays) ==================== -->
+      <!-- ==================== FRONT COVER (Authentic Classic Turquoise & Gold Foil Card Artwork + Live Dynamic Overlays) ==================== -->
       <div
         v-if="config.sections.envelopeIntro && !opened"
         class="relative w-full bg-[#f6feff] flex flex-col items-center"
@@ -15,12 +15,12 @@
         <!-- Personalized Guest Banner at Top -->
         <div
           class="w-full px-4 py-3 text-center border-b"
-          :style="{ backgroundColor: `${teal}18`, borderColor: `${teal}45` }"
+          :style="{ backgroundColor: `${teal}14`, borderColor: `${gold}45` }"
         >
           <div class="text-[10px] font-bold uppercase tracking-[0.14em] leading-tight" :style="{ color: tealDark }">
             សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
           </div>
-          <div class="text-sm sm:text-[15px] font-moul text-slate-900 mt-1.5 leading-relaxed">
+          <div class="text-sm sm:text-[15px] font-moul mt-1.5 leading-relaxed gold-foil-text">
             {{ guestDisplayName }}
           </div>
         </div>
@@ -28,8 +28,8 @@
         <!-- Exact Proportional Card Artwork with Pixel-Aligned Dynamic Text -->
         <div class="relative w-full aspect-[986/1972] select-none overflow-hidden">
           <img
-            :src="heroPhoto ? '/templates/turquoise-lovebird-card/cover-right-photo-slot.jpg' : '/templates/turquoise-lovebird-card/cover-right-clean.jpg'"
-            alt="Turquoise Lovebird Classic Wedding Card"
+            :src="heroPhoto ? '/templates/turquoise-lovebird-card/cover-right-photo-slot.jpg?v=gold' : '/templates/turquoise-lovebird-card/cover-right-clean.jpg?v=gold'"
+            alt="Turquoise & Gold Lovebird Classic Wedding Card"
             class="w-full h-full object-cover block"
           />
 
@@ -38,38 +38,38 @@
             class="absolute flex flex-col items-center justify-center text-center pointer-events-none"
             style="top: 19.8%; left: 37%; width: 43%; height: 14.5%;"
           >
-            <div class="flex items-center justify-center gap-1.5 font-serif text-2xl sm:text-4xl font-bold text-slate-900 leading-none">
+            <div class="flex items-center justify-center gap-1.5 font-serif text-2xl sm:text-4xl font-bold leading-none gold-foil-text">
               <span>{{ monogramParts.first }}</span>
               <span class="font-script-en text-xl sm:text-3xl font-normal" :style="{ color: tealDark }">&amp;</span>
               <span>{{ monogramParts.second }}</span>
             </div>
-            <div class="font-serif text-[10px] sm:text-xs font-bold text-slate-700 mt-1.5 tracking-widest">
+            <div class="font-serif text-[10px] sm:text-xs font-bold mt-1.5 tracking-widest" :style="{ color: goldDark }">
               {{ shortNumericDate }}
             </div>
           </div>
 
-          <!-- 2. Optional User-Uploaded Couple Photo (cleanly replaces silhouette with zero black overlap) -->
+          <!-- 2. Optional User-Uploaded Couple Photo (cleanly replaces silhouette with zero overlap) -->
           <div
             v-if="heroPhoto"
             class="absolute overflow-hidden rounded-t-full rounded-b-2xl border-[2.5px] shadow-lg ring-4 ring-white/95 bg-white"
             style="top: 57.5%; left: 22.5%; width: 32.5%; height: 24.5%;"
-            :style="{ borderColor: teal }"
+            :style="{ borderColor: gold }"
           >
             <img :src="heroPhoto" :alt="hostLine" class="w-full h-full object-cover" />
           </div>
 
-          <!-- 3. Dynamic Groom & Bride Names Beside the Romantic Silhouette -->
+          <!-- 3. Dynamic Groom & Bride Names Beside the Romantic Silhouette / Photo -->
           <div
             class="absolute flex flex-col items-center justify-center text-center px-1 pointer-events-none"
             style="top: 70%; left: 54%; width: 44%; height: 15%;"
           >
-            <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase text-slate-900 leading-tight kh-text">
+            <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase leading-tight kh-text gold-foil-text">
               {{ groomLabel }}
             </div>
-            <div class="font-script-en text-2xl sm:text-3xl text-slate-900 leading-none my-0.5">
+            <div class="font-script-en text-2xl sm:text-3xl leading-none my-0.5" :style="{ color: gold }">
               And
             </div>
-            <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase text-slate-900 leading-tight kh-text">
+            <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase leading-tight kh-text gold-foil-text">
               {{ brideLabel }}
             </div>
           </div>
@@ -79,7 +79,7 @@
             class="absolute flex items-center justify-center text-center pointer-events-none"
             style="top: 85.4%; left: 34%; width: 63%; height: 4%;"
           >
-            <span class="font-serif text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-900">
+            <span class="font-serif text-[10px] sm:text-xs font-bold tracking-widest uppercase" :style="{ color: goldDark }">
               ON {{ formattedUpperDate }}
             </span>
           </div>
@@ -104,13 +104,13 @@
           <div class="rounded-lg border p-5 sm:p-6 text-center space-y-5" :style="{ borderColor: teal }">
             <!-- Header -->
             <div>
-              <div class="font-moul text-lg" :style="{ color: tealDark }">សិរីមង្គលអាពាហ៍ពិពាហ៍</div>
-              <div class="font-script-en text-4xl text-slate-900 mt-1">{{ hostLine }}</div>
-              <div class="text-xs font-semibold text-slate-500 kh-text mt-0.5">{{ eventTitle }}</div>
+              <div class="font-moul text-lg gold-foil-text">សិរីមង្គលអាពាហ៍ពិពាហ៍</div>
+              <div class="font-script-en text-4xl mt-1 gold-foil-text">{{ hostLine }}</div>
+              <div class="text-xs font-semibold kh-text mt-0.5" :style="{ color: goldMuted }">{{ eventTitle }}</div>
             </div>
 
             <!-- Couple Hero Photo if uploaded -->
-            <div v-if="heroPhoto" class="mx-auto max-w-[240px] rounded-t-full rounded-b-2xl overflow-hidden border-[3px] shadow-md" :style="{ borderColor: teal }">
+            <div v-if="heroPhoto" class="mx-auto max-w-[240px] rounded-t-full rounded-b-2xl overflow-hidden border-[3px] shadow-md" :style="{ borderColor: gold }">
               <img :src="heroPhoto" :alt="hostLine" class="w-full h-60 object-cover" />
             </div>
 
@@ -118,30 +118,30 @@
             <div
               v-if="weddingDetails && (weddingDetails.groomFather || weddingDetails.groomMother || weddingDetails.brideFather || weddingDetails.brideMother)"
               class="grid grid-cols-2 gap-3 rounded-2xl p-3.5 border text-xs"
-              :style="{ backgroundColor: `${teal}14`, borderColor: `${teal}66` }"
+              :style="{ backgroundColor: '#fffdf7', borderColor: `${gold}55` }"
             >
               <div class="space-y-0.5">
                 <div class="font-moul text-[11px]" :style="{ color: tealDark }">មាតាបិតាកូនកម្លោះ</div>
-                <div v-if="weddingDetails.groomFather" class="font-bold kh-text">{{ weddingDetails.groomFather }}</div>
-                <div v-if="weddingDetails.groomMother" class="font-bold kh-text">{{ weddingDetails.groomMother }}</div>
+                <div v-if="weddingDetails.groomFather" class="font-bold kh-text" :style="{ color: goldDark }">{{ weddingDetails.groomFather }}</div>
+                <div v-if="weddingDetails.groomMother" class="font-bold kh-text" :style="{ color: goldDark }">{{ weddingDetails.groomMother }}</div>
               </div>
-              <div class="space-y-0.5 border-l pl-2" :style="{ borderColor: `${teal}50` }">
+              <div class="space-y-0.5 border-l pl-2" :style="{ borderColor: `${gold}45` }">
                 <div class="font-moul text-[11px]" :style="{ color: tealDark }">មាតាបិតាកូនក្រមុំ</div>
-                <div v-if="weddingDetails.brideFather" class="font-bold kh-text">{{ weddingDetails.brideFather }}</div>
-                <div v-if="weddingDetails.brideMother" class="font-bold kh-text">{{ weddingDetails.brideMother }}</div>
+                <div v-if="weddingDetails.brideFather" class="font-bold kh-text" :style="{ color: goldDark }">{{ weddingDetails.brideFather }}</div>
+                <div v-if="weddingDetails.brideMother" class="font-bold kh-text" :style="{ color: goldDark }">{{ weddingDetails.brideMother }}</div>
               </div>
             </div>
 
             <!-- Personalized Guest Badge -->
             <div
-              class="inline-block px-4 py-2 rounded-xl border text-sm font-moul"
-              :style="{ backgroundColor: `${teal}18`, borderColor: teal, color: '#111111' }"
+              class="inline-block px-4 py-2 rounded-xl border text-sm font-moul gold-foil-text"
+              :style="{ backgroundColor: '#fffbf0', borderColor: `${gold}80` }"
             >
               ភ្ញៀវកិត្តិយស៖ {{ guestDisplayName }}
             </div>
 
             <!-- Formal Greeting -->
-            <p class="text-xs sm:text-sm leading-relaxed text-slate-700 kh-text">
+            <p class="text-xs sm:text-sm leading-relaxed kh-text" :style="{ color: goldDark }">
               {{ greetingText }}
             </p>
 
@@ -149,10 +149,10 @@
             <div
               v-if="config.sections.googleMap"
               class="rounded-2xl p-4 border-2 border-dashed space-y-1.5"
-              :style="{ borderColor: teal, backgroundColor: '#f7fdfc' }"
+              :style="{ borderColor: gold, backgroundColor: '#fffdf7' }"
             >
-              <div class="text-sm font-extrabold text-slate-900 kh-text">{{ venueName }}</div>
-              <div v-if="venueAddress" class="text-xs text-slate-600 kh-text">{{ venueAddress }}</div>
+              <div class="text-sm font-extrabold kh-text gold-foil-text">{{ venueName }}</div>
+              <div v-if="venueAddress" class="text-xs kh-text" :style="{ color: goldMuted }">{{ venueAddress }}</div>
               <div class="text-xs font-bold kh-text" :style="{ color: tealDark }">
                 {{ weddingDetails?.ceremonyDateKh || formattedUpperDate }}
               </div>
@@ -161,7 +161,8 @@
                   :href="mapUrl"
                   target="_blank"
                   rel="noopener"
-                  class="inline-flex items-center px-5 py-2 rounded-full text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition"
+                  class="inline-flex items-center px-5 py-2 rounded-full text-xs font-bold text-white shadow transition hover:brightness-105"
+                  :style="{ background: `linear-gradient(135deg, ${gold} 0%, ${goldDark} 100%)` }"
                 >
                   បើកផែនទី Google Maps &rarr;
                 </a>
@@ -170,17 +171,17 @@
 
             <!-- Schedule -->
             <div v-if="config.sections.schedule && schedule.length" class="space-y-2 text-left">
-              <div class="font-moul text-sm text-center mb-2" :style="{ color: tealDark }">កម្មវិធីសិរីមង្គល</div>
+              <div class="font-moul text-sm text-center mb-2 gold-foil-text">កម្មវិធីសិរីមង្គល</div>
               <div
                 v-for="(item, idx) in schedule"
                 :key="idx"
                 class="flex items-start gap-2.5 p-2.5 rounded-xl border text-xs"
-                :style="{ borderColor: `${teal}55`, backgroundColor: '#f7fdfc' }"
+                :style="{ borderColor: `${gold}45`, backgroundColor: '#fffdf7' }"
               >
-                <span class="px-2 py-0.5 rounded-md font-bold text-white shrink-0" :style="{ backgroundColor: tealDark }">
+                <span class="px-2 py-0.5 rounded-md font-bold text-white shrink-0" :style="{ backgroundColor: gold }">
                   {{ item.time }}
                 </span>
-                <span class="font-semibold kh-text text-slate-800">{{ item.title }}</span>
+                <span class="font-semibold kh-text" :style="{ color: goldDark }">{{ item.title }}</span>
               </div>
             </div>
 
@@ -190,7 +191,7 @@
                 :images="galleryImages"
                 :moments="weddingDetails?.photoMoments || []"
                 title="កម្រងរូបភាពអនុស្សាវរីយ៍ 3D"
-                :accent-color="teal"
+                :accent-color="gold"
                 :compact="compact"
               />
             </div>
@@ -199,29 +200,29 @@
             <div
               v-if="config.sections.khqrGift && (compact || khqrGift?.enabled)"
               class="rounded-2xl p-4 border text-center space-y-2"
-              :style="{ borderColor: `${teal}70`, backgroundColor: `${teal}0F` }"
+              :style="{ borderColor: `${gold}60`, backgroundColor: '#fffdf7' }"
             >
-              <div class="font-moul text-sm" :style="{ color: tealDark }">ចងដៃឌីជីថល (KHQR)</div>
+              <div class="font-moul text-sm gold-foil-text">ចងដៃឌីជីថល (KHQR)</div>
               <img v-if="khqrGift?.qrImageUrl" :src="khqrGift.qrImageUrl" alt="KHQR" class="w-36 h-36 object-contain mx-auto rounded-xl bg-white p-2 border" />
-              <div v-else class="w-32 h-32 mx-auto rounded-xl bg-white border border-dashed flex items-center justify-center text-xs font-bold" :style="{ borderColor: teal, color: tealDark }">
+              <div v-else class="w-32 h-32 mx-auto rounded-xl bg-white border border-dashed flex items-center justify-center text-xs font-bold" :style="{ borderColor: gold, color: goldDark }">
                 KHQR
               </div>
-              <div class="text-xs font-extrabold">{{ khqrGift?.bankName || 'ABA Bank (KHQR)' }}</div>
-              <div class="text-xs text-slate-600">{{ khqrGift?.accountName || hostLine }}</div>
+              <div class="text-xs font-extrabold" :style="{ color: goldDark }">{{ khqrGift?.bankName || 'ABA Bank (KHQR)' }}</div>
+              <div class="text-xs" :style="{ color: goldMuted }">{{ khqrGift?.accountName || hostLine }}</div>
             </div>
 
             <!-- Native RSVP Slot -->
-            <div v-if="config.sections.rsvp" class="rounded-2xl p-4 border text-left" :style="{ borderColor: `${teal}65` }">
+            <div v-if="config.sections.rsvp" class="rounded-2xl p-4 border text-left" :style="{ borderColor: `${gold}55` }">
               <slot name="rsvp">
-                <div class="font-moul text-sm text-center mb-1" :style="{ color: tealDark }">បញ្ជាក់ការចូលរួម &bull; RSVP</div>
-                <p class="text-xs text-center text-slate-500 kh-text">ភ្ញៀវកិត្តិយសអាចបញ្ជាក់ការចូលរួម និងផ្ញើពាក្យជូនពរនៅទីនេះ។</p>
+                <div class="font-moul text-sm text-center mb-1 gold-foil-text">បញ្ជាក់ការចូលរួម &bull; RSVP</div>
+                <p class="text-xs text-center kh-text" :style="{ color: goldMuted }">ភ្ញៀវកិត្តិយសអាចបញ្ជាក់ការចូលរួម និងផ្ញើពាក្យជូនពរនៅទីនេះ។</p>
               </slot>
             </div>
 
-            <!-- Authentic Black Floral & Lovebird Thank-You Wreath (Left Panel of Classic Card) -->
+            <!-- Authentic Gold Foil Floral & Lovebird Thank-You Wreath (Left Panel of Classic Card) -->
             <div class="mx-auto max-w-xs pt-2">
               <img
-                src="/templates/turquoise-lovebird-card/thankyou-wreath.jpg"
+                src="/templates/turquoise-lovebird-card/thankyou-wreath.jpg?v=gold"
                 alt="សេចក្តីថ្លែងអំណរគុណ"
                 class="w-full h-auto rounded-xl mix-blend-multiply"
               />
@@ -231,7 +232,8 @@
               <button
                 v-if="config.sections.envelopeIntro"
                 type="button"
-                class="text-xs font-bold underline text-slate-500 hover:text-slate-900"
+                class="text-xs font-bold underline hover:opacity-80"
+                :style="{ color: goldMuted }"
                 @click="opened = false"
               >
                 Back to Cover
@@ -283,6 +285,9 @@ watch(() => props.config.sections.envelopeIntro, (v) => { opened.value = !v })
 
 const teal = computed(() => props.config.colors.primary || '#3ec6b6')
 const tealDark = computed(() => '#20998b')
+const gold = '#b88618'
+const goldDark = '#8d6310'
+const goldMuted = '#a47a22'
 
 const heroPhoto = computed(() => (props.galleryImages && props.galleryImages.length ? props.galleryImages[0] : ''))
 
@@ -318,6 +323,12 @@ const formattedUpperDate = computed(() => {
 </script>
 
 <style scoped>
+.gold-foil-text {
+  background: linear-gradient(135deg, #9a6c0f 0%, #c99726 48%, #8f620d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 .tl-lace-sidebar {
   position: absolute;
   top: 0;
