@@ -166,55 +166,72 @@
         </div>
       </div>
 
-      <!-- Collapsible Self-by-Self Greeting Message Template Editor -->
+      <!-- Collapsible Simple Invitation Message Picker (Zero Code Placeholders!) -->
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-6 overflow-hidden">
         <button
           type="button"
           class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50/70 transition"
           @click="showMessageEditor = !showMessageEditor"
         >
-          <div>
+          <div class="min-w-0">
             <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold text-slate-900">
-                Self-by-Self Greeting Message Template
+              <span class="text-sm font-extrabold text-slate-900 kh-text">
+                សារអញ្ជើញភ្ញៀវ &bull; Invitation Message
               </span>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700">
-                Personalization
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">
+                Auto-Personalized
               </span>
             </div>
             <p class="text-xs text-slate-500 mt-0.5 kh-text truncate max-w-2xl">
-              {{ messageTemplateInput }}
+              {{ sampleMessagePreview }}
             </p>
           </div>
           <span class="shrink-0 text-xs font-bold text-blue-700">
-            {{ showMessageEditor ? 'Hide Editor ▲' : 'Edit Template ▼' }}
+            {{ showMessageEditor ? 'Hide ▲' : 'Change Style ▼' }}
           </span>
         </button>
 
-        <div v-if="showMessageEditor" class="px-5 pb-5 pt-2 border-t border-slate-100 space-y-4">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-slate-500">Insert placeholder:</span>
-            <button
-              v-for="tag in placeholders"
-              :key="tag"
-              type="button"
-              class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 hover:bg-blue-50 hover:text-blue-700 transition"
-              @click="insertPlaceholder(tag)"
-            >
-              {{ tag }}
-            </button>
+        <div v-if="showMessageEditor" class="px-5 pb-5 pt-3 border-t border-slate-100 space-y-4">
+          <!-- 1-Click Message Style Cards -->
+          <div>
+            <div class="text-xs font-bold text-slate-700 mb-2 kh-text">
+              1. ជ្រើសរើសរចនាប័ទ្មសារ &bull; Choose a Message Style (Guest Name &amp; Link are added automatically):
+            </div>
+            <div class="grid sm:grid-cols-3 gap-2.5">
+              <button
+                v-for="preset in messagePresets"
+                :key="preset.id"
+                type="button"
+                class="text-left p-3.5 rounded-xl border transition"
+                :class="selectedPresetId === preset.id
+                  ? 'border-blue-600 bg-blue-50/70 ring-2 ring-blue-100'
+                  : 'border-slate-200 bg-white hover:border-slate-300'"
+                @click="applyMessagePreset(preset.id)"
+              >
+                <div class="text-xs font-extrabold text-slate-900 kh-text">{{ preset.label }}</div>
+                <div class="text-[11px] text-slate-500 mt-0.5 kh-text">{{ preset.desc }}</div>
+              </button>
+            </div>
           </div>
 
-          <textarea
-            v-model="messageTemplateInput"
-            rows="3"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm kh-text focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
-            placeholder="សូមគោរពអញ្ជើញ {prefix} {name} ចូលរួមកម្មវិធី {event_title}។ សូមចុចមើលធៀបអញ្ជើញ៖ {invite_url}"
-          />
+          <!-- Optional Extra Closing Note (Plain Text, Zero Code!) -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">
+              2. បន្ថែមពាក្យអរគុណ (ស្រេចចិត្ត) &bull; Optional Closing Note
+            </label>
+            <input
+              v-model="extraClosingNote"
+              type="text"
+              placeholder="e.g. សូមអរគុណទុកជាមុន! ឬ We look forward to seeing you!"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm kh-text focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
+              @input="syncMessageFromSimpleControls"
+            />
+          </div>
 
+          <!-- Live Human-Readable Preview -->
           <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-3.5">
             <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mb-1">
-              Live Sample Preview
+              Preview (What Your Guest Will Receive on Telegram / WhatsApp)
             </div>
             <p class="text-xs text-slate-800 kh-text whitespace-pre-wrap break-words">
               {{ sampleMessagePreview }}
@@ -224,18 +241,11 @@
           <div class="flex items-center justify-end gap-2.5">
             <button
               type="button"
-              class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100"
-              @click="resetDefaultMessageTemplate"
-            >
-              Reset Default
-            </button>
-            <button
-              type="button"
               :disabled="savingMessageTemplate"
-              class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-60 shadow-sm"
+              class="px-5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-60 shadow-sm"
               @click="saveMessageTemplate"
             >
-              {{ savingMessageTemplate ? 'Saving...' : 'Save Message Template' }}
+              {{ savingMessageTemplate ? 'Saving...' : 'Save Message Style' }}
             </button>
           </div>
         </div>
@@ -845,11 +855,44 @@ const loadError = ref('')
 const toast = ref('')
 const toastType = ref<'success' | 'error'>('success')
 
-// Greeting message template editor state
+// Greeting message style picker (no technical placeholders shown to user)
 const showMessageEditor = ref(false)
 const messageTemplateInput = ref(DEFAULT_MESSAGE_TEMPLATE)
 const savingMessageTemplate = ref(false)
-const placeholders = ['{prefix}', '{name}', '{event_title}', '{invite_url}']
+const selectedPresetId = ref<'formal-kh' | 'friendly-kh' | 'formal-en'>('formal-kh')
+const extraClosingNote = ref('')
+
+const messagePresets = [
+  {
+    id: 'formal-kh' as const,
+    label: 'សុភាពផ្លូវការ (Formal Khmer)',
+    desc: 'សម្រាប់ភ្ញៀវកិត្តិយស ចាស់ទុំ និងមិត្តរួមការងារ',
+    base: 'សូមគោរពអញ្ជើញ {prefix} {name} ចូលរួមកម្មវិធី {event_title}។ សូមចុចមើលធៀបអញ្ជើញ៖ {invite_url}'
+  },
+  {
+    id: 'friendly-kh' as const,
+    label: 'ស្និទ្ធស្នាល (Friends)',
+    desc: 'សម្រាប់មិត្តភក្តិ និងបងប្អូនជិតស្និទ្ធ',
+    base: 'សួស្តី {prefix} {name}! សូមអញ្ជើញចូលរួមកម្មវិធី {event_title} ផងណា! ចុចមើលធៀបនៅទីនេះ៖ {invite_url}'
+  },
+  {
+    id: 'formal-en' as const,
+    label: 'English Formal',
+    desc: 'For international guests & English-speaking friends',
+    base: 'Dear {prefix} {name}, you are warmly invited to {event_title}. View your personal invitation: {invite_url}'
+  }
+]
+
+function syncMessageFromSimpleControls() {
+  const preset = messagePresets.find(p => p.id === selectedPresetId.value) || messagePresets[0]
+  const note = extraClosingNote.value.trim()
+  messageTemplateInput.value = note ? `${preset.base}\n${note}` : preset.base
+}
+
+function applyMessagePreset(id: 'formal-kh' | 'friendly-kh' | 'formal-en') {
+  selectedPresetId.value = id
+  syncMessageFromSimpleControls()
+}
 
 // Search & Filters
 const searchQuery = ref('')
