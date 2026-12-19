@@ -142,8 +142,111 @@
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200 bg-white py-5 pb-20 md:pb-5 text-center text-xs text-slate-500">
-      DG Invitation (DG.theabka) &mdash; Premium Digital Wedding &amp; Event Invitations
+    <footer class="border-t border-amber-200/70 bg-gradient-to-b from-white to-[#fffdf7] pt-10 pb-24 md:pb-8 text-slate-600">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-amber-200/50">
+          <!-- Brand Column -->
+          <div class="md:col-span-5 space-y-3">
+            <NuxtLink to="/" class="inline-block">
+              <BrandLogo size="md" />
+            </NuxtLink>
+            <p class="text-xs leading-relaxed text-slate-600 max-w-sm kh-text">
+              ប្រព័ន្ធធៀបការឌីជីថលប្រណីត និងទំនើបសម្រាប់ពិធីមង្គលការ និងកម្មវិធីពិសេសនៅកម្ពុជា។
+              Create personalized 3D &amp; classic digital invitations, manage guest lists, and track RSVPs effortlessly.
+            </p>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="md:col-span-3 space-y-2.5 text-xs">
+            <div class="font-extrabold uppercase tracking-wider text-[#9a6c0f]">Platform</div>
+            <ul class="space-y-2 font-medium">
+              <li>
+                <NuxtLink to="/" class="hover:text-[#9a6c0f] transition">Browse 50+ Templates</NuxtLink>
+              </li>
+              <li>
+                <NuxtLink to="/me" class="hover:text-[#9a6c0f] transition">My Orders &amp; Invitations</NuxtLink>
+              </li>
+              <li>
+                <NuxtLink to="/dashboard" class="hover:text-[#9a6c0f] transition">Host Event Studio</NuxtLink>
+              </li>
+              <li v-if="!user">
+                <NuxtLink to="/register" class="hover:text-[#9a6c0f] transition">Create Free Account</NuxtLink>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Creator & Contact Column (Ouk Chhunna) -->
+          <div class="md:col-span-4 space-y-2.5 text-xs">
+            <div class="font-extrabold uppercase tracking-wider text-[#9a6c0f]">
+              Creator &amp; Contact
+            </div>
+            <div class="rounded-2xl border border-amber-200/70 bg-white/90 p-3.5 shadow-xs space-y-2">
+              <div>
+                <div class="text-sm font-extrabold text-slate-900">Ouk Chhunna</div>
+                <div class="text-[11px] font-medium text-[#20998b]">
+                  Graphic Design Leader &bull; Full-Stack Developer &bull; AI
+                </div>
+              </div>
+              <div class="space-y-1 text-[11px] text-slate-600">
+                <div>
+                  <a href="tel:0965900986" class="hover:text-[#9a6c0f] font-semibold transition">
+                    Tel: 096 590 0986
+                  </a>
+                </div>
+                <div>
+                  <a href="mailto:chhunnaouk168@gmail.com" class="hover:text-[#9a6c0f] font-semibold transition">
+                    Email: chhunnaouk168@gmail.com
+                  </a>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a
+                  href="https://ouk-chhunna-portforlio.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-3 py-1 rounded-full text-[11px] font-bold text-white shadow-xs transition hover:brightness-110"
+                  style="background: linear-gradient(135deg, #c99726 0%, #9a6c0f 100%);"
+                >
+                  Portfolio &rarr;
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/chhunna-ouk-1a195237a"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-200 text-slate-700 hover:border-amber-400 hover:text-[#9a6c0f] transition"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href="https://github.com/oukchhunna"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-slate-200 text-slate-700 hover:border-amber-400 hover:text-[#9a6c0f] transition"
+                >
+                  GitHub
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div>
+            &copy; 2026 <span class="font-bold text-[#9a6c0f]">DG.Theabka</span> &mdash; Digital Wedding &amp; Event Invitations. All rights reserved.
+          </div>
+          <div>
+            Designed &amp; built in Cambodia by
+            <a
+              href="https://ouk-chhunna-portforlio.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-bold text-[#20998b] hover:underline"
+            >
+              Ouk Chhunna
+            </a>
+          </div>
+        </div>
+      </div>
     </footer>
 
     <!-- Mobile App-Style Bottom Navigation Bar -->
