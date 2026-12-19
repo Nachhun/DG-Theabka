@@ -385,6 +385,48 @@
               </div>
             </div>
 
+            <!-- 5. Memory / Pre-Wedding Photos Upload -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 kh-text">
+                    5. កម្រងរូបភាពអនុស្សាវរីយ៍ &bull; Memory / Pre-Wedding Photos
+                  </h3>
+                  <p class="text-[11px] text-slate-500">Upload multiple PNG, JPG, or WEBP photos (max 8 MB each).</p>
+                </div>
+                <label class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shadow-sm">
+                  {{ uploadingMemory ? 'Uploading...' : '+ Upload Memory Photos' }}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    multiple
+                    class="hidden"
+                    @change="onUploadMemoryPhotos"
+                  />
+                </label>
+              </div>
+
+              <div v-if="orderForm.galleryImages.length" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 pt-1">
+                <div
+                  v-for="(imgUrl, idx) in orderForm.galleryImages"
+                  :key="idx"
+                  class="relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square"
+                >
+                  <img :src="imgUrl" alt="Memory photo" class="w-full h-full object-cover" />
+                  <button
+                    type="button"
+                    class="absolute top-1 right-1 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
+                    @click="orderForm.galleryImages.splice(idx, 1)"
+                  >
+                    &times;
+                  </button>
+                </div>
+              </div>
+              <div v-else class="text-center py-4 rounded-xl border border-dashed border-slate-300 text-xs text-slate-400">
+                No memory photos uploaded yet (you can also add or edit photos anytime in Edit / Media).
+              </div>
+            </div>
+
             <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
               <button type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100" @click="showCreateModal = false">
                 Cancel
@@ -447,6 +489,7 @@ const filteredEvents = computed(() => {
 
 const showCreateModal = ref(false)
 const creatingOrder = ref(false)
+const uploadingMemory = ref(false)
 const orderForm = reactive({
   title: 'ពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ សុខ ដារ៉ា & ចន្ទ្រា សុខា',
   hostLine: 'សុខ ដារ៉ា & ចន្ទ្រា សុខា',
@@ -456,6 +499,7 @@ const orderForm = reactive({
   mapUrl: 'https://maps.google.com/?q=Koh+Pich+Phnom+Penh',
   greetingText: 'យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល វិបុលសុខ មហាប្រសើរ ក្នុងពិធីមង្គលការកូនប្រុស កូនស្រី របស់យើងខ្ញុំ។',
   templateId: '',
+  galleryImages: [] as string[],
   weddingDetails: {
     groomName: 'សុខ ដារ៉ា',
     brideName: 'ចន្ទ្រា សុខា',
@@ -520,7 +564,34 @@ function openCreateOrder(preselectTemplateId?: string) {
     ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច'
   }
   orderForm.templateId = preselectTemplateId || templates.value[0]?.id || ''
+  orderForm.galleryImages = []
   showCreateModal.value = true
+}
+
+async function onUploadMemoryPhotos(e: Event) {
+  const input = e.target as HTMLInputElement
+  const files = Array.from(input.files || [])
+  if (!files.length) return
+  uploadingMemory.value = true
+  errorMsg.value = ''
+  try {
+    for (const file of files) {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await $fetch<{ url: string }>('/api/upload', {
+        method: 'POST',
+        body: fd
+      })
+      if (res?.url) {
+        orderForm.galleryImages.push(res.url)
+      }
+    }
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || err?.data?.message || 'Photo upload failed.'
+  } finally {
+    uploadingMemory.value = false
+    input.value = ''
+  }
 }
 
 async function submitOrder() {

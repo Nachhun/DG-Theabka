@@ -1434,6 +1434,28 @@
         var vEl = document.querySelector('.hero-date-city');
         if (vEl) vEl.textContent = venue.toUpperCase();
       }
+      // Inject user-uploaded Memory / Pre-Wedding Photos into Hero & Gallery when provided
+      var galleryParam = params.get('gallery');
+      if (galleryParam) {
+        var imgs = galleryParam.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        if (imgs.length) {
+          var heroImg = document.querySelector('.hero-img');
+          if (heroImg) heroImg.src = imgs[0];
+          var gallerySection = document.getElementById('gallery');
+          if (gallerySection) {
+            var customBox = document.createElement('div');
+            customBox.style.cssText = 'display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 18px 22px;';
+            imgs.forEach(function (src) {
+              var im = document.createElement('img');
+              im.src = src;
+              im.alt = 'Couple Memory';
+              im.style.cssText = 'width:100%;height:190px;object-fit:cover;border-radius:14px;border:1px solid rgba(203,162,67,0.45);';
+              customBox.appendChild(im);
+            });
+            gallerySection.insertBefore(customBox, gallerySection.querySelector('.gallery-grid') || null);
+          }
+        }
+      }
       // Sync RSVP form submissions back to DG Invitation MySQL API when opened via personalized link
       if (slug && token) {
         var rsvpForm = document.getElementById('rsvp-form') || document.querySelector('form');

@@ -412,6 +412,9 @@ const customTemplateSrc = computed(() => {
   if (ev?.weddingDetails?.groomMother) q.set('gm', ev.weddingDetails.groomMother)
   if (ev?.weddingDetails?.brideFather) q.set('bf', ev.weddingDetails.brideFather)
   if (ev?.weddingDetails?.brideMother) q.set('bm', ev.weddingDetails.brideMother)
+  if (Array.isArray(ev?.galleryImages) && ev.galleryImages.length) {
+    q.set('gallery', ev.galleryImages.join(','))
+  }
   return `${url}?${q.toString()}`
 })
 

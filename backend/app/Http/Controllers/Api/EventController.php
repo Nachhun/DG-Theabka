@@ -79,6 +79,8 @@ class EventController extends Controller
                 ['time' => '06:30 PM', 'title' => 'ពិសាភោជនាហារ • Dinner Reception'],
             ],
             'khqr_gift' => $request->input('khqrGift') ?? $request->input('khqr_gift'),
+            'gallery_images' => $request->input('galleryImages') ?? $request->input('gallery_images') ?? [],
+            'bg_music_url' => (string) ($request->input('bgMusicUrl') ?? $request->input('bg_music_url', '')),
             'status' => 'published',
         ]);
 
