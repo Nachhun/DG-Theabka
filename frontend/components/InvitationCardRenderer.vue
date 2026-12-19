@@ -1018,6 +1018,19 @@
         </div>
       </section>
 
+      <!-- Meet The Couple (កូនកម្លោះ & កូនក្រមុំ) + Our Love Story History Timeline (ប្រវត្តិស្នេហា) -->
+      <CoupleStorySections
+        mode="couple-and-story"
+        :images="effectiveGalleryImages"
+        :moments="weddingDetails?.photoMoments || []"
+        :host-line="hostLine"
+        :wedding-details="weddingDetails"
+        :dark-mode="isDarkTheme"
+        :accent-color="goldAccent"
+        :secondary-color="config.colors.primary"
+        :surface-bg="config.colors.surface"
+      />
+
       <!-- Venue & Shimmering Google Maps Button -->
       <section
         v-if="config.sections.googleMap"
@@ -1069,7 +1082,7 @@
       </section>
 
       <section
-        v-else-if="galleryImages && galleryImages.length"
+        v-else-if="effectiveGalleryImages.length"
         class="inv-reveal rounded-3xl p-6 shadow-xl border"
         :style="innerCardStyle"
       >
@@ -1078,7 +1091,7 @@
         </h2>
         <div class="grid grid-cols-2 gap-4">
           <div
-            v-for="(img, i) in galleryImages"
+            v-for="(img, i) in effectiveGalleryImages"
             :key="i"
             :class="[
               galleryStyle === 'polaroid-tape'
@@ -1090,7 +1103,7 @@
               :src="img"
               :alt="weddingDetails?.photoMoments?.[i]?.title || `Moment ${i + 1}`"
               loading="lazy"
-              class="w-full object-cover"
+              class="w-full object-cover object-top"
               :class="[
                 galleryStyle === 'polaroid-tape' ? 'h-36 rounded-sm' : '',
                 galleryStyle === 'masonry-arch' ? 'h-44 rounded-t-full rounded-b-xl border-2' : '',
@@ -1109,6 +1122,17 @@
           </div>
         </div>
       </section>
+
+      <!-- Romantic Closing Portrait Banner -->
+      <CoupleStorySections
+        mode="closing-banner"
+        :images="effectiveGalleryImages"
+        :moments="weddingDetails?.photoMoments || []"
+        :host-line="hostLine"
+        :wedding-details="weddingDetails"
+        :dark-mode="isDarkTheme"
+        :accent-color="goldAccent"
+      />
 
       <!-- Background Music Floating Toggle -->
       <div v-if="bgMusicUrl" class="fixed bottom-5 right-5 z-50">

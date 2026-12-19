@@ -190,6 +190,18 @@
               </div>
             </div>
 
+            <!-- Meet The Couple + Our Love Story History Timeline -->
+            <CoupleStorySections
+              mode="couple-and-story"
+              :images="effectiveGallery"
+              :moments="weddingDetails?.photoMoments || []"
+              :host-line="hostLine"
+              :wedding-details="weddingDetails"
+              :accent-color="gold"
+              :secondary-color="tealDark"
+              surface-bg="#ffffff"
+            />
+
             <!-- Uploaded Photos Gold-Taped Polaroid Scrapbook Gallery (Teabka Wedding Style, Click any photo to pop up!) -->
             <div v-if="effectiveGallery.length" class="space-y-3">
               <PolaroidScrapbookGallery
@@ -198,6 +210,16 @@
                 title="កម្រងរូបភាពអនុស្សាវរីយ៍"
               />
             </div>
+
+            <!-- Romantic Closing Sunset Portrait Banner -->
+            <CoupleStorySections
+              mode="closing-banner"
+              :images="effectiveGallery"
+              :moments="weddingDetails?.photoMoments || []"
+              :host-line="hostLine"
+              :wedding-details="weddingDetails"
+              :accent-color="gold"
+            />
 
             <!-- KHQR Digital Gift -->
             <div
