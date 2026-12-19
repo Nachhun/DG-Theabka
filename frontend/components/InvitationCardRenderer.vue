@@ -108,6 +108,28 @@
         </h1>
         <p class="text-sm font-semibold opacity-80 kh-text mb-4">{{ eventTitle }}</p>
 
+        <!-- Parents of Groom & Bride Block (មាតាបិតាទាំងសងខាង) -->
+        <div
+          v-if="weddingDetails && (weddingDetails.groomFather || weddingDetails.groomMother || weddingDetails.brideFather || weddingDetails.brideMother)"
+          class="grid grid-cols-2 gap-3 text-xs rounded-2xl p-4 mb-5 border text-center"
+          :style="{ backgroundColor: config.colors.background, borderColor: `${config.colors.primary}25` }"
+        >
+          <div class="space-y-1">
+            <div class="font-extrabold uppercase tracking-wide opacity-75 kh-text" :style="{ color: config.colors.primary }">
+              មាតាបិតាកូនកម្លោះ
+            </div>
+            <div v-if="weddingDetails.groomFather" class="font-bold kh-text">{{ weddingDetails.groomFather }}</div>
+            <div v-if="weddingDetails.groomMother" class="font-bold kh-text">{{ weddingDetails.groomMother }}</div>
+          </div>
+          <div class="space-y-1">
+            <div class="font-extrabold uppercase tracking-wide opacity-75 kh-text" :style="{ color: config.colors.primary }">
+              មាតាបិតាកូនក្រមុំ
+            </div>
+            <div v-if="weddingDetails.brideFather" class="font-bold kh-text">{{ weddingDetails.brideFather }}</div>
+            <div v-if="weddingDetails.brideMother" class="font-bold kh-text">{{ weddingDetails.brideMother }}</div>
+          </div>
+        </div>
+
         <div
           class="inline-block rounded-xl px-4 py-2 text-sm font-bold kh-text mb-4"
           :style="{ backgroundColor: `${config.colors.primary}15`, color: config.colors.accent }"
@@ -122,6 +144,9 @@
         <!-- Live Countdown + Event Date -->
         <div v-if="config.sections.countdown" class="mt-5 pt-5 border-t" :style="{ borderColor: `${config.colors.primary}20` }">
           <div class="text-xs uppercase tracking-wider opacity-65 mb-1">Event Date &amp; Time</div>
+          <div v-if="weddingDetails?.ceremonyDateKh" class="text-sm font-bold mb-1 kh-text" :style="{ color: config.colors.accent }">
+            {{ weddingDetails.ceremonyDateKh }}
+          </div>
           <div class="text-sm font-bold mb-3" :style="{ color: config.colors.primary }">
             {{ formattedDate }}
           </div>
@@ -303,12 +328,13 @@
 </template>
 
 <script setup lang="ts">
-import type { TemplateUiConfig, EventScheduleItem, KhqrGiftInfo } from '~/types/invitation'
+import type { TemplateUiConfig, EventScheduleItem, KhqrGiftInfo, WeddingDetails } from '~/types/invitation'
 
 const props = withDefaults(defineProps<{
   config: TemplateUiConfig
   eventTitle?: string
   hostLine?: string
+  weddingDetails?: WeddingDetails | null
   guestDisplayName?: string
   eventDate?: string
   venueName?: string
@@ -323,6 +349,7 @@ const props = withDefaults(defineProps<{
 }>(), {
   eventTitle: 'ពិធីមង្គលការ សុខា & ដារ៉ា',
   hostLine: 'Sokha & Dara',
+  weddingDetails: null,
   guestDisplayName: 'លោក សុខ ដារ៉ា',
   eventDate: '2026-12-27T17:00',
   venueName: 'Grand Ballroom, Koh Pich',

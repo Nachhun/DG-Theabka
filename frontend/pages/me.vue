@@ -270,50 +270,127 @@
         </div>
       </div>
 
-      <!-- Create New Order / Event Modal -->
+      <!-- Create New Order / Event Modal (Full Cambodian Wedding Details Pre-Filled) -->
       <div
         v-if="showCreateModal"
         class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         @click.self="showCreateModal = false"
       >
-        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 my-auto">
-          <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-            <h2 class="text-lg font-extrabold text-slate-900">Create New Invitation Order</h2>
-            <button type="button" class="text-slate-400 hover:text-slate-700 font-bold" @click="showCreateModal = false">&times;</button>
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 sm:p-7 my-auto">
+          <div class="flex items-start justify-between pb-4 border-b border-slate-100 mb-5">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Ready-to-Edit Template Information</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-0.5 kh-text">Create New Invitation Order (បង្កើតធៀបអញ្ជើញថ្មី)</h2>
+              <p class="text-xs text-slate-500 mt-0.5 kh-text">Template text is pre-filled — simply update the Groom, Bride, Parents, Ceremony Date, and Location.</p>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold" @click="showCreateModal = false">&times;</button>
           </div>
 
-          <form class="space-y-4" @submit.prevent="submitOrder">
+          <form class="space-y-5" @submit.prevent="submitOrder">
+            <!-- 1. Couple Info -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 kh-text">
+                1. ព័ត៌មានគូស្វាមីភរិយា &bull; Groom &amp; Bride
+              </h3>
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Groom Name (ឈ្មោះកូនកម្លោះ) *</label>
+                  <input v-model="orderForm.weddingDetails.groomName" required placeholder="e.g. សុខ ដារ៉ា" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Bride Name (ឈ្មោះកូនក្រមុំ) *</label>
+                  <input v-model="orderForm.weddingDetails.brideName" required placeholder="e.g. ចន្ទ្រា សុខា" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Event Title (ចំណងជើងកម្មវិធី) *</label>
+                  <input v-model="orderForm.title" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Parents Info -->
+            <div class="rounded-2xl bg-amber-50/60 border border-amber-200/80 p-4 space-y-3.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-900 kh-text">
+                2. ព័ត៌មានមាតាបិតាទាំងសងខាង &bull; Parents Information
+              </h3>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <!-- Groom's Parents -->
+                <div class="space-y-3 bg-white rounded-xl p-3.5 border border-amber-200/70">
+                  <div class="text-xs font-extrabold text-amber-800 kh-text">មាតាបិតាកូនកម្លោះ (Groom's Parents)</div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Father Name (ឪពុក កូនកម្លោះ)</label>
+                    <input v-model="orderForm.weddingDetails.groomFather" placeholder="លោក ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm kh-text" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Mother Name (ម្តាយ កូនកម្លោះ)</label>
+                    <input v-model="orderForm.weddingDetails.groomMother" placeholder="លោកស្រី ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm kh-text" />
+                  </div>
+                </div>
+
+                <!-- Bride's Parents -->
+                <div class="space-y-3 bg-white rounded-xl p-3.5 border border-amber-200/70">
+                  <div class="text-xs font-extrabold text-amber-800 kh-text">មាតាបិតាកូនក្រមុំ (Bride's Parents)</div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Father Name (ឪពុក កូនក្រមុំ)</label>
+                    <input v-model="orderForm.weddingDetails.brideFather" placeholder="លោក ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm kh-text" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Mother Name (ម្តាយ កូនក្រមុំ)</label>
+                    <input v-model="orderForm.weddingDetails.brideMother" placeholder="លោកស្រី ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm kh-text" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Ceremony Date & Location -->
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3.5">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 kh-text">
+                3. កាលបរិច្ឆេទ និងទីតាំងកម្មវិធី &bull; Date of Ceremony &amp; Location
+              </h3>
+              <div class="grid sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ceremony Date &amp; Time *</label>
+                  <input v-model="orderForm.eventDate" type="datetime-local" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Ceremony Date Text (ថ្ងៃខែឆ្នាំពិធី)</label>
+                  <input v-model="orderForm.weddingDetails.ceremonyDateKh" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Venue Name (ទីតាំងកម្មវិធី) *</label>
+                  <input v-model="orderForm.venueName" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Full Location Address (អាសយដ្ឋាន)</label>
+                  <input v-model="orderForm.venueAddress" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Google Maps Link</label>
+                  <input v-model="orderForm.mapUrl" type="url" placeholder="https://maps.google.com/?q=..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Template & Formal Greeting -->
             <div class="grid sm:grid-cols-2 gap-3.5">
               <div class="sm:col-span-2">
-                <label class="block text-xs font-bold text-slate-700 mb-1">Event Title *</label>
-                <input v-model="orderForm.title" required placeholder="e.g. ពិធីមង្គលការ សុខា & ដារ៉ា" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm kh-text" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Host / Couple Name</label>
-                <input v-model="orderForm.hostLine" placeholder="e.g. Sokha & Dara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Event Date &amp; Time</label>
-                <input v-model="orderForm.eventDate" type="datetime-local" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Venue Name</label>
-                <input v-model="orderForm.venueName" placeholder="Grand Ballroom, Koh Pich" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1">Select Template</label>
-                <select v-model="orderForm.templateId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Select Invitation Template</label>
+                <select v-model="orderForm.templateId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
                   <option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }} ({{ t.category }})</option>
                 </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1 kh-text">Formal Invitation Text (ខ្លឹមសារគោរពអញ្ជើញ)</label>
+                <textarea v-model="orderForm.greetingText" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
               </div>
             </div>
 
             <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-              <button type="button" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100" @click="showCreateModal = false">
+              <button type="button" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100" @click="showCreateModal = false">
                 Cancel
               </button>
-              <button type="submit" :disabled="creatingOrder" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50">
-                {{ creatingOrder ? 'Creating...' : 'Create Order' }}
+              <button type="submit" :disabled="creatingOrder" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50 shadow-sm">
+                {{ creatingOrder ? 'Creating...' : 'Create Invitation Order' }}
               </button>
             </div>
           </form>
@@ -371,11 +448,23 @@ const filteredEvents = computed(() => {
 const showCreateModal = ref(false)
 const creatingOrder = ref(false)
 const orderForm = reactive({
-  title: '',
-  hostLine: user.value?.name || '',
-  eventDate: '2026-12-30T17:00',
-  venueName: 'Phnom Penh',
-  templateId: ''
+  title: 'ពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ សុខ ដារ៉ា & ចន្ទ្រា សុខា',
+  hostLine: 'សុខ ដារ៉ា & ចន្ទ្រា សុខា',
+  eventDate: '2026-12-27T17:00',
+  venueName: 'មជ្ឈមណ្ឌលកោះពេជ្រ (Grand Ballroom, Koh Pich)',
+  venueAddress: 'សង្កាត់ទន្លេបាសាក់ ខណ្ឌចំការមន រាជធានីភ្នំពេញ',
+  mapUrl: 'https://maps.google.com/?q=Koh+Pich+Phnom+Penh',
+  greetingText: 'យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល វិបុលសុខ មហាប្រសើរ ក្នុងពិធីមង្គលការកូនប្រុស កូនស្រី របស់យើងខ្ញុំ។',
+  templateId: '',
+  weddingDetails: {
+    groomName: 'សុខ ដារ៉ា',
+    brideName: 'ចន្ទ្រា សុខា',
+    groomFather: 'លោក សុខ សំណាង',
+    groomMother: 'លោកស្រី ផាន់ ម៉ាលី',
+    brideFather: 'លោក លី សុវណ្ណ',
+    brideMother: 'លោកស្រី គឹម សុភា',
+    ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច'
+  }
 })
 
 const userInitials = computed(() => {
@@ -414,8 +503,22 @@ async function loadData() {
 }
 
 function openCreateOrder(preselectTemplateId?: string) {
-  orderForm.title = ''
-  orderForm.hostLine = user.value?.name || ''
+  orderForm.title = 'ពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ សុខ ដារ៉ា & ចន្ទ្រា សុខា'
+  orderForm.hostLine = 'សុខ ដារ៉ា & ចន្ទ្រា សុខា'
+  orderForm.eventDate = '2026-12-27T17:00'
+  orderForm.venueName = 'មជ្ឈមណ្ឌលកោះពេជ្រ (Grand Ballroom, Koh Pich)'
+  orderForm.venueAddress = 'សង្កាត់ទន្លេបាសាក់ ខណ្ឌចំការមន រាជធានីភ្នំពេញ'
+  orderForm.mapUrl = 'https://maps.google.com/?q=Koh+Pich+Phnom+Penh'
+  orderForm.greetingText = 'យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល វិបុលសុខ មហាប្រសើរ ក្នុងពិធីមង្គលការកូនប្រុស កូនស្រី របស់យើងខ្ញុំ។'
+  orderForm.weddingDetails = {
+    groomName: 'សុខ ដារ៉ា',
+    brideName: 'ចន្ទ្រា សុខា',
+    groomFather: 'លោក សុខ សំណាង',
+    groomMother: 'លោកស្រី ផាន់ ម៉ាលី',
+    brideFather: 'លោក លី សុវណ្ណ',
+    brideMother: 'លោកស្រី គឹម សុភា',
+    ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច'
+  }
   orderForm.templateId = preselectTemplateId || templates.value[0]?.id || ''
   showCreateModal.value = true
 }
@@ -425,9 +528,16 @@ async function submitOrder() {
   toast.value = ''
   errorMsg.value = ''
   try {
+    const groom = orderForm.weddingDetails.groomName.trim()
+    const bride = orderForm.weddingDetails.brideName.trim()
+    const hostLine = groom && bride ? `${groom} & ${bride}` : (orderForm.hostLine || user.value?.name || '')
+
     await $fetch('/api/events', {
       method: 'POST',
-      body: orderForm
+      body: {
+        ...orderForm,
+        hostLine
+      }
     })
     showCreateModal.value = false
     toast.value = 'New invitation order created!'

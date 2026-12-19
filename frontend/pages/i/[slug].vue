@@ -68,6 +68,7 @@
       :config="data.template.uiConfig"
       :event-title="data.event.title"
       :host-line="data.event.hostLine"
+      :wedding-details="data.event.weddingDetails"
       :guest-display-name="guestDisplayName"
       :event-date="data.event.eventDate"
       :venue-name="data.event.venueName"
@@ -406,6 +407,11 @@ const customTemplateSrc = computed(() => {
   if (guestToken.value) q.set('token', guestToken.value)
   if (ev?.hostLine) q.set('host', ev.hostLine)
   if (ev?.venueName) q.set('venue', ev.venueName)
+  if (ev?.weddingDetails?.ceremonyDateKh) q.set('date', ev.weddingDetails.ceremonyDateKh)
+  if (ev?.weddingDetails?.groomFather) q.set('gf', ev.weddingDetails.groomFather)
+  if (ev?.weddingDetails?.groomMother) q.set('gm', ev.weddingDetails.groomMother)
+  if (ev?.weddingDetails?.brideFather) q.set('bf', ev.weddingDetails.brideFather)
+  if (ev?.weddingDetails?.brideMother) q.set('bm', ev.weddingDetails.brideMother)
   return `${url}?${q.toString()}`
 })
 

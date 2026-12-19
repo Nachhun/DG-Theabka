@@ -17,6 +17,7 @@ class InvitationEvent extends Model
         'slug',
         'event_type',
         'host_line',
+        'wedding_details',
         'event_date',
         'venue_name',
         'venue_address',
@@ -33,6 +34,7 @@ class InvitationEvent extends Model
     protected function casts(): array
     {
         return [
+            'wedding_details' => 'array',
             'schedule' => 'array',
             'khqr_gift' => 'array',
             'gallery_images' => 'array',

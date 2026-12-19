@@ -65,6 +65,16 @@ export interface KhqrGiftInfo {
   note: string
 }
 
+export interface WeddingDetails {
+  groomName: string
+  brideName: string
+  groomFather: string
+  groomMother: string
+  brideFather: string
+  brideMother: string
+  ceremonyDateKh: string
+}
+
 export interface InvitationEvent {
   id: string
   userId: string
@@ -73,6 +83,7 @@ export interface InvitationEvent {
   slug: string
   eventType: string
   hostLine: string
+  weddingDetails?: WeddingDetails | null
   eventDate: string
   venueName: string
   venueAddress: string

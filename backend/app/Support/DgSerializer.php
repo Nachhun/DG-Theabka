@@ -88,6 +88,7 @@ class DgSerializer
             'slug' => $e->slug,
             'eventType' => $e->event_type,
             'hostLine' => $e->host_line,
+            'weddingDetails' => $e->wedding_details,
             'eventDate' => $e->event_date,
             'venueName' => $e->venue_name,
             'venueAddress' => $e->venue_address ?? '',
