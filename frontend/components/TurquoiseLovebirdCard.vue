@@ -12,19 +12,6 @@
         v-if="config.sections.envelopeIntro && !opened"
         class="relative w-full bg-[#f6feff] flex flex-col items-center"
       >
-        <!-- Personalized Guest Banner at Top -->
-        <div
-          class="w-full px-4 py-3 text-center border-b"
-          :style="{ backgroundColor: `${teal}14`, borderColor: `${gold}45` }"
-        >
-          <div class="text-[10px] font-bold uppercase tracking-[0.14em] leading-tight" :style="{ color: tealDark }">
-            សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
-          </div>
-          <div class="text-sm sm:text-[15px] font-moul mt-1.5 leading-relaxed gold-foil-text">
-            {{ guestDisplayName }}
-          </div>
-        </div>
-
         <!-- Exact Proportional Card Artwork with Pixel-Aligned Dynamic Text -->
         <div class="relative w-full aspect-[986/1972] select-none overflow-hidden">
           <img
@@ -58,10 +45,28 @@
             <img :src="heroPhoto" :alt="hostLine" class="w-full h-full object-cover" />
           </div>
 
+          <!-- 2B. Personalized Guest Name Plate (Placed Cleanly Below "Wedding day" & Above Couple Names) -->
+          <div
+            class="absolute flex flex-col items-center justify-center text-center px-1.5 pointer-events-none"
+            style="top: 61%; left: 55.5%; width: 42%; height: 9.5%;"
+          >
+            <div
+              class="w-full rounded-lg border px-2 py-1 shadow-xs"
+              :style="{ backgroundColor: 'rgba(255, 253, 247, 0.92)', borderColor: `${gold}66` }"
+            >
+              <div class="text-[8px] sm:text-[9px] font-bold uppercase tracking-wider leading-tight" :style="{ color: tealDark }">
+                សូមគោរពអញ្ជើញ
+              </div>
+              <div class="text-[11px] sm:text-xs font-moul leading-snug truncate mt-0.5 gold-foil-text">
+                {{ guestDisplayName }}
+              </div>
+            </div>
+          </div>
+
           <!-- 3. Dynamic Groom & Bride Names Beside the Romantic Silhouette / Photo -->
           <div
             class="absolute flex flex-col items-center justify-center text-center px-1 pointer-events-none"
-            style="top: 70%; left: 54%; width: 44%; height: 15%;"
+            style="top: 71.5%; left: 54%; width: 44%; height: 13.5%;"
           >
             <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase leading-tight kh-text gold-foil-text">
               {{ groomLabel }}
