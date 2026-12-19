@@ -197,3 +197,13 @@ Run `cd frontend && npm run dev` (or `node .output/server/index.mjs`) to interac
 4. **Admin 1-Click HTML Template `.zip` Uploader (`UploadController::storeTemplateZip`, `routes/api.php`, `pages/admin/templates.vue`):**
    - Admin-only RBAC endpoint with strict Zip Slip protection & safe static extension allowlist; extracts into `frontend/public/templates/<slug>/`, auto-injects `/templates/dg-bridge.js`, and auto-fills `customHtmlUrl` + `thumbnailUrl`.
 5. **QA/QC Verdict: `GO` (0 P0, 0 P1)** — `php artisan test` (`3 passed, 35 assertions`), Pint clean, and all live browser flows verified on `http://localhost:3000`.
+
+### Sprint 3 Completed (2026-12-19 — Wishes Wall, Banquet Headcount, Event Link & Automated Security Tests)
+1. **Wishes & RSVPs Wall + Confirmed Banquet Headcount + Copy Event Link (`pages/dashboard/events/[id]/guests.vue`):**
+   - Added **Guest List / Wishes & RSVPs** tab switcher with a card wall displaying each guest's RSVP status, confirmed pax, Khmer/English congratulatory wish, and total **Confirmed Banquet Headcount**.
+   - Added 1-click **Copy Event Link** button in the Guests header for instant public sharing.
+2. **Expanded Backend Automated Feature Test Suite (`backend/tests/Feature/DgInvitationApiTest.php`):**
+   - Added `test_wedding_details_gallery_and_admin_template_zip_upload` testing Parents/WeddingDetails CRUD, Gallery reordering, Admin-only RBAC (`403` for hosts), live `.zip` extraction, `dg-bridge.js` auto-injection, and Zip Slip (`../evil.php`) rejection.
+   - Result: `4 passed (46 assertions)`, Laravel Pint clean.
+3. **QA/QC Verdict: `GO` (0 P0, 0 P1, 0 Console Errors)**
+   - Verified `/dashboard?edit=2` (`0` console errors — hydration warning eliminated) and `/dashboard/events/1/guests` (`0` console errors — Wishes Wall & Copy Event Link verified live).

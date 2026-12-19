@@ -88,6 +88,13 @@
             >
               Event-Day Check-In
             </NuxtLink>
+            <button
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition"
+              @click="copyPublicEventLink"
+            >
+              Copy Event Link
+            </button>
             <a
               :href="`/i/${event.slug}?preview=1`"
               target="_blank"
@@ -166,8 +173,67 @@
         </div>
       </div>
 
+      <!-- View Tabs: Guest List vs Wishes & RSVP Wall -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1">
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg text-xs font-extrabold transition"
+            :class="activeSubTab === 'guests' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            @click="activeSubTab = 'guests'"
+          >
+            Guest List ({{ guests.length }})
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-lg text-xs font-extrabold transition"
+            :class="activeSubTab === 'wishes' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'"
+            @click="activeSubTab = 'wishes'"
+          >
+            Wishes &amp; RSVPs ({{ guestWishes.length }})
+          </button>
+        </div>
+        <div v-if="kpis.attendingPax > 0" class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full">
+          Confirmed Banquet Headcount: {{ kpis.attendingPax }} Guest(s)
+        </div>
+      </div>
+
+      <!-- Wishes & RSVP Wall View -->
+      <div v-if="activeSubTab === 'wishes'" class="mb-6">
+        <div v-if="guestWishes.length === 0" class="bg-white rounded-2xl border border-slate-200 p-10 text-center">
+          <p class="text-sm font-bold text-slate-700 kh-text">មិនទាន់មានការឆ្លើយតប ឬពាក្យជូនពរនៅឡើយទេ</p>
+          <p class="text-xs text-slate-500 mt-1">When guests submit their RSVP or congratulatory wishes on their invitation card, they appear here live.</p>
+        </div>
+        <div v-else class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div
+            v-for="g in guestWishes"
+            :key="g.id"
+            class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-3"
+          >
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="font-extrabold text-slate-900 kh-text">{{ g.prefix }} {{ g.fullName }}</div>
+                <span
+                  class="px-2.5 py-0.5 rounded-full text-[11px] font-bold shrink-0"
+                  :class="g.rsvp?.attendance === 'attending' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'"
+                >
+                  {{ g.rsvp?.attendance === 'attending' ? `Attending (${g.rsvp.guestsCount} pax)` : 'Declined' }}
+                </span>
+              </div>
+              <p class="text-xs text-slate-700 leading-relaxed kh-text bg-amber-50/70 border border-amber-100 rounded-xl p-3">
+                {{ g.rsvp?.wishMessage || 'No written wish message provided.' }}
+              </p>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-400">
+              <span>{{ g.groupName }}</span>
+              <span>{{ g.rsvp?.respondedAt ? g.rsvp.respondedAt.slice(0, 10) : '' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- Collapsible Simple Invitation Message Picker (Zero Code Placeholders!) -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-6 overflow-hidden">
+      <div v-if="activeSubTab === 'guests'" class="bg-white rounded-2xl border border-slate-200 shadow-sm mb-6 overflow-hidden">
         <button
           type="button"
           class="w-full px-5 py-4 flex items-center justify-between gap-4 text-left hover:bg-slate-50/70 transition"
@@ -251,7 +317,8 @@
         </div>
       </div>
 
-      <!-- Search & Filter Bar -->
+      <!-- Search & Filter Bar + Guest List -->
+      <template v-if="activeSubTab === 'guests'">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 space-y-3">
         <div class="grid md:grid-cols-12 gap-3 items-center">
           <!-- Search Input -->
@@ -474,6 +541,7 @@
           </div>
         </div>
       </div>
+      </template>
     </template>
 
     <!-- Create / Edit Guest Modal -->
@@ -923,6 +991,20 @@ const deletingGuest = ref(false)
 const qrGuest = ref<Guest | null>(null)
 const qrDataUrl = ref('')
 const qrInviteUrl = ref('')
+const activeSubTab = ref<'guests' | 'wishes'>('guests')
+
+const guestWishes = computed(() => guests.value.filter(g => Boolean(g.rsvp)))
+
+async function copyPublicEventLink() {
+  if (!event.value) return
+  const url = `${getOrigin()}/i/${event.value.slug}`
+  try {
+    await navigator.clipboard.writeText(url)
+    showToast('Public event link copied! Ready to share.')
+  } catch {
+    showToast(url)
+  }
+}
 
 useHead(() => ({
   title: event.value ? `Guests — ${event.value.title}` : 'Manage Guests — DG Invitation'

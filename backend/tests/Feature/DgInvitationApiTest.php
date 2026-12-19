@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\InvitationTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
 
 class DgInvitationApiTest extends TestCase
@@ -179,5 +180,94 @@ class DgInvitationApiTest extends TestCase
         $this->actingAs($admin, 'sanctum')->getJson('/api/admin/backup')->assertOk();
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$admin->id}")->assertStatus(400);
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$hostId}")->assertOk();
+    }
+
+    public function test_wedding_details_gallery_and_admin_template_zip_upload(): void
+    {
+        $admin = User::create([
+            'name' => 'Admin Zip',
+            'email' => 'adminzip@test.com',
+            'password' => 'admin1234',
+            'role' => 'admin',
+        ]);
+
+        $host = User::create([
+            'name' => 'Host Couple',
+            'email' => 'couple@test.com',
+            'password' => 'user1234',
+            'role' => 'user',
+        ]);
+
+        $tpl = InvitationTemplate::create([
+            'name' => 'Luxury Test Suite',
+            'slug' => 'luxury-test-suite',
+            'category' => 'Wedding',
+            'layout_key' => 'khmer-royal',
+            'ui_config' => ['colors' => ['primary' => '#B8860B']],
+            'is_active' => true,
+        ]);
+
+        // Host creates event with Cambodian parents & replacement photos
+        $createRes = $this->actingAs($host, 'sanctum')->postJson('/api/events', [
+            'templateId' => (string) $tpl->id,
+            'title' => 'ពិធីមង្គលការ សុខ ដារ៉ា & ចន្ទ្រា',
+            'hostLine' => 'សុខ ដារ៉ា & ចន្ទ្រា',
+            'eventDate' => '2026-12-27T17:00',
+            'venueName' => 'Koh Pich Ballroom',
+            'galleryImages' => ['/uploads/hero-1.webp', '/uploads/story-2.webp'],
+            'weddingDetails' => [
+                'groomName' => 'សុខ ដារ៉ា',
+                'brideName' => 'ចន្ទ្រា',
+                'groomFather' => 'លោក សុខ សំណាង',
+                'groomMother' => 'លោកស្រី ផាន់ ម៉ាលី',
+                'brideFather' => 'លោក លី សុវណ្ណ',
+                'brideMother' => 'លោកស្រី គឹម សុភា',
+            ],
+        ])->assertStatus(201)
+            ->assertJsonPath('event.weddingDetails.groomFather', 'លោក សុខ សំណាង')
+            ->assertJsonCount(2, 'event.galleryImages');
+
+        $eventId = $createRes->json('event.id');
+
+        // Host updates parents & reorders gallery photos
+        $this->actingAs($host, 'sanctum')->putJson("/api/events/{$eventId}", [
+            'galleryImages' => ['/uploads/story-2.webp', '/uploads/hero-1.webp'],
+            'weddingDetails' => [
+                'groomFather' => 'លោក សុខ សំណាង (Updated)',
+            ],
+        ])->assertOk()
+            ->assertJsonPath('event.galleryImages.0', '/uploads/story-2.webp')
+            ->assertJsonPath('event.weddingDetails.groomFather', 'លោក សុខ សំណាង (Updated)');
+
+        // Admin-only ZIP template upload (regular host blocked with 403)
+        if (class_exists(\ZipArchive::class)) {
+            $tmpZip = tempnam(sys_get_temp_dir(), 'dgzip_').'.zip';
+            $zip = new \ZipArchive;
+            $zip->open($tmpZip, \ZipArchive::CREATE | \ZipArchive::OVERWRITE);
+            $zip->addFromString('index.html', '<!DOCTYPE html><html><body><h1>Demo</h1></body></html>');
+            $zip->addFromString('../evil.php', '<?php echo 1;');
+            $zip->close();
+
+            $uploadedHost = new UploadedFile($tmpZip, 'suite.zip', 'application/zip', null, true);
+            $this->actingAs($host, 'sanctum')
+                ->post('/api/templates/upload-zip', ['file' => $uploadedHost])
+                ->assertStatus(403);
+
+            $uploadedAdmin = new UploadedFile($tmpZip, 'suite.zip', 'application/zip', null, true);
+            $zipRes = $this->actingAs($admin, 'sanctum')
+                ->post('/api/templates/upload-zip', ['file' => $uploadedAdmin, 'slug' => 'phpunit-demo'])
+                ->assertOk();
+
+            $slug = $zipRes->json('slug');
+            $extractedHtml = base_path('../frontend/public/templates/'.$slug.'/index.html');
+            $this->assertFileExists($extractedHtml);
+            $this->assertStringContainsString('/templates/dg-bridge.js', (string) file_get_contents($extractedHtml));
+            $this->assertFileDoesNotExist(base_path('../frontend/public/templates/evil.php'));
+
+            // Cleanup extracted test dir & temp zip
+            @unlink($extractedHtml);
+            @rmdir(dirname($extractedHtml));
+            @unlink($tmpZip);
+        }
     }
 }
