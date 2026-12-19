@@ -239,5 +239,32 @@ class TemplateCatalogSeeder extends Seeder
                 ]
             );
         }
+
+        // Cloned Full HTML Suite: Ly Meng & Sokhak (3D Sliding Doors + Heart-Clip Gallery + Bilingual Khmer/EN)
+        InvitationTemplate::updateOrCreate(
+            ['slug' => 'lymeng-sokhak-heart-doors'],
+            [
+                'name' => 'Golden Heart Sliding Doors Suite',
+                'category' => '3D Door Reveal',
+                'layout_key' => 'khmer-royal',
+                'description' => 'Full bilingual Khmer/English wedding suite cloned from classic sliding-door style with parallax hero, floating petals, heart-clipped photo gallery & Google Map.',
+                'ui_config' => [
+                    'colors' => ['background' => '#FDFBF7', 'surface' => '#FFFFFF', 'primary' => '#D4AF37', 'accent' => '#AA8C2C', 'text' => '#333333'],
+                    'fonts' => ['heading' => 'Moul', 'body' => 'Battambang'],
+                    'ornamentStyle' => 'khmer-gold',
+                    'themeStyle' => 'ivory',
+                    'coverEffect' => '3d-door',
+                    'galleryStyle' => 'ornate-frame',
+                    'particleEffect' => 'gold-petals',
+                    'doorStyle' => 'royal-gold',
+                    'coverBadgeText' => 'សិរីមង្គលអាពាហ៍ពិពាហ៍ • WEDDING CELEBRATION',
+                    'ctaButtonText' => 'ចូលរួមពិធី • Enter Ceremony',
+                    'customHtmlUrl' => '/templates/lymeng-sokhak/index.html',
+                    'thumbnailUrl' => '/templates/lymeng-sokhak/image/so.jpg',
+                    'sections' => $sections,
+                ],
+                'is_active' => true,
+            ]
+        );
     }
 }

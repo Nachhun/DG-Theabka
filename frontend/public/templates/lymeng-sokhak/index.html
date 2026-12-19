@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Invitation — Ly Meng &amp; Sokhak</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Great+Vibes&family=Moul&display=swap" rel="stylesheet">
+  <style>
+    #dg-guest-banner {
+      display: none;
+      margin: 12px auto 14px;
+      padding: 10px 18px;
+      max-width: 340px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid #D4AF37;
+      color: #5C4308;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+    }
+    #dg-guest-banner small { display: block; font-size: 11px; letter-spacing: 0.08em; color: #9A7B1C; }
+    #dg-guest-banner strong { display: block; font-size: 17px; font-family: 'Moul', serif; margin-top: 2px; }
+    #dg-parents-block {
+      display: none;
+      margin: 18px auto 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(212, 175, 55, 0.08);
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      text-align: center;
+      font-size: 0.92em;
+    }
+    #dg-parents-block h4 { font-family: 'Moul', serif; font-size: 0.85em; color: #AA8C2C; margin-bottom: 4px; }
+    .dg-moment-caption {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #5a4617;
+      margin-top: 6px;
+      font-weight: 700;
+    }
+    .dg-gallery-wrap { display: flex; flex-direction: column; align-items: center; }
+  </style>
+</head>
+
+<body>
+  <!-- SVG Heart ClipPath Definition -->
+  <svg width="0" height="0" style="position: absolute;">
+    <defs>
+      <clipPath id="heart-clip" clipPathUnits="objectBoundingBox">
+        <path d="M0.5,1 C 0.5,1,0,0.7,0,0.3 A 0.25,0.25,0,1,1,0.5,0.3 A 0.25,0.25,0,1,1,1,0.3 C 1,0.7,0.5,1,0.5,1 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
+  <!-- 3D Sliding Doors Welcome Modal -->
+  <div id="welcome-modal" class="modal">
+    <div class="door-left">
+      <div class="modal-overlay"></div>
+    </div>
+    <div class="door-right">
+      <div class="modal-overlay"></div>
+    </div>
+    <div class="modal-content">
+      <h1 class="modal-title">
+        សិរីមង្គលអាពាហ៍ពិពាហ៍<br>
+        <span style="font-size: 0.6em; font-family: 'Great Vibes', cursive; color: #fdfbf7;">Wedding Celebration</span>
+      </h1>
+      <div class="couple-names-modal">
+        <div class="groom">
+          <p class="label">កូនប្រុស នាម : <br><span style="font-size: 0.8em; font-weight: normal;">Groom:</span></p>
+          <h3 class="name" id="dg-modal-groom">សួន លីម៉េង</h3>
+        </div>
+        <div class="ampersand">&amp;</div>
+        <div class="bride">
+          <p class="label">កូនស្រី នាម : <br><span style="font-size: 0.8em; font-weight: normal;">Bride:</span></p>
+          <h3 class="name" id="dg-modal-bride">គា សុខាក់</h3>
+        </div>
+      </div>
+
+      <div id="dg-guest-banner">
+        <small>សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING</small>
+        <strong id="dg-guest-name"></strong>
+      </div>
+
+      <button id="enter-btn">ចូលរួមពិធី <br><span style="font-size: 0.8em; font-weight: normal;">Enter Ceremony</span></button>
+    </div>
+  </div>
+
+  <!-- Floating Petals Container -->
+  <div id="petals-container"></div>
+
+  <!-- Hero Section -->
+  <header class="hero">
+    <div class="hero-image-container">
+      <img src="image/so.jpg" alt="Wedding Couple" class="hero-img parallax" id="dg-hero-img">
+      <div class="overlay"></div>
+    </div>
+    <div class="hero-content fade-up">
+      <h2 class="khmer-hero-title">សិរីមង្គលអាពាហ៍ពិពាហ៍</h2>
+
+      <div class="hero-names-group">
+        <h3 class="khmer-names" id="dg-hero-kh-names">កូនប្រុស នាម : សួន លីម៉េង &amp; កូនស្រី នាម : គា សុខាក់</h3>
+        <h1 class="english-names" id="dg-hero-en-names">Ly Meng &amp; Sokhak</h1>
+      </div>
+
+      <p class="date-khmer" id="dg-hero-date-kh">ថ្ងៃព្រហស្បតិ៍ ទី២៦ ខែកុម្ភៈ ឆ្នាំ២០២៦</p>
+      <p class="date-english" id="dg-hero-date-en">February 26, 2026</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- Invitation Text Section -->
+    <section class="invitation-card fade-up">
+      <div class="ornament top"></div>
+
+      <h2 class="section-title">សិរីមង្គលអាពាហ៍ពិពាហ៍</h2>
+      <h2 class="english-translation title-trans">Wedding Celebration</h2>
+
+      <!-- Parents Block (populated dynamically when provided) -->
+      <div id="dg-parents-block" style="display: none;">
+        <div>
+          <h4>មាតាបិតាកូនកម្លោះ</h4>
+          <p id="dg-gf"></p>
+          <p id="dg-gm"></p>
+        </div>
+        <div>
+          <h4>មាតាបិតាកូនក្រមុំ</h4>
+          <p id="dg-bf"></p>
+          <p id="dg-bm"></p>
+        </div>
+      </div>
+
+      <div class="invitation-body" id="dg-greeting-wrap">
+        <p>សូមគោរពជូន</p>
+        <span class="english-translation">Kind Regards</span>
+
+        <p class="titles">ឯកឧត្តម លោកជំទាវ លោក លោកស្រី<br>និងភ្ញៀវកិត្តិយសទាំងអស់</p>
+        <span class="english-translation">Your Excellencies, Ladies, Gentlemen, and all distinguished guests</span>
+
+        <p>យើងខ្ញុំមានកិត្តិយសសូមអញ្ជើញ</p>
+        <span class="english-translation">We are honored to invite</span>
+
+        <p class="titles" id="dg-custom-greeting">មេត្តាចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស<br>ក្នុងពិធីអាពាហ៍ពិពាហ៍របស់</p>
+        <span class="english-translation">Please join us as our guest of honor at the wedding ceremony of</span>
+      </div>
+
+      <div class="couple-names">
+        <div class="groom">
+          <p class="label">កូនប្រុស នាម :</p>
+          <h3 class="name" id="dg-card-groom">សួន លីម៉េង</h3>
+          <span class="english-translation" id="dg-card-groom-sub">Groom</span>
+        </div>
+        <div class="ampersand">&amp;</div>
+        <div class="bride">
+          <p class="label">កូនស្រី នាម :</p>
+          <h3 class="name" id="dg-card-bride">គា សុខាក់</h3>
+          <span class="english-translation" id="dg-card-bride-sub">Bride</span>
+        </div>
+      </div>
+
+      <div class="invitation-details-text">
+        <p>ដែលនឹងប្រព្រឹត្តទៅ</p>
+        <span class="english-translation">Which will take place</span>
+
+        <p class="highlight-text" id="dg-card-date">នៅថ្ងៃ ព្រហស្បតិ៍ ទី ២៦ ខែ កុម្ភៈ ឆ្នាំ២០២៦</p>
+        <br>
+        <p id="dg-card-venue">នៅគេហដ្ឋានខាងប្រុស</p>
+        <p id="dg-card-address">ភូមិ កាប៉ូ ឃុំ/សង្កាត់ អូរឬស្សី ស្រុក/ខណ្ឌ ក្រចេះ ខេត្តក្រចេះ</p>
+      </div>
+
+      <div class="ornament bottom"></div>
+    </section>
+
+    <!-- Heart-Clipped Photo Gallery -->
+    <section class="gallery">
+      <h2 class="section-title fade-up">កម្រងរូបភាព</h2>
+      <div class="gallery-container" id="dg-gallery-container">
+        <img src="image/photo_2026-02-04_21-43-04.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-33.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-37.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-39.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-41.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-42.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-44.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-48-45.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+        <img src="image/photo_2026-02-04_21-49-03.jpg" alt="Wedding Photo" class="gallery-img fade-up">
+      </div>
+    </section>
+
+    <!-- Details Section -->
+    <section class="details fade-up">
+      <div class="detail-item">
+        <i class="icon">📅</i>
+        <h3>កាលបរិច្ឆេទ</h3>
+        <p id="dg-detail-date">ថ្ងៃព្រហស្បតិ៍ ទី២៦ ខែកុម្ភៈ ឆ្នាំ២០២៦</p>
+        <span class="english-translation" id="dg-detail-date-en">February 26, 2026</span>
+      </div>
+
+      <div class="detail-item">
+        <i class="icon">📍</i>
+        <h3>ទីកន្លែង</h3>
+        <p id="dg-detail-venue">នៅគេហដ្ឋានខាងប្រុស</p>
+        <p id="dg-detail-address">ភូមិ កាប៉ូ, ឃុំ/សង្កាត់ អូរឬស្សី, ក្រចេះ</p>
+        <a href="https://maps.app.goo.gl/DTCST3VzFHiNieVHA" target="_blank" rel="noopener" class="map-btn" id="dg-map-link">
+          មើលទីតាំងលើផែនទី<br><span style="font-size: 0.9em; font-weight: normal;">View Map</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Footer Note -->
+    <footer class="thank-you fade-up">
+      <p>សូមអរគុណយ៉ាងជ្រាលជ្រៅ</p>
+      <span class="english-translation">Deepest Thanks</span>
+      <p>ចំពោះការអញ្ជើញចូលរួមរបស់ឯកឧត្តម លោកជំទាវ លោក លោកស្រី</p>
+      <span class="english-translation">For your presence and blessings</span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var guest = params.get('guest');
+      var host = params.get('host');
+      var groom = params.get('groom');
+      var bride = params.get('bride');
+      var date = params.get('date');
+      var isoDate = params.get('isoDate');
+      var venue = params.get('venue');
+      var address = params.get('address');
+      var mapUrl = params.get('mapUrl');
+      var greeting = params.get('greeting');
+      var gf = params.get('gf');
+      var gm = params.get('gm');
+      var bf = params.get('bf');
+      var bm = params.get('bm');
+      var galleryParam = params.get('gallery');
+      var momentsParam = params.get('moments');
+
+      if (guest) {
+        var b = document.getElementById('dg-guest-banner');
+        var gn = document.getElementById('dg-guest-name');
+        if (b && gn) {
+          gn.textContent = guest;
+          b.style.display = 'block';
+        }
+      }
+
+      if (host || groom || bride) {
+        var displayHost = host || [groom, bride].filter(Boolean).join(' & ');
+        var parts = displayHost.indexOf('&') !== -1 ? displayHost.split('&').map(function (s) { return s.trim(); }) : [displayHost, ''];
+        var gName = groom || parts[0] || displayHost;
+        var bName = bride || parts[1] || '';
+
+        document.title = 'Wedding Invitation — ' + displayHost;
+        document.getElementById('dg-hero-en-names').textContent = displayHost;
+        document.getElementById('dg-hero-kh-names').textContent = 'កូនប្រុស នាម : ' + gName + (bName ? ' & កូនស្រី នាម : ' + bName : '');
+        document.getElementById('dg-modal-groom').textContent = gName;
+        document.getElementById('dg-modal-bride').textContent = bName || gName;
+        document.getElementById('dg-card-groom').textContent = gName;
+        document.getElementById('dg-card-bride').textContent = bName || gName;
+        document.getElementById('dg-card-groom-sub').textContent = gName;
+        document.getElementById('dg-card-bride-sub').textContent = bName || '';
+      }
+
+      if (date) {
+        document.getElementById('dg-hero-date-kh').textContent = date;
+        document.getElementById('dg-card-date').textContent = date;
+        document.getElementById('dg-detail-date').textContent = date;
+      }
+      if (isoDate) {
+        var dParts = isoDate.split('T')[0].split('-');
+        if (dParts.length === 3) {
+          var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+          var mName = months[Number(dParts[1]) - 1] || '';
+          var formattedEn = mName + ' ' + Number(dParts[2]) + ', ' + dParts[0];
+          document.getElementById('dg-hero-date-en').textContent = formattedEn;
+          document.getElementById('dg-detail-date-en').textContent = formattedEn;
+        }
+      }
+      if (venue) {
+        document.getElementById('dg-card-venue').textContent = venue;
+        document.getElementById('dg-detail-venue').textContent = venue;
+      }
+      if (address) {
+        document.getElementById('dg-card-address').textContent = address;
+        document.getElementById('dg-detail-address').textContent = address;
+      }
+      if (mapUrl) {
+        document.getElementById('dg-map-link').href = mapUrl;
+      }
+      if (greeting) {
+        document.getElementById('dg-custom-greeting').textContent = greeting;
+      }
+      if (gf || gm || bf || bm) {
+        var pb = document.getElementById('dg-parents-block');
+        if (pb) {
+          if (gf) document.getElementById('dg-gf').textContent = gf;
+          if (gm) document.getElementById('dg-gm').textContent = gm;
+          if (bf) document.getElementById('dg-bf').textContent = bf;
+          if (bm) document.getElementById('dg-bm').textContent = bm;
+          pb.style.display = 'grid';
+        }
+      }
+      if (galleryParam) {
+        var imgs = galleryParam.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var moments = [];
+        try { if (momentsParam) moments = JSON.parse(momentsParam) || []; } catch (e) {}
+        if (imgs.length) {
+          var hero = document.getElementById('dg-hero-img');
+          if (hero) hero.src = imgs[0];
+          var gc = document.getElementById('dg-gallery-container');
+          if (gc) {
+            gc.innerHTML = '';
+            imgs.forEach(function (src, idx) {
+              var wrap = document.createElement('div');
+              wrap.className = 'dg-gallery-wrap fade-up visible';
+              var im = document.createElement('img');
+              im.src = src;
+              im.alt = (moments[idx] && moments[idx].t) ? moments[idx].t : ('Wedding Moment ' + (idx + 1));
+              im.className = 'gallery-img fade-up visible';
+              wrap.appendChild(im);
+              if (moments[idx] && (moments[idx].t || moments[idx].c)) {
+                var cap = document.createElement('div');
+                cap.className = 'dg-moment-caption';
+                cap.textContent = [moments[idx].t, moments[idx].c].filter(Boolean).join(' — ');
+                wrap.appendChild(cap);
+              }
+              gc.appendChild(wrap);
+            });
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>
