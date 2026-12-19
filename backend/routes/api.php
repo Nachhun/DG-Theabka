@@ -67,6 +67,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin-Only Routes (RBAC Protected)
     Route::middleware('admin')->group(function () {
         Route::post('/templates', [TemplateController::class, 'store']);
+        Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip']);
         Route::put('/templates/{template}', [TemplateController::class, 'update']);
         Route::delete('/templates/{template}', [TemplateController::class, 'destroy']);
 

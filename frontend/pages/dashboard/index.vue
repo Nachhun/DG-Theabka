@@ -546,22 +546,36 @@
       class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
       @click.self="editEventTarget = null"
     >
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden my-auto">
-        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div
+        class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto transition-all"
+        :class="showEditPreview ? 'max-w-6xl' : 'max-w-3xl'"
+      >
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
           <div>
             <h2 class="text-lg font-extrabold text-slate-900">Edit Event Details</h2>
-            <p class="text-xs text-slate-500 kh-text">Update event info, program schedule, and KHQR Digital Gift (ចងដៃ).</p>
+            <p class="text-xs text-slate-500 kh-text">Update couple &amp; parents info, schedule, photos, and KHQR Digital Gift (ចងដៃ).</p>
           </div>
-          <button
-            type="button"
-            class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold"
-            @click="editEventTarget = null"
-          >
-            ✕
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold border transition"
+              :class="showEditPreview ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'"
+              @click="showEditPreview = !showEditPreview"
+            >
+              {{ showEditPreview ? 'Hide Live Preview' : 'Live Card Preview' }}
+            </button>
+            <button
+              type="button"
+              class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold"
+              @click="editEventTarget = null"
+            >
+              ✕
+            </button>
+          </div>
         </div>
 
-        <form class="p-6 overflow-y-auto space-y-6" @submit.prevent="saveEventEdits">
+        <div class="overflow-y-auto p-6" :class="showEditPreview ? 'grid lg:grid-cols-12 gap-6 items-start' : ''">
+        <form class="space-y-6" :class="showEditPreview ? 'lg:col-span-7' : ''" @submit.prevent="saveEventEdits">
           <!-- Basic Details -->
           <div class="grid sm:grid-cols-2 gap-4">
             <div class="sm:col-span-2">
@@ -640,6 +654,44 @@
                 rows="3"
                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm kh-text focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-600"
               />
+            </div>
+          </div>
+
+          <!-- Wedding Couple & Parents Details -->
+          <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-4 space-y-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-amber-900 kh-text">ព័ត៌មានគូស្វាមីភរិយា និងមាតាបិតា &bull; Couple &amp; Parents</h3>
+              <p class="text-[11px] text-slate-500">Directly updates the Groom, Bride, Parents, and Khmer Ceremony Date on the invitation card.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Groom Name (កូនកម្លោះ)</label>
+                <input v-model="editForm.weddingDetails.groomName" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Bride Name (កូនក្រមុំ)</label>
+                <input v-model="editForm.weddingDetails.brideName" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Father Name (ឪពុក កូនកម្លោះ)</label>
+                <input v-model="editForm.weddingDetails.groomFather" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Mother Name (ម្តាយ កូនកម្លោះ)</label>
+                <input v-model="editForm.weddingDetails.groomMother" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Father Name (ឪពុក កូនក្រមុំ)</label>
+                <input v-model="editForm.weddingDetails.brideFather" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Mother Name (ម្តាយ កូនក្រមុំ)</label>
+                <input v-model="editForm.weddingDetails.brideMother" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1 kh-text">Ceremony Date Display Text (ថ្ងៃខែឆ្នាំពិធី)</label>
+                <input v-model="editForm.weddingDetails.ceremonyDateKh" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm kh-text" />
+              </div>
             </div>
           </div>
 
@@ -852,6 +904,43 @@
             </button>
           </div>
         </form>
+
+        <!-- Live Mobile Preview Pane -->
+        <div v-if="showEditPreview && editEventTemplate" class="lg:col-span-5 lg:sticky lg:top-0">
+          <div class="rounded-2xl bg-slate-900 p-3 shadow-xl">
+            <div class="flex items-center justify-between px-2 pb-2 text-[11px] font-bold text-slate-300">
+              <span>Live Mobile Preview</span>
+              <span class="text-amber-300 truncate max-w-[180px]">{{ editEventTemplate.name }}</span>
+            </div>
+            <div class="rounded-2xl overflow-hidden bg-white h-[560px]">
+              <iframe
+                v-if="editLivePreviewUrl"
+                :key="editLivePreviewUrl"
+                :src="editLivePreviewUrl"
+                title="Live Edit Event Preview"
+                class="w-full h-full border-0"
+              />
+              <div v-else class="h-full overflow-y-auto">
+                <InvitationCardRenderer
+                  :config="editEventTemplate.uiConfig"
+                  :event-title="editForm.title"
+                  :host-line="editForm.hostLine"
+                  :event-date="editForm.eventDate"
+                  :venue-name="editForm.venueName"
+                  :venue-address="editForm.venueAddress"
+                  :greeting-text="editForm.greetingText"
+                  :schedule="editForm.schedule"
+                  :khqr-gift="editForm.khqrGift"
+                  :wedding-details="editForm.weddingDetails"
+                  :gallery-images="editForm.galleryImages"
+                  guest-display-name="លោក / លោកស្រី ភ្ញៀវកិត្តិយស"
+                  :compact="true"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        </div>
       </div>
     </div>
 
@@ -910,8 +999,8 @@ if (import.meta.server) {
   await fetchUser()
 }
 
-const events = ref<EventWithStats[]>([])
-const templates = ref<InvitationTemplate[]>([])
+const events = useState<EventWithStats[]>('dg_dashboard_events', () => [])
+const templates = useState<InvitationTemplate[]>('dg_dashboard_templates', () => [])
 const loadingEvents = ref(false)
 const toast = ref('')
 const toastType = ref<'success' | 'error'>('success')
@@ -939,6 +1028,7 @@ const savingTemplate = ref(false)
 
 // Edit event modal state
 const editEventTarget = ref<EventWithStats | null>(null)
+const showEditPreview = ref(false)
 const savingEdit = ref(false)
 const uploadingMedia = ref(false)
 const editFormError = ref('')
@@ -955,6 +1045,15 @@ const editForm = reactive<{
   khqrGift: KhqrGiftInfo
   galleryImages: string[]
   bgMusicUrl: string
+  weddingDetails: {
+    groomName: string
+    brideName: string
+    groomFather: string
+    groomMother: string
+    brideFather: string
+    brideMother: string
+    ceremonyDateKh: string
+  }
 }>({
   title: '',
   eventType: 'Wedding',
@@ -974,7 +1073,44 @@ const editForm = reactive<{
     note: ''
   },
   galleryImages: [],
-  bgMusicUrl: ''
+  bgMusicUrl: '',
+  weddingDetails: {
+    groomName: '',
+    brideName: '',
+    groomFather: '',
+    groomMother: '',
+    brideFather: '',
+    brideMother: '',
+    ceremonyDateKh: ''
+  }
+})
+
+const editEventTemplate = computed(() => {
+  if (!editEventTarget.value) return null
+  return templates.value.find(t => t.id === editEventTarget.value?.templateId) || templates.value[0] || null
+})
+
+const editLivePreviewUrl = computed(() => {
+  const url = editEventTemplate.value?.uiConfig?.customHtmlUrl
+  if (!url) return ''
+  const q = new URLSearchParams()
+  q.set('guest', 'លោក / លោកស្រី ភ្ញៀវកិត្តិយស')
+  const host = [editForm.weddingDetails.groomName, editForm.weddingDetails.brideName].filter(Boolean).join(' & ') || editForm.hostLine
+  if (host) q.set('host', host)
+  if (editForm.weddingDetails.groomName) q.set('groom', editForm.weddingDetails.groomName)
+  if (editForm.weddingDetails.brideName) q.set('bride', editForm.weddingDetails.brideName)
+  if (editForm.venueName) q.set('venue', editForm.venueName)
+  if (editForm.venueAddress) q.set('address', editForm.venueAddress)
+  if (editForm.mapUrl) q.set('mapUrl', editForm.mapUrl)
+  if (editForm.greetingText) q.set('greeting', editForm.greetingText)
+  if (editForm.eventDate) q.set('isoDate', editForm.eventDate)
+  if (editForm.weddingDetails.ceremonyDateKh) q.set('date', editForm.weddingDetails.ceremonyDateKh)
+  if (editForm.weddingDetails.groomFather) q.set('gf', editForm.weddingDetails.groomFather)
+  if (editForm.weddingDetails.groomMother) q.set('gm', editForm.weddingDetails.groomMother)
+  if (editForm.weddingDetails.brideFather) q.set('bf', editForm.weddingDetails.brideFather)
+  if (editForm.weddingDetails.brideMother) q.set('bm', editForm.weddingDetails.brideMother)
+  if (editForm.galleryImages.length) q.set('gallery', editForm.galleryImages.join(','))
+  return `${url}?${q.toString()}`
 })
 
 // Delete event modal state
@@ -1011,16 +1147,14 @@ function getTemplateColor(templateId: string, key: 'primary' | 'accent' | 'backg
 
 function formatDate(dateStr: string) {
   if (!dateStr) return 'TBD'
-  const d = new Date(dateStr)
-  if (Number.isNaN(d.getTime())) return dateStr
-  return d.toLocaleString('en-US', {
-    weekday: 'short',
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit'
-  })
+  const [datePart, timePart] = dateStr.split('T')
+  const parts = datePart?.split('-')
+  if (!parts || parts.length !== 3) return dateStr
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const m = Number(parts[1]) - 1
+  const d = Number(parts[2])
+  if (m < 0 || m > 11 || Number.isNaN(d)) return dateStr
+  return `${months[m]} ${d}, ${parts[0]}${timePart ? ` • ${timePart.slice(0, 5)}` : ''}`
 }
 
 async function loadData() {
@@ -1137,6 +1271,15 @@ function openEditEventModal(ev: EventWithStats) {
   }
   editForm.galleryImages = Array.isArray(ev.galleryImages) ? [...ev.galleryImages] : []
   editForm.bgMusicUrl = ev.bgMusicUrl || ''
+  editForm.weddingDetails = {
+    groomName: ev.weddingDetails?.groomName || '',
+    brideName: ev.weddingDetails?.brideName || '',
+    groomFather: ev.weddingDetails?.groomFather || '',
+    groomMother: ev.weddingDetails?.groomMother || '',
+    brideFather: ev.weddingDetails?.brideFather || '',
+    brideMother: ev.weddingDetails?.brideMother || '',
+    ceremonyDateKh: ev.weddingDetails?.ceremonyDateKh || ''
+  }
 }
 
 async function uploadMediaFile(file: File): Promise<string | null> {
@@ -1245,7 +1388,16 @@ async function saveEventEdits() {
           note: editForm.khqrGift.note.trim()
         },
         galleryImages: editForm.galleryImages,
-        bgMusicUrl: editForm.bgMusicUrl.trim()
+        bgMusicUrl: editForm.bgMusicUrl.trim(),
+        weddingDetails: {
+          groomName: editForm.weddingDetails.groomName.trim(),
+          brideName: editForm.weddingDetails.brideName.trim(),
+          groomFather: editForm.weddingDetails.groomFather.trim(),
+          groomMother: editForm.weddingDetails.groomMother.trim(),
+          brideFather: editForm.weddingDetails.brideFather.trim(),
+          brideMother: editForm.weddingDetails.brideMother.trim(),
+          ceremonyDateKh: editForm.weddingDetails.ceremonyDateKh.trim()
+        }
       }
     })
     editEventTarget.value = null

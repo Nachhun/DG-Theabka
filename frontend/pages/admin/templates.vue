@@ -167,7 +167,13 @@
                 Full HTML Suite &amp; 3D Card Cover (Optional)
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">Custom HTML Template Path</label>
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label class="block text-[11px] font-bold text-slate-700">Custom HTML Template Path</label>
+                  <label class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shrink-0">
+                    {{ uploadingZip ? 'Extracting ZIP...' : '+ Upload .zip Bundle' }}
+                    <input type="file" accept=".zip,application/zip" class="hidden" @change="onUploadTemplateZip" />
+                  </label>
+                </div>
                 <input
                   v-model="form.uiConfig.customHtmlUrl"
                   placeholder="/templates/royal-burgundy/index.html"
@@ -306,6 +312,7 @@ const stats = ref<AdminStats | null>(null)
 const editingId = ref<string | null>(null)
 const saving = ref(false)
 const uploadingThumb = ref(false)
+const uploadingZip = ref(false)
 const toast = ref('')
 const errorMsg = ref('')
 
@@ -381,6 +388,33 @@ function selectTemplate(tpl: TemplateWithUsage) {
   cloned.customHtmlUrl = cloned.customHtmlUrl || ''
   cloned.thumbnailUrl = cloned.thumbnailUrl || ''
   form.uiConfig = cloned
+}
+
+async function onUploadTemplateZip(e: Event) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  uploadingZip.value = true
+  errorMsg.value = ''
+  try {
+    const fd = new FormData()
+    fd.append('file', file)
+    if (form.name) fd.append('slug', form.name)
+    const res = await $fetch<{ customHtmlUrl: string; thumbnailUrl: string }>('/api/templates/upload-zip', {
+      method: 'POST',
+      body: fd
+    })
+    form.uiConfig.customHtmlUrl = res.customHtmlUrl
+    if (!form.uiConfig.thumbnailUrl && res.thumbnailUrl) {
+      form.uiConfig.thumbnailUrl = res.thumbnailUrl
+    }
+    toast.value = 'HTML template ZIP extracted and wired with dg-bridge.js!'
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Failed to upload template ZIP.'
+  } finally {
+    uploadingZip.value = false
+    input.value = ''
+  }
 }
 
 async function onUploadThumb(e: Event) {

@@ -19,9 +19,18 @@
         </h1>
         <p v-if="eventData" class="text-sm text-slate-500 kh-text">{{ eventData.title }} &bull; {{ eventData.venueName }}</p>
       </div>
-      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3 text-center">
-        <div class="text-xs font-bold uppercase text-emerald-700">Checked In</div>
-        <div class="text-2xl font-extrabold text-emerald-800">{{ checkedInCount }} / {{ guests.length }}</div>
+      <div class="flex items-center gap-3">
+        <button
+          type="button"
+          class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 shadow-sm"
+          @click="exportAttendanceCsv"
+        >
+          Export Attendance &amp; Wishes (.csv)
+        </button>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-5 py-3 text-center">
+          <div class="text-xs font-bold uppercase text-emerald-700">Checked In</div>
+          <div class="text-2xl font-extrabold text-emerald-800">{{ checkedInCount }} / {{ guests.length }}</div>
+        </div>
       </div>
     </div>
 
@@ -180,5 +189,32 @@ async function submitCheckIn(raw: string) {
   } finally {
     submitting.value = false
   }
+}
+
+function exportAttendanceCsv() {
+  const esc = (v: unknown) => `"${String(v ?? '').replaceAll('"', '""')}"`
+  const header = ['Prefix', 'Full Name', 'Group', 'Phone', 'Max Pax', 'RSVP Status', 'RSVP Guests', 'Checked In', 'Checked In At', 'Congratulatory Wish']
+  const rows = guests.value.map(g => [
+    g.prefix,
+    g.fullName,
+    g.groupName,
+    g.phone || '',
+    g.maxPax,
+    g.rsvp?.attendance || 'pending',
+    g.rsvp?.guestsCount ?? 0,
+    g.checkedInAt ? 'Yes' : 'No',
+    g.checkedInAt || '',
+    g.rsvp?.wishMessage || ''
+  ].map(esc).join(','))
+  const csv = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\r\n')
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `reception-attendance-${eventData.value?.slug || eventId}.csv`
+  document.body.appendChild(a)
+  a.click()
+  document.body.removeChild(a)
+  URL.revokeObjectURL(url)
 }
 </script>

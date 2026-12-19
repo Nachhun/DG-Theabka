@@ -182,3 +182,18 @@ Run `cd frontend && npm run dev` (or `node .output/server/index.mjs`) to interac
 2. **1-Click Template ZIP Uploader in Admin Studio** — Allow Admins to upload a `.zip` HTML template bundle directly from `/admin/templates` and auto-extract it into `frontend/public/templates/<slug>/` with `dg-bridge.js` injected automatically.
 3. **Guest RSVP Analytics & CSV/Excel Attendance Report** — Add a downloadable Checked-In + Attending + Wishes summary sheet for wedding reception staff on `/dashboard/events/[id]/checkin`.
 4. **Telegram Bot Notification Webhook** — Optional host notification whenever a guest submits a new RSVP or congratulatory wish.
+
+### Sprint 2 Completed (2026-12-19 — Full QA Bug Sweep + Manager Backlog Delivery)
+1. **Royal Burgundy Public Card Complete Dynamic Overhaul (`i/[slug].vue`, `royal-burgundy/index.html`, `royal-burgundy/script.js`):**
+   - Eliminated 100% of leftover demo data (`K & H`, `Kristian & Hatha`, `Christchurch`, `New Zealand`, NZ phone numbers, NZ map links, NZ `.ics` export).
+   - Fixed live countdown timer (`script.js`) to count down to the event's real `isoDate` (`08 DAYS` ticking live for Dec 27, 2026).
+   - Added real MySQL-backed **KHQR Digital Gift + RSVP Form + Live Wishes Wall** directly below full-suite custom HTML templates.
+2. **Dashboard Edit Event Upgrade (`pages/dashboard/index.vue`):**
+   - Fixed `/me` → `/dashboard?edit=<id>` instant navigation & auto-opening of the target event's Edit modal.
+   - Added **Couple & Parents (`មាតាបិតាទាំងសងខាង`)** editing + **Live Mobile Card Preview** side-by-side inside Edit Event modal.
+   - Synced SSR state with `useState` + deterministic `formatDate` to eliminate SSR hydration mismatches.
+3. **Reception Attendance & Wishes CSV Report (`pages/dashboard/events/[id]/checkin.vue`):**
+   - Added 1-click **Export Attendance & Wishes (.csv)** with UTF-8 BOM for Khmer Excel compatibility.
+4. **Admin 1-Click HTML Template `.zip` Uploader (`UploadController::storeTemplateZip`, `routes/api.php`, `pages/admin/templates.vue`):**
+   - Admin-only RBAC endpoint with strict Zip Slip protection & safe static extension allowlist; extracts into `frontend/public/templates/<slug>/`, auto-injects `/templates/dg-bridge.js`, and auto-fills `customHtmlUrl` + `thumbnailUrl`.
+5. **QA/QC Verdict: `GO` (0 P0, 0 P1)** — `php artisan test` (`3 passed, 35 assertions`), Pint clean, and all live browser flows verified on `http://localhost:3000`.
