@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bgVelvet" x1="0" y1="0" x2="128" y2="128" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c0b16" />
+      <stop offset="55%" stop-color="#1a0710" />
+      <stop offset="100%" stop-color="#0f0409" />
+    </linearGradient>
+    <linearGradient id="royalGold" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff1b8" />
+      <stop offset="35%" stop-color="#e5b94c" />
+      <stop offset="70%" stop-color="#c48f1f" />
+      <stop offset="100%" stop-color="#8c5f0b" />
+    </linearGradient>
+    <linearGradient id="softGold" x1="24" y1="24" x2="104" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fde68a" />
+      <stop offset="100%" stop-color="#b47e14" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Luxury Velvet Tile -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgVelvet)" stroke="url(#royalGold)" stroke-width="3" />
+  <!-- Inner Hairline Frame -->
+  <rect x="11" y="11" width="106" height="106" rx="22" stroke="url(#softGold)" stroke-width="1" stroke-opacity="0.55" />
+
+  <!-- Top Khmer Crown Sparkle & Lotus Petals -->
+  <path d="M64 17 L67 24 L74 21 L70 28 L64 26 L58 28 L54 21 L61 24 Z" fill="url(#royalGold)" />
+
+  <!-- Ornate Diamond Crest Frame -->
+  <path d="M64 29 L98 64 L64 99 L30 64 Z" stroke="url(#royalGold)" stroke-width="2" fill="rgba(212,175,55,0.06)" />
+  <path d="M64 35 L92 64 L64 93 L36 64 Z" stroke="url(#softGold)" stroke-width="0.9" stroke-opacity="0.6" />
+
+  <!-- Intertwined Wedding Rings Accent at Bottom Tip -->
+  <circle cx="58" cy="105" r="5.5" stroke="url(#royalGold)" stroke-width="1.8" />
+  <circle cx="70" cy="105" r="5.5" stroke="url(#royalGold)" stroke-width="1.8" />
+
+  <!-- Royal Serif DG Monogram -->
+  <text
+    x="64"
+    y="74"
+    text-anchor="middle"
+    font-family="'Playfair Display', 'Cormorant Garamond', Georgia, serif"
+    font-size="33"
+    font-weight="700"
+    letter-spacing="1"
+    fill="url(#royalGold)"
+  >DG</text>
+</svg>

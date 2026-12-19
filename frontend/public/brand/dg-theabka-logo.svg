@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 112" fill="none">
+  <defs>
+    <linearGradient id="velvetBg" x1="0" y1="0" x2="96" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c0b16" />
+      <stop offset="100%" stop-color="#11050a" />
+    </linearGradient>
+    <linearGradient id="goldFoil" x1="0" y1="0" x2="360" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5d57a" />
+      <stop offset="40%" stop-color="#c99322" />
+      <stop offset="75%" stop-color="#9e6d0e" />
+      <stop offset="100%" stop-color="#d4a438" />
+    </linearGradient>
+    <linearGradient id="tealAccent" x1="0" y1="0" x2="180" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#20998b" />
+      <stop offset="100%" stop-color="#3ec6b6" />
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem Mark -->
+  <g transform="translate(8, 8)">
+    <rect x="2" y="2" width="92" height="92" rx="22" fill="url(#velvetBg)" stroke="url(#goldFoil)" stroke-width="2.5" />
+    <rect x="8" y="8" width="80" height="80" rx="17" stroke="#f5d57a" stroke-opacity="0.45" stroke-width="0.9" />
+    <path d="M48 13 L50.5 18.5 L56 16 L53 21.5 L48 20 L43 21.5 L40 16 L45.5 18.5 Z" fill="url(#goldFoil)" />
+    <path d="M48 22 L74 48 L48 74 L22 48 Z" stroke="url(#goldFoil)" stroke-width="1.8" fill="rgba(212,175,55,0.08)" />
+    <circle cx="43.5" cy="80.5" r="4.2" stroke="url(#goldFoil)" stroke-width="1.5" />
+    <circle cx="52.5" cy="80.5" r="4.2" stroke="url(#goldFoil)" stroke-width="1.5" />
+    <text x="48" y="56" text-anchor="middle" font-family="'Playfair Display', Georgia, serif" font-size="25" font-weight="700" fill="url(#goldFoil)">DG</text>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="122" y="56" font-family="'Playfair Display', 'Cormorant Garamond', Georgia, serif" font-size="38" font-weight="700" letter-spacing="0.5" fill="url(#goldFoil)">
+    DG<tspan fill="#3ec6b6">.</tspan>Theabka
+  </text>
+
+  <!-- Subtle Gold Divider Line -->
+  <line x1="122" y1="68" x2="395" y2="68" stroke="url(#goldFoil)" stroke-width="1" stroke-opacity="0.5" />
+
+  <!-- Bilingual Luxury Tagline -->
+  <text x="122" y="88" font-family="'Kantumruy Pro', 'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" letter-spacing="1.6" fill="url(#tealAccent)">
+    ធៀបការឌីជីថល • DIGITAL INVITATION
+  </text>
+</svg>

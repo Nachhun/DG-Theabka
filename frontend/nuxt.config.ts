@@ -5,13 +5,14 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   app: {
     head: {
-      title: 'DG Invitation — Digital Invitation Platform',
+      title: 'DG.Theabka — ធៀបការឌីជីថល Digital Invitation',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
         { name: 'description', content: 'Create personalized digital invitations, manage guest lists, and send self-by-self.' }
       ],
       link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/brand/dg-theabka-mark.svg' },
         { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
         { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
         {

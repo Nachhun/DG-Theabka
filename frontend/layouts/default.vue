@@ -2,14 +2,8 @@
   <div class="min-h-screen flex flex-col bg-slate-50">
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-        <NuxtLink to="/" class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-700 to-amber-500 text-white font-extrabold flex items-center justify-center shadow-sm">
-            DG
-          </div>
-          <div>
-            <div class="font-extrabold text-slate-900 leading-tight">DG Invitation</div>
-            <div class="text-[11px] font-semibold text-slate-500 tracking-wide">DG.THEABKA</div>
-          </div>
+        <NuxtLink to="/" class="flex items-center hover:opacity-95 transition">
+          <BrandLogo size="md" />
         </NuxtLink>
 
         <nav class="hidden md:flex items-center gap-1">
