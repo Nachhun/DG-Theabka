@@ -53,10 +53,13 @@
       @mouseenter="isHovered = true"
       @mouseleave="isHovered = false"
     >
-      <!-- Center Featured White-Bordered Hero Portrait -->
-      <div
-        class="orbit-center-frame relative z-20 bg-white p-1.5 sm:p-2 shadow-2xl transition-all duration-500"
-        :class="compact ? 'w-[146px] h-[205px]' : 'w-[170px] h-[238px] sm:w-[205px] h-[285px]'"
+      <!-- Center Featured White-Bordered Hero Portrait (Click to Pop Up) -->
+      <button
+        type="button"
+        class="orbit-center-frame relative z-20 bg-white p-1.5 sm:p-2 shadow-2xl transition-all duration-500 cursor-pointer hover:scale-[1.03] focus:outline-none"
+        :class="compact ? 'w-[146px] h-[205px]' : 'w-[170px] h-[238px] sm:w-[205px] sm:h-[285px]'"
+        title="Click to zoom photo"
+        @click="openLightbox(activeIndex)"
       >
         <img
           :src="displayPhotos[activeIndex]?.src"
@@ -69,12 +72,12 @@
         >
           {{ displayPhotos[activeIndex].title }}
         </div>
-      </div>
+      </button>
 
-      <!-- 3D Rotating Ring of Orbiting White-Bordered Photos -->
+      <!-- 3D Rotating Ring of Orbiting White-Bordered Photos (Click to Pop Up) -->
       <div
         class="orbit-ring absolute inset-0 flex items-center justify-center pointer-events-none"
-        :class="{ 'orbit-paused': paused || isHovered }"
+        :class="{ 'orbit-paused': paused || isHovered || lightboxOpen }"
       >
         <button
           v-for="(item, idx) in ringPhotos"
@@ -84,7 +87,7 @@
           :class="compact ? 'w-[76px] h-[60px]' : 'w-[88px] h-[68px] sm:w-[106px] sm:h-[80px]'"
           :style="getOrbitCardStyle(idx, ringPhotos.length)"
           :title="item.title || `View Moment ${idx + 1}`"
-          @click="selectPhoto(item.originalIndex)"
+          @click="openLightbox(item.originalIndex)"
         >
           <img
             :src="item.src"
@@ -95,6 +98,69 @@
         </button>
       </div>
     </div>
+
+    <!-- Full-Screen Luxury Photo Lightbox Pop-Up Modal -->
+    <Teleport to="body">
+      <div
+        v-if="lightboxOpen && displayPhotos[activeIndex]"
+        class="fixed inset-0 z-[999] bg-black/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-6 orbit-popup-fade"
+        @click.self="closeLightbox"
+      >
+        <div class="relative max-w-2xl w-full flex flex-col items-center orbit-popup-scale">
+          <!-- Top Bar -->
+          <div class="w-full flex items-center justify-between text-amber-200 mb-3 px-1">
+            <span class="text-xs font-bold tracking-widest uppercase">
+              {{ activeIndex + 1 }} / {{ displayPhotos.length }}
+            </span>
+            <button
+              type="button"
+              aria-label="Close photo"
+              class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-lg font-bold flex items-center justify-center transition"
+              @click="closeLightbox"
+            >
+              &times;
+            </button>
+          </div>
+
+          <!-- Framed Full Photo -->
+          <div class="relative w-full bg-white p-2 sm:p-3 rounded-2xl shadow-2xl border-2 border-amber-400/60">
+            <img
+              :src="displayPhotos[activeIndex].src"
+              :alt="displayPhotos[activeIndex].title || 'Wedding Memory'"
+              class="w-full max-h-[70vh] object-contain rounded-xl bg-slate-950"
+            />
+          </div>
+
+          <!-- Caption & Prev/Next Controls -->
+          <div class="w-full mt-4 flex items-center justify-between gap-3 text-white">
+            <button
+              type="button"
+              class="px-4 py-2 rounded-full text-xs font-bold border border-amber-400/50 bg-black/50 text-amber-200 hover:bg-amber-500/25 transition shrink-0"
+              @click="prevPhoto"
+            >
+              &larr; Prev
+            </button>
+
+            <div class="text-center min-w-0">
+              <div class="text-sm sm:text-base font-extrabold text-amber-200 kh-text truncate">
+                {{ displayPhotos[activeIndex].title || `Moment ${activeIndex + 1}` }}
+              </div>
+              <p v-if="displayPhotos[activeIndex].caption" class="text-xs text-amber-100/80 kh-text mt-0.5 line-clamp-2">
+                {{ displayPhotos[activeIndex].caption }}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="px-4 py-2 rounded-full text-xs font-bold border border-amber-400/50 bg-black/50 text-amber-200 hover:bg-amber-500/25 transition shrink-0"
+              @click="nextPhoto"
+            >
+              Next &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+    </Teleport>
 
     <!-- Bottom Caption & Spin Controls -->
     <div class="relative z-20 mt-2 flex flex-wrap items-center justify-between gap-2 px-3">
@@ -148,6 +214,7 @@ const props = withDefaults(defineProps<{
 const activeIndex = ref(0)
 const paused = ref(false)
 const isHovered = ref(false)
+const lightboxOpen = ref(false)
 
 const displayPhotos = computed(() => {
   const list = (props.images || []).filter(Boolean)
@@ -180,9 +247,29 @@ function getOrbitCardStyle(idx: number, total: number) {
   }
 }
 
-function selectPhoto(origIdx: number) {
+function openLightbox(origIdx: number) {
   activeIndex.value = origIdx
+  lightboxOpen.value = true
 }
+
+function closeLightbox() {
+  lightboxOpen.value = false
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (!lightboxOpen.value) return
+  if (e.key === 'Escape') closeLightbox()
+  else if (e.key === 'ArrowRight') nextPhoto()
+  else if (e.key === 'ArrowLeft') prevPhoto()
+}
+
+onMounted(() => {
+  if (import.meta.client) window.addEventListener('keydown', onKeydown)
+})
+
+onUnmounted(() => {
+  if (import.meta.client) window.removeEventListener('keydown', onKeydown)
+})
 
 function prevPhoto() {
   const n = displayPhotos.value.length
@@ -256,5 +343,23 @@ const bokehDots = [
     transform: scale(1.25);
     opacity: 0.85;
   }
+}
+
+.orbit-popup-fade {
+  animation: popupFadeIn 0.22s ease-out forwards;
+}
+
+.orbit-popup-scale {
+  animation: popupScaleIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes popupFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popupScaleIn {
+  from { opacity: 0; transform: scale(0.88) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
 }
 </style>
