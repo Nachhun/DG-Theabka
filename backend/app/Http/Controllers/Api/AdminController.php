@@ -17,12 +17,20 @@ class AdminController extends Controller
 {
     public function stats(): JsonResponse
     {
+        $totalGuests = Guest::count();
+        $sentGuests = Guest::where('send_status', 'sent')->count();
+        $checkedInGuests = Guest::whereNotNull('checked_in_at')->count();
+        $totalRsvps = Rsvp::count();
+
         return response()->json([
             'totalUsers' => User::count(),
             'totalEvents' => InvitationEvent::count(),
-            'totalGuests' => Guest::count(),
+            'totalGuests' => $totalGuests,
+            'sentGuests' => $sentGuests,
+            'checkedInGuests' => $checkedInGuests,
             'activeTemplates' => InvitationTemplate::where('is_active', true)->count(),
-            'totalRsvps' => Rsvp::count(),
+            'totalRsvps' => $totalRsvps,
+            'rsvpRate' => $totalGuests > 0 ? (int) round(($totalRsvps / $totalGuests) * 100) : 0,
         ]);
     }
 

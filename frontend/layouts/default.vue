@@ -148,9 +148,52 @@
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200 bg-white py-5 text-center text-xs text-slate-500">
-      DG Invitation (DG.theabka) &mdash; Nuxt.js 3 Digital Invitation Platform
+    <footer class="border-t border-slate-200 bg-white py-5 pb-20 md:pb-5 text-center text-xs text-slate-500">
+      DG Invitation (DG.theabka) &mdash; Premium Digital Wedding &amp; Event Invitations
     </footer>
+
+    <!-- Mobile App-Style Bottom Navigation Bar -->
+    <nav
+      v-if="user"
+      aria-label="Mobile Navigation"
+      class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg"
+    >
+      <div class="grid h-14 text-[11px] font-bold" :class="user.role === 'admin' ? 'grid-cols-4' : 'grid-cols-3'">
+        <NuxtLink
+          to="/"
+          class="flex flex-col items-center justify-center gap-0.5 text-slate-500"
+          exact-active-class="text-blue-700"
+        >
+          <span class="text-base leading-none">&#10022;</span>
+          <span>Templates</span>
+        </NuxtLink>
+        <NuxtLink
+          to="/me"
+          class="flex flex-col items-center justify-center gap-0.5 text-slate-500"
+          active-class="text-blue-700"
+        >
+          <span class="text-base leading-none">&#9733;</span>
+          <span>My Orders</span>
+        </NuxtLink>
+        <NuxtLink
+          to="/dashboard"
+          class="flex flex-col items-center justify-center gap-0.5 text-slate-500"
+          active-class="text-blue-700"
+        >
+          <span class="text-base leading-none">&#9998;</span>
+          <span>Studio</span>
+        </NuxtLink>
+        <NuxtLink
+          v-if="user.role === 'admin'"
+          to="/admin/templates"
+          class="flex flex-col items-center justify-center gap-0.5 text-amber-700"
+          active-class="text-amber-900 bg-amber-50/70"
+        >
+          <span class="text-base leading-none">&#9881;</span>
+          <span>Admin</span>
+        </NuxtLink>
+      </div>
+    </nav>
   </div>
 </template>
 

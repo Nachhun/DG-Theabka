@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\InvitationEvent;
 use App\Models\InvitationTemplate;
+use App\Services\TelegramNotifier;
 use App\Support\DgSerializer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class EventController extends Controller
         $paginated = $query->paginate(min(100, max(1, (int) $request->query('limit', 50))));
 
         return response()->json([
-            'events' => collect($paginated->items())->map(fn ($e) => DgSerializer::event($e, true))->values(),
+            'events' => collect($paginated->items())->map(fn ($e) => DgSerializer::event($e, true, true))->values(),
             'meta' => [
                 'page' => $paginated->currentPage(),
                 'limit' => $paginated->perPage(),
@@ -84,7 +85,7 @@ class EventController extends Controller
             'status' => 'published',
         ]);
 
-        return response()->json(['event' => DgSerializer::event($event->load('template'), true)], 201);
+        return response()->json(['event' => DgSerializer::event($event->load('template'), true, true)], 201);
     }
 
     public function show(Request $request, InvitationEvent $event): JsonResponse
@@ -93,7 +94,7 @@ class EventController extends Controller
         $event->load(['template', 'guests.rsvp']);
 
         return response()->json([
-            'event' => DgSerializer::event($event, true),
+            'event' => DgSerializer::event($event, true, true),
             'template' => $event->template ? DgSerializer::template($event->template) : null,
             'guests' => $event->guests->map(fn ($g) => DgSerializer::guest($g))->values(),
         ]);
@@ -119,6 +120,8 @@ class EventController extends Controller
             'khqr_gift' => ['khqrGift', 'khqr_gift'],
             'gallery_images' => ['galleryImages', 'gallery_images'],
             'bg_music_url' => ['bgMusicUrl', 'bg_music_url'],
+            'telegram_bot_token' => ['telegramBotToken', 'telegram_bot_token'],
+            'telegram_chat_id' => ['telegramChatId', 'telegram_chat_id'],
             'status' => ['status'],
         ];
 
@@ -134,7 +137,31 @@ class EventController extends Controller
 
         $event->update($updates);
 
-        return response()->json(['event' => DgSerializer::event($event->fresh(['template', 'guests.rsvp']), true)]);
+        return response()->json(['event' => DgSerializer::event($event->fresh(['template', 'guests.rsvp']), true, true)]);
+    }
+
+    public function testTelegram(Request $request, InvitationEvent $event): JsonResponse
+    {
+        $this->authorizeOwner($request, $event);
+
+        $botToken = trim((string) ($request->input('telegramBotToken') ?? $event->telegram_bot_token ?? ''));
+        $chatId = trim((string) ($request->input('telegramChatId') ?? $event->telegram_chat_id ?? ''));
+
+        if ($botToken === '' || $chatId === '') {
+            return response()->json(['statusMessage' => 'Please enter both Telegram Bot Token and Chat ID first.'], 422);
+        }
+
+        $sent = TelegramNotifier::sendMessage(
+            $botToken,
+            $chatId,
+            "✅ <b>DG Invitation Connected!</b>\nInstant RSVP alerts are now active for: <b>".e($event->title).'</b>'
+        );
+
+        if (! $sent) {
+            return response()->json(['statusMessage' => 'Telegram rejected the token or chat ID. Please double-check and make sure you started a chat with your bot.'], 400);
+        }
+
+        return response()->json(['sent' => true, 'message' => 'Test message sent to Telegram!']);
     }
 
     public function destroy(Request $request, InvitationEvent $event): JsonResponse

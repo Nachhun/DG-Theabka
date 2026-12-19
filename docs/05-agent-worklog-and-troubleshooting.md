@@ -207,3 +207,20 @@ Run `cd frontend && npm run dev` (or `node .output/server/index.mjs`) to interac
    - Result: `4 passed (46 assertions)`, Laravel Pint clean.
 3. **QA/QC Verdict: `GO` (0 P0, 0 P1, 0 Console Errors)**
    - Verified `/dashboard?edit=2` (`0` console errors — hydration warning eliminated) and `/dashboard/events/1/guests` (`0` console errors — Wishes Wall & Copy Event Link verified live).
+
+### Overnight Autonomous Goal Sprints 4–7 Completed (2026-12-19)
+1. **Sprint 4 — Telegram Instant RSVP Alerts (BE + FE):**
+   - Migration `2026_12_19_133500_add_telegram_alerts_to_events_table.php` (forward + rollback verified on MySQL).
+   - `App\Services\TelegramNotifier` (safe 4s timeout, Khmer/English formatted HTML RSVP alert on `POST /api/invite/{slug}/rsvp`).
+   - `POST /api/events/{event}/telegram-test` owner-authorized test alert endpoint + Edit Event UI panel in `frontend/pages/dashboard/index.vue`.
+   - Security verified: `telegramBotToken` & `telegramChatId` are returned ONLY to the authenticated owner and **never leaked** on `GET /api/invite/{slug}`.
+2. **Sprint 5 — Mobile-First UX, Printable Event QR Poster & 5th Luxury Template:**
+   - Added **Mobile App-Style Bottom Navigation Bar** (`frontend/layouts/default.vue`) for `< 768px` viewports and cleaned customer footer branding.
+   - Added **Printable Reception Event QR Poster** modal (`Download QR PNG` + `Print Standee`) in `frontend/pages/dashboard/events/[id]/guests.vue`.
+   - Seeded 5th active luxury template **`Angkor Emerald Royal`** (`angkor-emerald-royal`) in `DatabaseSeeder.php` and live MySQL.
+3. **Sprint 6 — Admin Template Duplicate & 6-Card Conversion Funnel:**
+   - Added 1-click **Duplicate** template action in `frontend/pages/admin/templates.vue`.
+   - Enriched `GET /api/admin/stats` (`AdminController.php`) with `sentGuests`, `checkedInGuests`, and `rsvpRate` (%) rendered in a 6-card Admin KPI strip.
+4. **Sprint 7 — Full Automated & Live E2E QA Sign-Off (`GO` — 0 P0, 0 P1, 0 Console Errors):**
+   - **Backend:** `php artisan test` → `4 passed (59 assertions)`, Laravel Pint `passed`, `.env` untracked in Git.
+   - **Live Browser (1440px Desktop & 390px Mobile):** 6/6 core routes (`Home`, `Dashboard Edit`, `Guests + QR Poster + Wishes Wall`, `Check-In CSV`, `Admin Templates`, `Public Royal Burgundy Card`) **PASS** with **0 console errors** and **0 horizontal overflow**.

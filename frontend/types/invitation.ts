@@ -94,6 +94,8 @@ export interface InvitationEvent {
   khqrGift?: KhqrGiftInfo
   galleryImages?: string[]
   bgMusicUrl?: string
+  telegramBotToken?: string
+  telegramChatId?: string
   status: 'draft' | 'published'
   createdAt: string
   updatedAt: string

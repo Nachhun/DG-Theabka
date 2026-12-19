@@ -111,6 +111,25 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        InvitationTemplate::updateOrCreate(
+            ['slug' => 'angkor-emerald-royal'],
+            [
+                'name' => 'Angkor Emerald Royal',
+                'category' => 'Gala / Wedding',
+                'layout_key' => 'khmer-royal',
+                'description' => 'Deep emerald palace palette with Khmer royal gold ornaments crafted for luxury evening banquets and formal galas.',
+                'ui_config' => [
+                    'colors' => ['background' => '#063B2C', 'surface' => '#FCFBF7', 'primary' => '#D4AF37', 'accent' => '#064E3B', 'text' => '#1E293B'],
+                    'fonts' => ['heading' => 'Noto Serif Khmer', 'body' => 'Noto Sans Khmer'],
+                    'ornamentStyle' => 'khmer-gold',
+                    'coverBadgeText' => 'សិរីមង្គលពិសេស • ROYAL GALA INVITATION',
+                    'ctaButtonText' => 'បើកធៀបអញ្ជើញ • Open Royal Card',
+                    'sections' => ['envelopeIntro' => true, 'countdown' => true, 'schedule' => true, 'googleMap' => true, 'rsvp' => true, 'khqrGift' => true],
+                ],
+                'is_active' => true,
+            ]
+        );
+
         $event = InvitationEvent::updateOrCreate(
             ['slug' => 'sokha-dara-2026'],
             [

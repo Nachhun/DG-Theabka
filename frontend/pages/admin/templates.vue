@@ -24,7 +24,7 @@
       </div>
 
       <!-- Platform KPI Strip from /api/admin/stats -->
-      <div v-if="stats" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+      <div v-if="stats" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mb-6">
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="text-xs font-bold text-slate-500 uppercase">Users</div>
           <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ stats.totalUsers }}</div>
@@ -40,10 +40,16 @@
         <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="text-xs font-bold text-slate-500 uppercase">Invited Guests</div>
           <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ stats.totalGuests }}</div>
+          <div class="text-[11px] font-semibold text-slate-400 mt-0.5">{{ stats.sentGuests || 0 }} sent</div>
         </div>
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 col-span-2 sm:col-span-1">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
           <div class="text-xs font-bold text-slate-500 uppercase">RSVPs</div>
           <div class="text-2xl font-extrabold text-emerald-600 mt-1">{{ stats.totalRsvps }}</div>
+          <div class="text-[11px] font-semibold text-emerald-700/80 mt-0.5">{{ stats.rsvpRate || 0 }}% response</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-bold text-slate-500 uppercase">Checked In</div>
+          <div class="text-2xl font-extrabold text-indigo-700 mt-1">{{ stats.checkedInGuests || 0 }}</div>
         </div>
       </div>
 
@@ -88,13 +94,22 @@
                 <span class="w-4 h-4 rounded-full border border-slate-300" :style="{ backgroundColor: tpl.uiConfig.colors.primary }" />
                 <span class="w-4 h-4 rounded-full border border-slate-300" :style="{ backgroundColor: tpl.uiConfig.colors.accent }" />
               </div>
-              <button
-                type="button"
-                class="text-xs font-bold text-red-600 hover:underline"
-                @click.stop="deleteTemplate(tpl)"
-              >
-                Delete
-              </button>
+              <div class="flex items-center gap-3">
+                <button
+                  type="button"
+                  class="text-xs font-bold text-blue-700 hover:underline"
+                  @click.stop="duplicateTemplate(tpl)"
+                >
+                  Duplicate
+                </button>
+                <button
+                  type="button"
+                  class="text-xs font-bold text-red-600 hover:underline"
+                  @click.stop="deleteTemplate(tpl)"
+                >
+                  Delete
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -299,8 +314,11 @@ interface AdminStats {
   totalUsers: number
   totalEvents: number
   totalGuests: number
+  sentGuests?: number
+  checkedInGuests?: number
   activeTemplates: number
   totalRsvps: number
+  rsvpRate?: number
 }
 
 const { user, fetchUser } = useAuth()
@@ -388,6 +406,14 @@ function selectTemplate(tpl: TemplateWithUsage) {
   cloned.customHtmlUrl = cloned.customHtmlUrl || ''
   cloned.thumbnailUrl = cloned.thumbnailUrl || ''
   form.uiConfig = cloned
+}
+
+function duplicateTemplate(tpl: TemplateWithUsage) {
+  selectTemplate(tpl)
+  editingId.value = null
+  form.name = `${tpl.name} Copy`
+  form.isActive = false
+  toast.value = `Cloned "${tpl.name}" into editor — customize and click Create UI Template.`
 }
 
 async function onUploadTemplateZip(e: Event) {

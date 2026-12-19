@@ -883,6 +883,46 @@
             </div>
           </div>
 
+          <!-- Optional Telegram Instant RSVP Alerts -->
+          <div class="rounded-2xl border border-sky-200 bg-sky-50/50 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-sky-900">Telegram Instant RSVP Alerts (Optional)</h3>
+                <p class="text-[11px] text-slate-600">Get an instant Telegram message whenever a guest confirms attendance or writes a wish.</p>
+              </div>
+              <button
+                type="button"
+                :disabled="testingTelegram || !editForm.telegramBotToken || !editForm.telegramChatId"
+                class="px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-700 text-white hover:bg-sky-800 disabled:opacity-50"
+                @click="sendTelegramTest"
+              >
+                {{ testingTelegram ? 'Sending...' : 'Send Test Alert' }}
+              </button>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Bot Token (from @BotFather)</label>
+                <input
+                  v-model="editForm.telegramBotToken"
+                  type="password"
+                  autocomplete="off"
+                  placeholder="123456:ABC-DEF..."
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">Telegram Chat ID</label>
+                <input
+                  v-model="editForm.telegramChatId"
+                  type="text"
+                  placeholder="e.g. 987654321"
+                  class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-mono"
+                />
+              </div>
+            </div>
+            <p v-if="telegramTestMsg" class="text-xs font-bold text-sky-800">{{ telegramTestMsg }}</p>
+          </div>
+
           <p v-if="editFormError" class="text-xs font-bold text-red-600 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
             {{ editFormError }}
           </p>
@@ -1031,6 +1071,8 @@ const editEventTarget = ref<EventWithStats | null>(null)
 const showEditPreview = ref(false)
 const savingEdit = ref(false)
 const uploadingMedia = ref(false)
+const testingTelegram = ref(false)
+const telegramTestMsg = ref('')
 const editFormError = ref('')
 const editForm = reactive<{
   title: string
@@ -1045,6 +1087,8 @@ const editForm = reactive<{
   khqrGift: KhqrGiftInfo
   galleryImages: string[]
   bgMusicUrl: string
+  telegramBotToken: string
+  telegramChatId: string
   weddingDetails: {
     groomName: string
     brideName: string
@@ -1074,6 +1118,8 @@ const editForm = reactive<{
   },
   galleryImages: [],
   bgMusicUrl: '',
+  telegramBotToken: '',
+  telegramChatId: '',
   weddingDetails: {
     groomName: '',
     brideName: '',
@@ -1271,6 +1317,9 @@ function openEditEventModal(ev: EventWithStats) {
   }
   editForm.galleryImages = Array.isArray(ev.galleryImages) ? [...ev.galleryImages] : []
   editForm.bgMusicUrl = ev.bgMusicUrl || ''
+  editForm.telegramBotToken = ev.telegramBotToken || ''
+  editForm.telegramChatId = ev.telegramChatId || ''
+  telegramTestMsg.value = ''
   editForm.weddingDetails = {
     groomName: ev.weddingDetails?.groomName || '',
     brideName: ev.weddingDetails?.brideName || '',
@@ -1389,6 +1438,8 @@ async function saveEventEdits() {
         },
         galleryImages: editForm.galleryImages,
         bgMusicUrl: editForm.bgMusicUrl.trim(),
+        telegramBotToken: editForm.telegramBotToken.trim(),
+        telegramChatId: editForm.telegramChatId.trim(),
         weddingDetails: {
           groomName: editForm.weddingDetails.groomName.trim(),
           brideName: editForm.weddingDetails.brideName.trim(),
@@ -1407,6 +1458,27 @@ async function saveEventEdits() {
     editFormError.value = err?.data?.statusMessage || 'Failed to update event.'
   } finally {
     savingEdit.value = false
+  }
+}
+
+async function sendTelegramTest() {
+  if (!editEventTarget.value) return
+  testingTelegram.value = true
+  telegramTestMsg.value = ''
+  editFormError.value = ''
+  try {
+    const res = await $fetch<{ message: string }>(`/api/events/${editEventTarget.value.id}/telegram-test`, {
+      method: 'POST',
+      body: {
+        telegramBotToken: editForm.telegramBotToken.trim(),
+        telegramChatId: editForm.telegramChatId.trim()
+      }
+    })
+    telegramTestMsg.value = res.message || 'Test message sent!'
+  } catch (err: any) {
+    editFormError.value = err?.data?.statusMessage || 'Telegram test failed.'
+  } finally {
+    testingTelegram.value = false
   }
 }
 

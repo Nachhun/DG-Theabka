@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\InvitationEvent;
 use App\Models\Rsvp;
+use App\Services\TelegramNotifier;
 use App\Support\DgSerializer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -85,6 +86,8 @@ class PublicInvitationController extends Controller
                 'responded_at' => now(),
             ]
         );
+
+        TelegramNotifier::sendRsvpAlert($event, $guest, $rsvp);
 
         return response()->json([
             'guest' => DgSerializer::guest($guest->fresh('rsvp')),

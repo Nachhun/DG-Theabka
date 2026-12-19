@@ -28,6 +28,8 @@ class InvitationEvent extends Model
         'khqr_gift',
         'gallery_images',
         'bg_music_url',
+        'telegram_bot_token',
+        'telegram_chat_id',
         'status',
     ];
 

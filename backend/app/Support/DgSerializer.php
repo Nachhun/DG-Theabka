@@ -77,7 +77,7 @@ class DgSerializer
         ];
     }
 
-    public static function event(InvitationEvent $e, bool $withStats = false): array
+    public static function event(InvitationEvent $e, bool $withStats = false, bool $includeOwnerSettings = false): array
     {
         $base = [
             'id' => (string) $e->id,
@@ -103,6 +103,11 @@ class DgSerializer
             'createdAt' => $e->created_at?->toIso8601String() ?? now()->toIso8601String(),
             'updatedAt' => $e->updated_at?->toIso8601String() ?? now()->toIso8601String(),
         ];
+
+        if ($includeOwnerSettings) {
+            $base['telegramBotToken'] = $e->telegram_bot_token ?? '';
+            $base['telegramChatId'] = $e->telegram_chat_id ?? '';
+        }
 
         if ($withStats) {
             $guests = $e->relationLoaded('guests') ? $e->guests : $e->guests()->with('rsvp')->get();

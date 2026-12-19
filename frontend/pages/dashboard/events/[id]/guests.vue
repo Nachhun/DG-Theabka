@@ -95,6 +95,13 @@
             >
               Copy Event Link
             </button>
+            <button
+              type="button"
+              class="px-4 py-2.5 rounded-xl text-sm font-bold border border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100 transition"
+              @click="openEventPosterModal"
+            >
+              Event QR Poster
+            </button>
             <a
               :href="`/i/${event.slug}?preview=1`"
               target="_blank"
@@ -867,6 +874,54 @@
       </div>
     </div>
 
+    <!-- Printable Reception Event QR Poster Modal -->
+    <div
+      v-if="showEventPoster && event"
+      class="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+      @click.self="showEventPoster = false"
+    >
+      <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden my-auto">
+        <div class="p-6 text-center bg-gradient-to-b from-amber-50 via-white to-amber-50/40 border-b border-amber-100">
+          <div class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-700 mb-1">
+            SCAN TO OPEN DIGITAL INVITATION
+          </div>
+          <h2 class="text-xl font-extrabold text-slate-900 kh-text">{{ event.title }}</h2>
+          <p class="text-sm font-bold text-amber-800 mt-0.5 kh-text">{{ event.hostLine }}</p>
+          <p class="text-xs text-slate-500 mt-1 kh-text">{{ event.venueName }}</p>
+
+          <div class="my-5 inline-block rounded-2xl bg-white p-4 border-2 border-amber-300 shadow-md">
+            <img v-if="eventPosterQrUrl" :src="eventPosterQrUrl" alt="Public Event QR Code" class="w-52 h-52 mx-auto" />
+          </div>
+
+          <p class="text-[11px] font-mono text-slate-500 break-all px-2">{{ eventPosterPublicUrl }}</p>
+        </div>
+        <div class="p-4 flex flex-wrap items-center justify-center gap-2.5 bg-white">
+          <a
+            v-if="eventPosterQrUrl"
+            :href="eventPosterQrUrl"
+            :download="`event-qr-${event.slug}.png`"
+            class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800"
+          >
+            Download QR PNG
+          </a>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 text-slate-700 hover:bg-slate-100"
+            @click="printEventPoster"
+          >
+            Print Standee
+          </button>
+          <button
+            type="button"
+            class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100"
+            @click="showEventPoster = false"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Delete Guest Confirmation Modal -->
     <div
       v-if="deleteGuestTarget"
@@ -991,6 +1046,9 @@ const deletingGuest = ref(false)
 const qrGuest = ref<Guest | null>(null)
 const qrDataUrl = ref('')
 const qrInviteUrl = ref('')
+const showEventPoster = ref(false)
+const eventPosterQrUrl = ref('')
+const eventPosterPublicUrl = ref('')
 const activeSubTab = ref<'guests' | 'wishes'>('guests')
 
 const guestWishes = computed(() => guests.value.filter(g => Boolean(g.rsvp)))
@@ -1004,6 +1062,25 @@ async function copyPublicEventLink() {
   } catch {
     showToast(url)
   }
+}
+
+async function openEventPosterModal() {
+  if (!event.value) return
+  eventPosterPublicUrl.value = `${getOrigin()}/i/${event.value.slug}`
+  showEventPoster.value = true
+  try {
+    eventPosterQrUrl.value = await QRCode.toDataURL(eventPosterPublicUrl.value, {
+      width: 420,
+      margin: 2,
+      color: { dark: '#1e1b4b', light: '#ffffff' }
+    })
+  } catch {
+    eventPosterQrUrl.value = ''
+  }
+}
+
+function printEventPoster() {
+  if (import.meta.client) window.print()
 }
 
 useHead(() => ({

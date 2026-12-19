@@ -269,5 +269,33 @@ class DgInvitationApiTest extends TestCase
             @rmdir(dirname($extractedHtml));
             @unlink($tmpZip);
         }
+
+        // Security: Telegram bot token saved for owner, NEVER leaked on public invite endpoint
+        $eventSlug = $createRes->json('event.slug');
+        $this->actingAs($host, 'sanctum')->putJson("/api/events/{$eventId}", [
+            'telegramBotToken' => '123456:SECRET_TEST_TOKEN',
+            'telegramChatId' => '999888777',
+        ])->assertOk()->assertJsonPath('event.telegramBotToken', '123456:SECRET_TEST_TOKEN');
+
+        $publicRes = $this->getJson("/api/invite/{$eventSlug}")->assertOk();
+        $this->assertArrayNotHasKey('telegramBotToken', $publicRes->json('event'));
+        $this->assertArrayNotHasKey('telegramChatId', $publicRes->json('event'));
+
+        // Other user cannot trigger telegram-test on host's event (403)
+        $otherHost = User::create([
+            'name' => 'Other User',
+            'email' => 'other@test.com',
+            'password' => 'user1234',
+            'role' => 'user',
+        ]);
+        $this->actingAs($otherHost, 'sanctum')
+            ->postJson("/api/events/{$eventId}/telegram-test")
+            ->assertStatus(403);
+
+        // Admin stats include funnel metrics
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/admin/stats')
+            ->assertOk()
+            ->assertJsonStructure(['totalUsers', 'totalEvents', 'totalGuests', 'sentGuests', 'checkedInGuests', 'rsvpRate']);
     }
 }

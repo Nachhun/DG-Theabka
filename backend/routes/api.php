@@ -55,6 +55,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/events', [EventController::class, 'store']);
     Route::get('/events/{event}', [EventController::class, 'show']);
     Route::put('/events/{event}', [EventController::class, 'update']);
+    Route::post('/events/{event}/telegram-test', [EventController::class, 'testTelegram'])->middleware('throttle:10,1');
     Route::delete('/events/{event}', [EventController::class, 'destroy']);
 
     // Host Guest (Invitationer) CRUD + Bulk CSV + Event-Day Check-In
