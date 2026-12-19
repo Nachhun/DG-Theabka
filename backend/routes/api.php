@@ -74,8 +74,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // Admin-Only Routes (RBAC Protected)
     Route::middleware('admin')->group(function () {
         Route::get('/admin/orders', [OrderController::class, 'adminIndex']);
-        Route::post('/admin/orders/{order}/approve', [OrderController::class, 'approve']);
-        Route::post('/admin/orders/{order}/reject', [OrderController::class, 'reject']);
+        Route::post('/admin/orders/{order}/approve', [OrderController::class, 'approve'])->middleware('throttle:30,1');
+        Route::post('/admin/orders/{order}/reject', [OrderController::class, 'reject'])->middleware('throttle:30,1');
 
         Route::get('/admin/plans', [OrderController::class, 'adminPlans']);
         Route::post('/admin/plans', [OrderController::class, 'storePlan']);
@@ -83,15 +83,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/admin/plans/{plan}', [OrderController::class, 'destroyPlan']);
         Route::put('/admin/merchant-settings', [OrderController::class, 'updateMerchantSettings']);
         Route::post('/templates', [TemplateController::class, 'store']);
-        Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip']);
+        Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip'])->middleware('throttle:15,1');
         Route::put('/templates/{template}', [TemplateController::class, 'update']);
         Route::delete('/templates/{template}', [TemplateController::class, 'destroy']);
 
         Route::get('/admin/stats', [AdminController::class, 'stats']);
         Route::get('/admin/db-status', [AdminController::class, 'dbStatus']);
+        Route::get('/admin/events', [AdminController::class, 'events']);
+        Route::patch('/admin/events/{event}/billing', [AdminController::class, 'updateEventBilling'])->middleware('throttle:30,1');
         Route::get('/admin/users', [AdminController::class, 'users']);
         Route::put('/admin/users/{user}', [AdminController::class, 'updateUserRole']);
-        Route::delete('/admin/users/{user}', [AdminController::class, 'deleteUser']);
-        Route::get('/admin/backup', [AdminController::class, 'backup']);
+        Route::delete('/admin/users/{user}', [AdminController::class, 'deleteUser'])->middleware('throttle:20,1');
+        Route::get('/admin/backup', [AdminController::class, 'backup'])->middleware('throttle:10,1');
     });
 });

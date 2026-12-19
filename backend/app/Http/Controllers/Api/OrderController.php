@@ -57,6 +57,10 @@ class OrderController extends Controller
      */
     public function storePlan(Request $request): JsonResponse
     {
+        if ($request->filled('code')) {
+            $request->merge(['code' => Str::slug((string) $request->input('code'), '_')]);
+        }
+
         $validated = $request->validate([
             'code' => ['nullable', 'string', 'max:40', 'unique:pricing_plans,code'],
             'name' => ['required', 'string', 'max:120'],
@@ -70,7 +74,7 @@ class OrderController extends Controller
         ]);
 
         $code = ! empty($validated['code'])
-            ? Str::slug($validated['code'], '_')
+            ? $validated['code']
             : Str::slug($validated['name'], '_').'_'.Str::lower(Str::random(4));
 
         $plan = PricingPlan::create([
@@ -95,6 +99,10 @@ class OrderController extends Controller
      */
     public function updatePlan(Request $request, PricingPlan $plan): JsonResponse
     {
+        if ($request->filled('code')) {
+            $request->merge(['code' => Str::slug((string) $request->input('code'), '_')]);
+        }
+
         $validated = $request->validate([
             'code' => ['sometimes', 'string', 'max:40', Rule::unique('pricing_plans', 'code')->ignore($plan->id)],
             'name' => ['sometimes', 'required', 'string', 'max:120'],
@@ -149,6 +157,9 @@ class OrderController extends Controller
         if (PricingPlan::count() <= 1) {
             return response()->json(['message' => 'At least one pricing plan must remain.'], 422);
         }
+        if ($plan->is_active && PricingPlan::where('is_active', true)->count() <= 1) {
+            return response()->json(['message' => 'Cannot delete the last active pricing plan.'], 422);
+        }
 
         $plan->delete();
 
@@ -164,7 +175,7 @@ class OrderController extends Controller
             'bankName' => ['required', 'string', 'max:120'],
             'accountName' => ['required', 'string', 'max:120'],
             'accountNumber' => ['required', 'string', 'max:80'],
-            'khqrImageUrl' => ['nullable', 'string', 'max:500'],
+            'khqrImageUrl' => ['nullable', 'string', 'max:500', 'regex:/^(\/(uploads|brand)\/[a-zA-Z0-9._\-\/]+|https:\/\/[^\s"\'<>]+)$/'],
             'telegramContact' => ['nullable', 'string', 'max:250'],
         ]);
 
@@ -185,7 +196,7 @@ class OrderController extends Controller
      */
     public function myOrders(Request $request): JsonResponse
     {
-        $orders = Order::with(['event:id,title,slug,is_paid,plan_code', 'approver:id,name'])
+        $orders = Order::with(['user:id,name,email,phone', 'event:id,title,slug,is_paid,plan_code', 'approver:id,name'])
             ->where('user_id', $request->user()->id)
             ->latest()
             ->limit(50)
@@ -206,7 +217,7 @@ class OrderController extends Controller
             'eventId' => ['required', 'integer', 'exists:events,id'],
             'planCode' => ['required', 'string', 'exists:pricing_plans,code'],
             'paymentMethod' => ['required', 'string', 'in:ABA_KHQR,ACLEDA_KHQR,WING_KHQR'],
-            'paymentSlipUrl' => ['required', 'string', 'max:500'],
+            'paymentSlipUrl' => ['required', 'string', 'max:500', 'regex:/^(\/(uploads|brand)\/[a-zA-Z0-9._\-\/]+|https:\/\/[^\s"\'<>]+)$/'],
             'transactionRef' => ['nullable', 'string', 'max:120'],
         ]);
 
@@ -259,6 +270,17 @@ class OrderController extends Controller
             $query->where('status', $status);
         }
 
+        if ($search = trim((string) $request->query('search', ''))) {
+            $query->where(fn ($q) => $q
+                ->where('order_code', 'like', "%{$search}%")
+                ->orWhere('transaction_ref', 'like', "%{$search}%")
+                ->orWhereHas('user', fn ($u) => $u
+                    ->where('name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%")
+                    ->orWhere('phone', 'like', "%{$search}%"))
+                ->orWhereHas('event', fn ($e) => $e->where('title', 'like', "%{$search}%")));
+        }
+
         $orders = $query->limit(100)->get()->map(fn (Order $o) => $o->toApiArray());
 
         $summary = [
@@ -285,23 +307,35 @@ class OrderController extends Controller
         ]);
 
         $admin = $request->user();
+        $conflict = false;
 
-        DB::transaction(function () use ($order, $admin, $validated) {
-            $order->update([
+        DB::transaction(function () use ($order, $admin, $validated, &$conflict) {
+            $locked = Order::where('id', $order->id)->lockForUpdate()->first();
+            if (! $locked || $locked->status !== 'pending') {
+                $conflict = true;
+
+                return;
+            }
+
+            $locked->update([
                 'status' => 'paid',
                 'admin_note' => $validated['adminNote'] ?? 'Verified & Approved',
                 'approved_by' => $admin->id,
                 'approved_at' => now(),
             ]);
 
-            if ($order->event) {
-                $order->event->update([
+            if ($locked->event) {
+                $locked->event->update([
                     'is_paid' => true,
-                    'plan_code' => $order->plan_code,
+                    'plan_code' => $locked->plan_code,
                     'status' => 'published',
                 ]);
             }
         });
+
+        if ($conflict) {
+            return response()->json(['message' => 'This order has already been processed.'], 409);
+        }
 
         $order->refresh()->load(['user:id,name,email,phone', 'event:id,title,slug', 'approver:id,name']);
 
@@ -321,15 +355,27 @@ class OrderController extends Controller
         ]);
 
         $admin = $request->user();
+        $conflict = false;
 
-        DB::transaction(function () use ($order, $admin, $validated) {
-            $order->update([
+        DB::transaction(function () use ($order, $admin, $validated, &$conflict) {
+            $locked = Order::where('id', $order->id)->lockForUpdate()->first();
+            if (! $locked || $locked->status !== 'pending') {
+                $conflict = true;
+
+                return;
+            }
+
+            $locked->update([
                 'status' => 'rejected',
                 'admin_note' => $validated['adminNote'],
                 'approved_by' => $admin->id,
                 'approved_at' => now(),
             ]);
         });
+
+        if ($conflict) {
+            return response()->json(['message' => 'This order has already been processed.'], 409);
+        }
 
         $order->refresh()->load(['user:id,name,email,phone', 'event:id,title,slug', 'approver:id,name']);
 

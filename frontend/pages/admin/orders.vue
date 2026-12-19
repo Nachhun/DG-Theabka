@@ -4,8 +4,8 @@
     <div v-if="!user || user.role !== 'admin'" class="bg-white rounded-3xl border border-slate-200 p-10 text-center max-w-lg mx-auto">
       <h1 class="text-xl font-extrabold text-slate-900 mb-2">Admin Access Required</h1>
       <p class="text-sm text-slate-500 mb-5">Please sign in with an administrator account to manage KHQR orders and pricing plans.</p>
-      <NuxtLink to="/login" class="inline-block px-5 py-2.5 rounded-xl bg-blue-700 text-white text-sm font-bold">
-        Go to Sign In
+      <NuxtLink to="/admin/login" class="inline-block px-5 py-2.5 rounded-xl bg-blue-700 text-white text-sm font-bold">
+        Go to Admin Sign In
       </NuxtLink>
     </div>
 
@@ -55,6 +55,14 @@
         >
           Pricing Plans &amp; Merchant KHQR ({{ plans.length }})
         </button>
+        <button
+          type="button"
+          class="px-4 py-2.5 text-sm font-bold border-b-2 transition"
+          :class="activeTab === 'events' ? 'border-amber-600 text-amber-800' : 'border-transparent text-slate-500 hover:text-slate-800'"
+          @click="activeTab = 'events'"
+        >
+          Customer Events &amp; Unlock ({{ adminEvents.length }})
+        </button>
       </div>
 
       <p v-if="toast" class="px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
@@ -86,20 +94,29 @@
           </div>
         </div>
 
-        <!-- Status Filter Pills -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button
-            v-for="tab in statusTabs"
-            :key="tab.value"
-            type="button"
-            class="px-4 py-2 rounded-full text-xs font-bold border transition"
-            :class="activeStatus === tab.value
-              ? 'bg-slate-900 text-white border-slate-900'
-              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'"
-            @click="activeStatus = tab.value; loadOrders()"
-          >
-            {{ tab.label }}
-          </button>
+        <!-- Status Filter Pills & Order Search -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              v-for="tab in statusTabs"
+              :key="tab.value"
+              type="button"
+              class="px-4 py-2 rounded-full text-xs font-bold border transition"
+              :class="activeStatus === tab.value
+                ? 'bg-slate-900 text-white border-slate-900'
+                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-400'"
+              @click="activeStatus = tab.value; loadOrders()"
+            >
+              {{ tab.label }}
+            </button>
+          </div>
+          <input
+            v-model="orderSearch"
+            type="search"
+            placeholder="Search order code, phone, or event..."
+            class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"
+            @keyup.enter="loadOrders"
+          />
         </div>
 
         <!-- Orders Table / Mobile Cards -->
@@ -271,7 +288,7 @@
       </div>
 
       <!-- ==================== TAB 2: PRICING PLANS CRUD & MERCHANT KHQR SETTINGS ==================== -->
-      <div v-else class="space-y-8">
+      <div v-else-if="activeTab === 'pricing'" class="space-y-8">
         <!-- Pricing Packages Grid (Full Admin CRUD) -->
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -410,6 +427,72 @@
           </form>
         </div>
       </div>
+
+      <!-- ==================== TAB 3: CUSTOMER EVENTS & MANUAL UNLOCK ==================== -->
+      <div v-else class="space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">All Customer Invitations ({{ adminEvents.length }})</h2>
+              <p class="text-xs text-slate-500">Inspect every couple's live wedding card or manually unlock VIP / cash-paid events.</p>
+            </div>
+            <input
+              v-model="eventSearch"
+              type="search"
+              placeholder="Search couple, owner, or slug..."
+              class="w-full sm:w-64 px-3.5 py-2 rounded-xl border border-slate-300 text-xs"
+              @keyup.enter="loadAdminEvents"
+            />
+          </div>
+          <div v-if="!adminEvents.length" class="p-10 text-center text-xs text-slate-500">
+            No customer events found.
+          </div>
+          <div v-else class="divide-y divide-slate-100">
+            <div
+              v-for="ev in adminEvents"
+              :key="ev.id"
+              class="p-4 sm:px-5 flex flex-wrap items-center justify-between gap-3 text-xs hover:bg-slate-50/70"
+            >
+              <div class="space-y-0.5 min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                    :class="ev.isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'"
+                  >
+                    {{ ev.isPaid ? `PAID • ${ev.planCode.toUpperCase()}` : 'FREE PREVIEW' }}
+                  </span>
+                  <span class="text-[11px] text-slate-400 font-mono">/i/{{ ev.slug }}</span>
+                </div>
+                <div class="text-sm font-extrabold text-slate-900 kh-text">{{ ev.title }}</div>
+                <div class="text-slate-500">
+                  Owner: <strong class="text-slate-700">{{ ev.ownerName }}</strong> ({{ ev.ownerPhone || ev.ownerEmail }}) &bull;
+                  Template: {{ ev.templateName }} &bull; {{ ev.guestsCount }} Guests
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <a
+                  :href="`/i/${ev.slug}?preview=1`"
+                  target="_blank"
+                  class="px-3 py-1.5 rounded-xl font-bold border border-slate-200 text-slate-700 hover:bg-slate-50"
+                >
+                  Preview Live
+                </a>
+                <button
+                  type="button"
+                  :disabled="eventBusyId === ev.id"
+                  class="px-3.5 py-1.5 rounded-xl font-extrabold transition disabled:opacity-50"
+                  :class="ev.isPaid
+                    ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                    : 'bg-emerald-600 text-white hover:bg-emerald-700'"
+                  @click="toggleEventPaid(ev)"
+                >
+                  {{ eventBusyId === ev.id ? '...' : (ev.isPaid ? 'Revert to Free' : 'Manual Unlock (Paid)') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Create / Edit Pricing Plan Modal -->
@@ -498,7 +581,8 @@
         <div class="relative max-w-xl w-full bg-white p-3 rounded-2xl shadow-2xl">
           <button
             type="button"
-            class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center shadow"
+            aria-label="Close preview"
+            class="absolute top-2 right-2 w-8 h-8 rounded-full bg-slate-900/90 text-white font-bold flex items-center justify-center shadow"
             @click="previewSlip = ''"
           >
             &times;
@@ -524,11 +608,16 @@ interface PricingPlan {
 }
 
 const { user, fetchUser } = useAuth()
+useHead({ title: 'KHQR Orders & Pricing — Admin | DG.Theabka' })
 await fetchUser()
 
-const activeTab = ref<'orders' | 'pricing'>('orders')
+const activeTab = ref<'orders' | 'pricing' | 'events'>('orders')
 const orders = ref<any[]>([])
 const plans = ref<PricingPlan[]>([])
+const adminEvents = ref<any[]>([])
+const orderSearch = ref('')
+const eventSearch = ref('')
+const eventBusyId = ref<string | null>(null)
 const summary = ref({
   totalOrders: 0,
   pendingCount: 0,
@@ -563,11 +652,11 @@ const planForm = reactive({
 const uploadingKhqr = ref(false)
 const savingMerchant = ref(false)
 const merchantForm = reactive({
-  bankName: 'ABA Bank (KHQR)',
-  accountName: 'OUK CHHUNNA',
-  accountNumber: '096 590 0986',
+  bankName: '',
+  accountName: '',
+  accountNumber: '',
   khqrImageUrl: '',
-  telegramContact: 'https://t.me/+855965900986'
+  telegramContact: ''
 })
 
 const statusTabs = [
@@ -580,15 +669,17 @@ const statusTabs = [
 async function loadOrders() {
   if (!user.value || user.value.role !== 'admin') return
   loading.value = true
-  errorMsg.value = ''
   try {
     const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-    const q = activeStatus.value !== 'all' ? `?status=${activeStatus.value}` : ''
-    const res = await $fetch<{ orders: any[]; summary: any }>(`/api/admin/orders${q}`, { headers })
+    const params = new URLSearchParams()
+    if (activeStatus.value !== 'all') params.set('status', activeStatus.value)
+    if (orderSearch.value.trim()) params.set('search', orderSearch.value.trim())
+    const qs = params.toString() ? `?${params.toString()}` : ''
+    const res = await $fetch<{ orders: any[]; summary: any }>(`/api/admin/orders${qs}`, { headers })
     orders.value = res.orders || []
     if (res.summary) summary.value = res.summary
   } catch (err: any) {
-    errorMsg.value = err?.data?.message || 'Failed to load orders.'
+    errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to load orders.'
   } finally {
     loading.value = false
   }
@@ -601,19 +692,52 @@ async function loadPlansAndMerchant() {
     const res = await $fetch<{ plans: PricingPlan[]; merchant: any }>('/api/admin/plans', { headers })
     plans.value = res.plans || []
     if (res.merchant) {
-      merchantForm.bankName = res.merchant.bankName || 'ABA Bank (KHQR)'
-      merchantForm.accountName = res.merchant.accountName || 'OUK CHHUNNA'
-      merchantForm.accountNumber = res.merchant.accountNumber || '096 590 0986'
+      merchantForm.bankName = res.merchant.bankName || ''
+      merchantForm.accountName = res.merchant.accountName || ''
+      merchantForm.accountNumber = res.merchant.accountNumber || ''
       merchantForm.khqrImageUrl = res.merchant.khqrImageUrl || ''
       merchantForm.telegramContact = res.merchant.telegramContact || ''
     }
   } catch (err: any) {
-    errorMsg.value = err?.data?.message || 'Failed to load pricing plans.'
+    errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to load pricing plans.'
+  }
+}
+
+async function loadAdminEvents() {
+  if (!user.value || user.value.role !== 'admin') return
+  try {
+    const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
+    const qs = eventSearch.value.trim() ? `?search=${encodeURIComponent(eventSearch.value.trim())}` : ''
+    const res = await $fetch<{ events: any[] }>(`/api/admin/events${qs}`, { headers })
+    adminEvents.value = res.events || []
+  } catch (err: any) {
+    errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to load customer events.'
+  }
+}
+
+async function toggleEventPaid(ev: any) {
+  const nextPaid = !ev.isPaid
+  if (!confirm(nextPaid ? `Manually unlock "${ev.title}" as PAID?` : `Revert "${ev.title}" back to FREE PREVIEW?`)) return
+  eventBusyId.value = ev.id
+  toast.value = ''
+  errorMsg.value = ''
+  try {
+    await $fetch(`/api/admin/events/${ev.id}/billing`, {
+      method: 'PATCH',
+      body: { isPaid: nextPaid, planCode: nextPaid ? 'vip_3d' : 'free' }
+    })
+    toast.value = nextPaid ? `Unlocked "${ev.title}" as PAID!` : `Reverted "${ev.title}" to FREE PREVIEW.`
+    await loadAdminEvents()
+  } catch (err: any) {
+    errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to update event billing.'
+  } finally {
+    eventBusyId.value = null
   }
 }
 
 async function refreshAll() {
-  await Promise.all([loadOrders(), loadPlansAndMerchant()])
+  errorMsg.value = ''
+  await Promise.all([loadOrders(), loadPlansAndMerchant(), loadAdminEvents()])
 }
 
 function openCreatePlan() {

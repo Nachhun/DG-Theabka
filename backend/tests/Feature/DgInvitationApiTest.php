@@ -178,7 +178,7 @@ class DgInvitationApiTest extends TestCase
         // Admin DB Status, Backup & Self-Delete Guard
         $this->actingAs($admin, 'sanctum')->getJson('/api/admin/db-status')->assertOk();
         $this->actingAs($admin, 'sanctum')->getJson('/api/admin/backup')->assertOk();
-        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$admin->id}")->assertStatus(400);
+        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$admin->id}")->assertStatus(422);
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$hostId}")->assertOk();
     }
 
@@ -421,6 +421,19 @@ class DgInvitationApiTest extends TestCase
             'adminNote' => 'Received $25 via ACLEDA',
         ])->assertOk()->assertJsonPath('order.status', 'paid');
 
+        // State machine guard: cannot reject or re-approve an already-paid order (409)
+        $this->actingAs($admin, 'sanctum')->postJson("/api/admin/orders/{$orderId}/reject", [
+            'adminNote' => 'Should fail',
+        ])->assertStatus(409);
+
+        // XSS URL guard on payment slip & merchant KHQR (422)
+        $this->actingAs($host, 'sanctum')->postJson('/api/orders', [
+            'eventId' => $eventId,
+            'planCode' => 'gold_vip',
+            'paymentMethod' => 'ABA_KHQR',
+            'paymentSlipUrl' => 'javascript:alert(1)',
+        ])->assertStatus(422);
+
         $this->actingAs($host, 'sanctum')->getJson("/api/events/{$eventId}")
             ->assertOk()
             ->assertJsonPath('event.isPaid', true)
@@ -430,6 +443,19 @@ class DgInvitationApiTest extends TestCase
             ->assertOk()
             ->assertJsonPath('summary.paidCount', 1)
             ->assertJsonPath('summary.totalRevenueUsd', 25);
+
+        // Admin Events Overview + Manual Billing Toggle + Complete Backup tables
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/events')
+            ->assertOk()
+            ->assertJsonPath('events.0.isPaid', true);
+
+        $this->actingAs($admin, 'sanctum')->patchJson("/api/admin/events/{$eventId}/billing", [
+            'isPaid' => false,
+        ])->assertOk()->assertJsonPath('event.isPaid', false);
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/backup')
+            ->assertOk()
+            ->assertJsonStructure(['counts' => ['users', 'templates', 'events', 'guests', 'orders', 'pricing_plans', 'app_settings']]);
 
         // 6. Admin deletes temporary plan cleanly
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/plans/{$planId}")

@@ -72,6 +72,12 @@
             />
           </div>
           <div class="space-y-3 max-h-[760px] overflow-y-auto pr-1">
+          <div v-if="loadingTemplates && !templates.length" class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+            Loading templates...
+          </div>
+          <div v-else-if="!filteredAdminTemplates.length" class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+            No templates match your search.
+          </div>
           <div
             v-for="tpl in filteredAdminTemplates"
             :key="tpl.id"
@@ -113,10 +119,11 @@
                 </button>
                 <button
                   type="button"
-                  class="text-xs font-bold text-red-600 hover:underline"
+                  :disabled="deletingId === tpl.id"
+                  class="text-xs font-bold text-red-600 hover:underline disabled:opacity-50"
                   @click.stop="deleteTemplate(tpl)"
                 >
-                  Delete
+                  {{ deletingId === tpl.id ? 'Deleting...' : 'Delete' }}
                 </button>
               </div>
             </div>
@@ -142,14 +149,11 @@
               <input v-model="form.name" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Category</label>
                 <select v-model="form.category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                  <option>Wedding</option>
-                  <option>Engagement / Birthday</option>
-                  <option>Housewarming</option>
-                  <option>Corporate</option>
+                  <option v-for="cat in categoryOptions" :key="cat" :value="cat">{{ cat }}</option>
                 </select>
               </div>
               <div>
@@ -164,7 +168,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Theme Style &amp; Opening Animation</label>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <select v-model="form.uiConfig.themeStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
                   <option value="crimson">Khmer Crimson Silk</option>
                   <option value="wine">Royal Wine Velvet</option>
@@ -224,11 +228,11 @@
                 Full HTML Suite &amp; 3D Card Cover (Optional)
               </div>
               <div>
-                <div class="flex items-center justify-between gap-2 mb-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
                   <label class="block text-[11px] font-bold text-slate-700">Custom HTML Template Path</label>
                   <label class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shrink-0">
                     {{ uploadingZip ? 'Extracting ZIP...' : '+ Upload .zip Bundle' }}
-                    <input type="file" accept=".zip,application/zip" class="hidden" @change="onUploadTemplateZip" />
+                    <input type="file" accept=".zip,application/zip" :disabled="uploadingZip" class="hidden" @change="onUploadTemplateZip" />
                   </label>
                 </div>
                 <input
@@ -243,11 +247,11 @@
                   <input
                     v-model="form.uiConfig.thumbnailUrl"
                     placeholder="/templates/royal-burgundy/assets/img/hero_couple.webp"
-                    class="flex-1 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
+                    class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
                   />
                   <label class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-600 text-white hover:bg-amber-700 cursor-pointer shrink-0">
                     {{ uploadingThumb ? '...' : 'Upload' }}
-                    <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="onUploadThumb" />
+                    <input type="file" accept="image/*" :disabled="uploadingThumb" class="hidden" @change="onUploadThumb" />
                   </label>
                 </div>
               </div>
@@ -422,13 +426,26 @@ function defaultUiConfig(): TemplateUiConfig {
   }
 }
 
+const BASE_CATEGORIES = ['Khmer Luxury', 'Modern & Global', '3D Door Reveal', 'Wedding', 'Engagement / Birthday', 'Housewarming', 'Corporate']
+const loadingTemplates = ref(false)
+const deletingId = ref<string | null>(null)
+
 const form = reactive({
   name: '',
-  category: 'Wedding',
+  category: 'Khmer Luxury',
   layoutKey: 'khmer-royal' as InvitationTemplate['layoutKey'],
   description: '',
   isActive: true,
   uiConfig: defaultUiConfig()
+})
+
+const categoryOptions = computed(() => {
+  const set = new Set<string>(BASE_CATEGORIES)
+  for (const t of templates.value) {
+    if (t.category) set.add(t.category)
+  }
+  if (form.category) set.add(form.category)
+  return Array.from(set)
 })
 
 function getSsrHeaders() {
@@ -436,6 +453,7 @@ function getSsrHeaders() {
 }
 
 async function loadData() {
+  loadingTemplates.value = true
   errorMsg.value = ''
   try {
     const headers = getSsrHeaders()
@@ -449,7 +467,9 @@ async function loadData() {
       selectTemplate(templates.value[0])
     }
   } catch (err: any) {
-    errorMsg.value = err?.data?.statusMessage || 'Failed to load templates or admin stats.'
+    errorMsg.value = err?.data?.statusMessage || err?.data?.message || 'Failed to load templates or admin stats.'
+  } finally {
+    loadingTemplates.value = false
   }
 }
 

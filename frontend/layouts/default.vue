@@ -33,10 +33,16 @@
           <NuxtLink
             v-if="user?.role === 'admin'"
             to="/admin/orders"
-            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-amber-700 hover:bg-amber-50 whitespace-nowrap"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-amber-700 hover:bg-amber-50 whitespace-nowrap inline-flex items-center gap-1.5"
             active-class="bg-amber-50 text-amber-800"
           >
-            KHQR &amp; Pricing
+            <span>KHQR &amp; Pricing</span>
+            <span
+              v-if="pendingOrdersCount > 0"
+              class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white leading-none"
+            >
+              {{ pendingOrdersCount }}
+            </span>
           </NuxtLink>
           <NuxtLink
             v-if="user?.role === 'admin'"
@@ -113,6 +119,21 @@
           @click="mobileMenuOpen = false"
         >
           Admin Templates
+        </NuxtLink>
+        <NuxtLink
+          v-if="user?.role === 'admin'"
+          to="/admin/orders"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-800 hover:bg-amber-50"
+          active-class="bg-amber-50 text-amber-900"
+          @click="mobileMenuOpen = false"
+        >
+          <span>KHQR &amp; Pricing</span>
+          <span
+            v-if="pendingOrdersCount > 0"
+            class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-white"
+          >
+            {{ pendingOrdersCount }} pending
+          </span>
         </NuxtLink>
         <NuxtLink
           v-if="user?.role === 'admin'"
@@ -290,12 +311,16 @@
         </NuxtLink>
         <NuxtLink
           v-if="user.role === 'admin'"
-          to="/admin/templates"
-          class="flex flex-col items-center justify-center gap-0.5 text-amber-700"
-          active-class="text-amber-900 bg-amber-50/70"
+          to="/admin/orders"
+          class="relative flex flex-col items-center justify-center gap-0.5 text-amber-700"
+          :class="route.path.startsWith('/admin') ? 'text-amber-900 bg-amber-50/70' : ''"
         >
           <span class="text-base leading-none">&#9881;</span>
           <span>Admin</span>
+          <span
+            v-if="pendingOrdersCount > 0"
+            class="absolute top-1 right-4 w-2 h-2 rounded-full bg-rose-600"
+          />
         </NuxtLink>
       </div>
     </nav>
@@ -303,7 +328,24 @@
 </template>
 
 <script setup lang="ts">
+const route = useRoute()
 const { user, fetchUser, logout } = useAuth()
 const mobileMenuOpen = ref(false)
+const pendingOrdersCount = ref(0)
+
+watch(() => route.fullPath, () => {
+  mobileMenuOpen.value = false
+})
+
 await fetchUser()
+
+if (user.value?.role === 'admin') {
+  try {
+    const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
+    const s = await $fetch<{ pendingOrders?: number }>('/api/admin/stats', { headers })
+    pendingOrdersCount.value = Number(s?.pendingOrders || 0)
+  } catch {
+    pendingOrdersCount.value = 0
+  }
+}
 </script>
