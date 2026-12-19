@@ -1614,29 +1614,38 @@
           }
 
           // 4. Directly replace every .gallery-item card & lightbox data-full inside #gallery, hiding unused sample cards
+          var customMoments = [];
+          try {
+            var momentsParam = params.get('moments');
+            if (momentsParam) customMoments = JSON.parse(momentsParam) || [];
+          } catch (e) {}
+
           var gallerySection = document.getElementById('gallery');
           if (gallerySection) {
             var cards = Array.prototype.slice.call(gallerySection.querySelectorAll('.gallery-item'));
             cards.forEach(function (card, idx) {
               if (idx < imgs.length) {
                 var src = imgs[idx];
+                var mMeta = customMoments[idx] || {};
+                var mTitle = (mMeta.t || mMeta.title || '').trim() || ('Moment ' + (idx + 1));
+                var mCaption = (mMeta.c || mMeta.caption || '').trim() || coupleLabel;
                 card.style.display = '';
                 card.setAttribute('data-full', src);
                 card.setAttribute('data-chapter', 'Our Memory Gallery');
-                card.setAttribute('data-title', coupleLabel + ' • Moment ' + (idx + 1));
+                card.setAttribute('data-title', mTitle);
                 card.setAttribute('data-location', venueLabel);
-                card.setAttribute('data-desc', 'Captured memory from ' + coupleLabel + '.');
+                card.setAttribute('data-desc', mCaption);
                 var cardImg = card.querySelector('img');
                 if (cardImg) {
                   cardImg.src = src;
-                  cardImg.alt = coupleLabel + ' Memory ' + (idx + 1);
+                  cardImg.alt = mTitle;
                 }
                 var pill = card.querySelector('.story-pill-badge');
                 if (pill) pill.textContent = venueLabel;
                 var titleEl = card.querySelector('.story-card-title');
-                if (titleEl) titleEl.textContent = 'Moment ' + (idx + 1);
+                if (titleEl) titleEl.textContent = mTitle;
                 var descEl = card.querySelector('.story-card-desc');
-                if (descEl) descEl.textContent = coupleLabel;
+                if (descEl) descEl.textContent = mCaption;
               } else {
                 card.style.display = 'none';
               }

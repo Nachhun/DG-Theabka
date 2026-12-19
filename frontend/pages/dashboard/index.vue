@@ -830,37 +830,53 @@
                   <input type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" @change="onUploadGallery" />
                 </label>
               </div>
-              <div v-if="editForm.galleryImages.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2">
-                <div v-for="(img, idx) in editForm.galleryImages" :key="idx" class="relative group rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square">
-                  <img :src="img" alt="Template replacement photo" class="w-full h-full object-cover" />
-                  <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-sm">
-                    {{ getGallerySlotLabel(idx, editForm.galleryImages.length) }}
-                  </span>
-                  <button
-                    type="button"
-                    title="Remove photo"
-                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold opacity-90 hover:opacity-100"
-                    @click="editForm.galleryImages.splice(idx, 1)"
-                  >
-                    &times;
-                  </button>
-                  <div v-if="editForm.galleryImages.length > 1" class="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1">
+              <div v-if="editForm.galleryImages.length" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+                <div v-for="(img, idx) in editForm.galleryImages" :key="idx" class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm flex flex-col">
+                  <div class="relative aspect-[4/3] bg-slate-100">
+                    <img :src="img" alt="Template replacement photo" class="w-full h-full object-cover" />
+                    <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-sm">
+                      {{ getGallerySlotLabel(idx, editForm.galleryImages.length) }}
+                    </span>
                     <button
                       type="button"
-                      :disabled="idx === 0"
-                      class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
-                      @click="moveGalleryPhoto(idx, -1)"
+                      title="Remove photo"
+                      class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold opacity-90 hover:opacity-100"
+                      @click="removeGalleryPhoto(idx)"
                     >
-                      &larr;
+                      &times;
                     </button>
-                    <button
-                      type="button"
-                      :disabled="idx === editForm.galleryImages.length - 1"
-                      class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
-                      @click="moveGalleryPhoto(idx, 1)"
-                    >
-                      &rarr;
-                    </button>
+                    <div v-if="editForm.galleryImages.length > 1" class="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1">
+                      <button
+                        type="button"
+                        :disabled="idx === 0"
+                        class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
+                        @click="moveGalleryPhoto(idx, -1)"
+                      >
+                        &larr;
+                      </button>
+                      <button
+                        type="button"
+                        :disabled="idx === editForm.galleryImages.length - 1"
+                        class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
+                        @click="moveGalleryPhoto(idx, 1)"
+                      >
+                        &rarr;
+                      </button>
+                    </div>
+                  </div>
+                  <div v-if="editForm.weddingDetails.photoMoments[idx]" class="p-2.5 space-y-1.5 bg-white">
+                    <input
+                      v-model="editForm.weddingDetails.photoMoments[idx].title"
+                      type="text"
+                      :placeholder="`Moment ${idx + 1} title`"
+                      class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold kh-text"
+                    />
+                    <input
+                      v-model="editForm.weddingDetails.photoMoments[idx].caption"
+                      type="text"
+                      placeholder="Short story or caption for this photo..."
+                      class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] kh-text text-slate-600"
+                    />
                   </div>
                 </div>
               </div>
@@ -1097,6 +1113,7 @@ const editForm = reactive<{
     brideFather: string
     brideMother: string
     ceremonyDateKh: string
+    photoMoments: Array<{ title: string; caption: string }>
   }
 }>({
   title: '',
@@ -1127,7 +1144,8 @@ const editForm = reactive<{
     groomMother: '',
     brideFather: '',
     brideMother: '',
-    ceremonyDateKh: ''
+    ceremonyDateKh: '',
+    photoMoments: []
   }
 })
 
@@ -1156,6 +1174,9 @@ const editLivePreviewUrl = computed(() => {
   if (editForm.weddingDetails.brideFather) q.set('bf', editForm.weddingDetails.brideFather)
   if (editForm.weddingDetails.brideMother) q.set('bm', editForm.weddingDetails.brideMother)
   if (editForm.galleryImages.length) q.set('gallery', editForm.galleryImages.join(','))
+  if (editForm.weddingDetails.photoMoments.length) {
+    q.set('moments', JSON.stringify(editForm.weddingDetails.photoMoments.map(m => ({ t: m.title || '', c: m.caption || '' }))))
+  }
   return `${url}?${q.toString()}`
 })
 
@@ -1320,6 +1341,7 @@ function openEditEventModal(ev: EventWithStats) {
   editForm.telegramBotToken = ev.telegramBotToken || ''
   editForm.telegramChatId = ev.telegramChatId || ''
   telegramTestMsg.value = ''
+  const existingMoments = Array.isArray(ev.weddingDetails?.photoMoments) ? ev.weddingDetails.photoMoments : []
   editForm.weddingDetails = {
     groomName: ev.weddingDetails?.groomName || '',
     brideName: ev.weddingDetails?.brideName || '',
@@ -1327,7 +1349,11 @@ function openEditEventModal(ev: EventWithStats) {
     groomMother: ev.weddingDetails?.groomMother || '',
     brideFather: ev.weddingDetails?.brideFather || '',
     brideMother: ev.weddingDetails?.brideMother || '',
-    ceremonyDateKh: ev.weddingDetails?.ceremonyDateKh || ''
+    ceremonyDateKh: ev.weddingDetails?.ceremonyDateKh || '',
+    photoMoments: editForm.galleryImages.map((_, i) => ({
+      title: existingMoments[i]?.title || `Moment ${i + 1}`,
+      caption: existingMoments[i]?.caption || ''
+    }))
   }
 }
 
@@ -1365,7 +1391,11 @@ async function onUploadGallery(e: Event) {
   if (!files.length) return
   for (const file of files) {
     const url = await uploadMediaFile(file)
-    if (url) editForm.galleryImages.push(url)
+    if (url) {
+      const nextNum = editForm.galleryImages.length + 1
+      editForm.galleryImages.push(url)
+      editForm.weddingDetails.photoMoments.push({ title: `Moment ${nextNum}`, caption: '' })
+    }
   }
   input.value = ''
 }
@@ -1377,6 +1407,11 @@ function getGallerySlotLabel(idx: number, total: number) {
   return `${idx + 1}. Gallery`
 }
 
+function removeGalleryPhoto(idx: number) {
+  editForm.galleryImages.splice(idx, 1)
+  editForm.weddingDetails.photoMoments.splice(idx, 1)
+}
+
 function moveGalleryPhoto(idx: number, delta: number) {
   const target = idx + delta
   if (target < 0 || target >= editForm.galleryImages.length) return
@@ -1384,6 +1419,12 @@ function moveGalleryPhoto(idx: number, delta: number) {
   const tmp = list[idx]
   list[idx] = list[target]
   list[target] = tmp
+  const moments = editForm.weddingDetails.photoMoments
+  if (moments[idx] && moments[target]) {
+    const mTmp = moments[idx]
+    moments[idx] = moments[target]
+    moments[target] = mTmp
+  }
 }
 
 async function onUploadMusic(e: Event) {
@@ -1447,7 +1488,11 @@ async function saveEventEdits() {
           groomMother: editForm.weddingDetails.groomMother.trim(),
           brideFather: editForm.weddingDetails.brideFather.trim(),
           brideMother: editForm.weddingDetails.brideMother.trim(),
-          ceremonyDateKh: editForm.weddingDetails.ceremonyDateKh.trim()
+          ceremonyDateKh: editForm.weddingDetails.ceremonyDateKh.trim(),
+          photoMoments: editForm.weddingDetails.photoMoments.map((m, i) => ({
+            title: (m.title || '').trim() || `Moment ${i + 1}`,
+            caption: (m.caption || '').trim()
+          }))
         }
       }
     })

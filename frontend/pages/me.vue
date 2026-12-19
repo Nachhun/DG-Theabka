@@ -429,41 +429,57 @@
                 </label>
               </div>
 
-              <div v-if="orderForm.galleryImages.length" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <div v-if="orderForm.galleryImages.length" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div
                   v-for="(imgUrl, idx) in orderForm.galleryImages"
                   :key="idx"
-                  class="relative rounded-xl overflow-hidden border border-slate-200 bg-white aspect-square group"
+                  class="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-sm flex flex-col"
                 >
-                  <img :src="imgUrl" alt="Template replacement photo" class="w-full h-full object-cover" />
-                  <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-sm">
-                    {{ getPhotoSlotLabel(idx, orderForm.galleryImages.length) }}
-                  </span>
-                  <button
-                    type="button"
-                    title="Remove photo"
-                    class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
-                    @click="orderForm.galleryImages.splice(idx, 1)"
-                  >
-                    &times;
-                  </button>
-                  <div v-if="orderForm.galleryImages.length > 1" class="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1">
+                  <div class="relative aspect-[4/3] bg-slate-100">
+                    <img :src="imgUrl" alt="Template replacement photo" class="w-full h-full object-cover" />
+                    <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 text-white text-[10px] font-bold backdrop-blur-sm">
+                      {{ getPhotoSlotLabel(idx, orderForm.galleryImages.length) }}
+                    </span>
                     <button
                       type="button"
-                      :disabled="idx === 0"
-                      class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
-                      @click="moveOrderPhoto(idx, -1)"
+                      title="Remove photo"
+                      class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600 text-white text-xs font-bold shadow hover:bg-red-700"
+                      @click="removeOrderPhoto(idx)"
                     >
-                      &larr;
+                      &times;
                     </button>
-                    <button
-                      type="button"
-                      :disabled="idx === orderForm.galleryImages.length - 1"
-                      class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
-                      @click="moveOrderPhoto(idx, 1)"
-                    >
-                      &rarr;
-                    </button>
+                    <div v-if="orderForm.galleryImages.length > 1" class="absolute bottom-1.5 inset-x-1.5 flex items-center justify-between gap-1">
+                      <button
+                        type="button"
+                        :disabled="idx === 0"
+                        class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
+                        @click="moveOrderPhoto(idx, -1)"
+                      >
+                        &larr;
+                      </button>
+                      <button
+                        type="button"
+                        :disabled="idx === orderForm.galleryImages.length - 1"
+                        class="px-2 py-0.5 rounded-md bg-white/90 text-slate-800 text-[10px] font-bold shadow disabled:opacity-40 hover:bg-white"
+                        @click="moveOrderPhoto(idx, 1)"
+                      >
+                        &rarr;
+                      </button>
+                    </div>
+                  </div>
+                  <div v-if="orderForm.weddingDetails.photoMoments[idx]" class="p-2.5 space-y-1.5 bg-white">
+                    <input
+                      v-model="orderForm.weddingDetails.photoMoments[idx].title"
+                      type="text"
+                      :placeholder="`Moment ${idx + 1} title (e.g. First Met / Pre-Wedding)`"
+                      class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold kh-text focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
+                    <input
+                      v-model="orderForm.weddingDetails.photoMoments[idx].caption"
+                      type="text"
+                      placeholder="Short story or caption for this photo..."
+                      class="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] kh-text text-slate-600 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                    />
                   </div>
                 </div>
               </div>
@@ -590,7 +606,8 @@ const orderForm = reactive({
     groomMother: 'លោកស្រី ផាន់ ម៉ាលី',
     brideFather: 'លោក លី សុវណ្ណ',
     brideMother: 'លោកស្រី គឹម សុភា',
-    ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច'
+    ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច',
+    photoMoments: [] as Array<{ title: string; caption: string }>
   }
 })
 
@@ -612,6 +629,9 @@ const orderLivePreviewUrl = computed(() => {
   if (orderForm.weddingDetails.brideFather) q.set('bf', orderForm.weddingDetails.brideFather)
   if (orderForm.weddingDetails.brideMother) q.set('bm', orderForm.weddingDetails.brideMother)
   if (orderForm.galleryImages.length) q.set('gallery', orderForm.galleryImages.join(','))
+  if (orderForm.weddingDetails.photoMoments.length) {
+    q.set('moments', JSON.stringify(orderForm.weddingDetails.photoMoments.map(m => ({ t: m.title || '', c: m.caption || '' }))))
+  }
   return `${url}?${q.toString()}`
 })
 
@@ -665,7 +685,8 @@ function openCreateOrder(preselectTemplateId?: string) {
     groomMother: 'លោកស្រី ផាន់ ម៉ាលី',
     brideFather: 'លោក លី សុវណ្ណ',
     brideMother: 'លោកស្រី គឹម សុភា',
-    ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច'
+    ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច',
+    photoMoments: []
   }
   orderForm.templateId = preselectTemplateId || templates.value[0]?.id || ''
   orderForm.galleryImages = []
@@ -687,7 +708,9 @@ async function onUploadMemoryPhotos(e: Event) {
         body: fd
       })
       if (res?.url) {
+        const nextNum = orderForm.galleryImages.length + 1
         orderForm.galleryImages.push(res.url)
+        orderForm.weddingDetails.photoMoments.push({ title: `Moment ${nextNum}`, caption: '' })
       }
     }
   } catch (err: any) {
@@ -731,6 +754,11 @@ function getPhotoSlotLabel(idx: number, total: number) {
   return `${idx + 1}. Gallery`
 }
 
+function removeOrderPhoto(idx: number) {
+  orderForm.galleryImages.splice(idx, 1)
+  orderForm.weddingDetails.photoMoments.splice(idx, 1)
+}
+
 function moveOrderPhoto(idx: number, delta: number) {
   const target = idx + delta
   if (target < 0 || target >= orderForm.galleryImages.length) return
@@ -738,6 +766,12 @@ function moveOrderPhoto(idx: number, delta: number) {
   const tmp = list[idx]
   list[idx] = list[target]
   list[target] = tmp
+  const moments = orderForm.weddingDetails.photoMoments
+  if (moments[idx] && moments[target]) {
+    const mTmp = moments[idx]
+    moments[idx] = moments[target]
+    moments[target] = mTmp
+  }
 }
 
 const reqUrl = useRequestURL()

@@ -569,6 +569,9 @@ const customTemplateSrc = computed(() => {
   if (Array.isArray(ev?.galleryImages) && ev.galleryImages.length) {
     q.set('gallery', ev.galleryImages.join(','))
   }
+  if (Array.isArray(ev?.weddingDetails?.photoMoments) && ev.weddingDetails.photoMoments.length) {
+    q.set('moments', JSON.stringify(ev.weddingDetails.photoMoments.map(m => ({ t: m.title || '', c: m.caption || '' }))))
+  }
   return `${url}?${q.toString()}`
 })
 

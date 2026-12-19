@@ -65,6 +65,11 @@ export interface KhqrGiftInfo {
   note: string
 }
 
+export interface PhotoMomentMeta {
+  title: string
+  caption: string
+}
+
 export interface WeddingDetails {
   groomName: string
   brideName: string
@@ -73,6 +78,7 @@ export interface WeddingDetails {
   brideFather: string
   brideMother: string
   ceremonyDateKh: string
+  photoMoments?: PhotoMomentMeta[]
 }
 
 export interface InvitationEvent {
