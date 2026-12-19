@@ -175,3 +175,63 @@
   50% { background-position: 100% 50%; }
   100% { background-position: 0% 50%; }
 }
+
+/* ===== Cinematic Scroll Reveal & Opening Burst Effects ===== */
+
+.inv-reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.inv-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.burst-particle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  z-index: 60;
+  animation: invBurstOut 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes invBurstOut {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+  }
+  75% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--bx)), calc(-50% + var(--by))) scale(1.15) rotate(var(--br));
+  }
+}
+
+.envelope-stage {
+  perspective: 1200px;
+}
+
+.envelope-flap {
+  transform-origin: top center;
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.envelope-flap.flap-open {
+  transform: rotateX(175deg);
+}
+
+.envelope-letter {
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, opacity 0.7s ease 0.22s;
+}
+
+.envelope-letter.letter-rise {
+  transform: translateY(-68px) scale(1.03);
+  opacity: 1;
+}

@@ -25,7 +25,7 @@ export interface TemplateUiConfig {
   themeStyle?: 'crimson' | 'wine' | 'ivory' | 'ivory-rose-gold' | 'leaf' | 'pastel' | 'ocean-curtain-ribbon' | 'midnight-gala' | 'royal-emerald'
   coverBadgeText: string
   ctaButtonText: string
-  coverEffect?: 'standard' | '3d-door' | 'curtain-ribbon' | 'book-flip' | 'wax-seal' | 'photo-arch'
+  coverEffect?: 'standard' | '3d-door' | 'curtain-ribbon' | 'book-flip' | 'wax-seal' | 'photo-arch' | 'envelope-flap'
   galleryStyle?: 'ornate-frame' | 'polaroid-tape' | 'editorial-grid' | 'masonry-arch'
   particleEffect?: 'gold-petals' | 'hearts' | 'sakura' | 'sparkles' | 'none'
   doorStyle?: 'royal-gold' | 'angkor-palace' | 'floral-ivory' | 'emerald-velvet' | 'burgundy-silk'

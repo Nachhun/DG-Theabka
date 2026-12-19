@@ -27,6 +27,25 @@
       >{{ particleGlyph }}</span>
     </div>
 
+    <!-- Opening Golden Confetti / Petal Burst -->
+    <div v-if="showBurst" class="pointer-events-none fixed inset-0 z-50 overflow-hidden" aria-hidden="true">
+      <span
+        v-for="b in burstParticles"
+        :key="b.id"
+        class="burst-particle font-bold"
+        :style="{
+          '--bx': b.x,
+          '--by': b.y,
+          '--br': b.r,
+          fontSize: b.size,
+          color: b.color
+        }"
+      >{{ b.glyph }}</span>
+    </div>
+
+    <!-- Persistent Background Audio (autoplay triggered on Open tap gesture) -->
+    <audio v-if="bgMusicUrl" ref="audioRef" :src="bgMusicUrl" loop class="hidden" />
+
     <!-- =================================================================
          1. COVER: 3D DOUBLE PALACE DOORS (coverEffect === '3d-door')
          ================================================================= -->
@@ -277,6 +296,79 @@
     </div>
 
     <!-- =================================================================
+         3B. COVER: 3D ENVELOPE FLAP (coverEffect === 'envelope-flap')
+         ================================================================= -->
+    <div
+      v-else-if="config.sections.envelopeIntro && !opened && effectiveCover === 'envelope-flap'"
+      class="relative flex items-center justify-center p-6 overflow-hidden envelope-stage select-none cursor-pointer"
+      :class="compact ? 'min-h-[580px]' : 'min-h-screen'"
+      :style="coverCanvasStyle"
+      @click="triggerCoverOpen(1150)"
+    >
+      <div class="relative w-full max-w-xs sm:max-w-sm pt-20">
+        <!-- Rising Letter Card Inside Envelope -->
+        <div
+          class="envelope-letter absolute inset-x-4 top-8 rounded-2xl border-2 p-5 text-center shadow-xl z-10"
+          :class="doorOpening ? 'letter-rise' : 'opacity-90'"
+          :style="{
+            backgroundColor: config.colors.surface,
+            borderColor: goldAccent,
+            color: config.colors.text
+          }"
+        >
+          <div class="text-[10px] font-bold uppercase tracking-[0.18em] mb-1" :style="{ color: config.colors.primary }">
+            {{ shortBadge }}
+          </div>
+          <div class="text-xl font-bold mb-1" :style="{ color: config.colors.accent, fontFamily: headingFontFamily }">
+            {{ hostLine }}
+          </div>
+          <div class="text-[11px] font-bold kh-text opacity-80">{{ guestDisplayName }}</div>
+        </div>
+
+        <!-- Envelope Body -->
+        <div
+          class="relative h-64 rounded-b-2xl rounded-t-md shadow-2xl border-2 overflow-visible z-20 flex flex-col items-center justify-end pb-6"
+          :style="{
+            background: `linear-gradient(160deg, ${config.colors.accent} 0%, ${config.colors.background} 100%)`,
+            borderColor: goldAccent
+          }"
+        >
+          <!-- Triangular Animated Top Flap -->
+          <div
+            class="envelope-flap absolute top-0 inset-x-0 h-24 z-30 pointer-events-none"
+            :class="{ 'flap-open': doorOpening }"
+          >
+            <svg viewBox="0 0 320 96" preserveAspectRatio="none" class="w-full h-full drop-shadow-md">
+              <polygon points="0,0 320,0 160,92" :fill="config.colors.accent" :stroke="goldAccent" stroke-width="2" />
+            </svg>
+            <!-- Wax Seal on Flap Tip -->
+            <div
+              class="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 w-11 h-11 rounded-full border-2 border-amber-100 flex items-center justify-center text-xs font-extrabold text-slate-950 shadow-xl wax-seal-breathe"
+              :style="{ backgroundColor: goldAccent }"
+            >
+              &#10022;
+            </div>
+          </div>
+
+          <div class="text-[10px] uppercase tracking-[0.2em] text-amber-200/90 font-bold mb-1 kh-text">
+            សូមគោរពអញ្ជើញ
+          </div>
+          <div class="text-sm font-bold font-moulpali text-white mb-3 px-3 truncate max-w-full">
+            {{ guestDisplayName }}
+          </div>
+          <button
+            type="button"
+            class="inv-open-pulse px-6 py-2 rounded-full text-xs font-bold text-slate-950 shadow-lg kh-text"
+            :style="{ backgroundColor: goldAccent }"
+            @click.stop="triggerCoverOpen(1150)"
+          >
+            {{ shortBtnLabel(config.ctaButtonText) || 'បើកស្រោមសំបុត្រ' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================
          4. COVER: WAX-SEAL ARCHED PHOTO (wax-seal / photo-arch)
          ================================================================= -->
     <div
@@ -325,7 +417,7 @@
             aria-label="Open invitation"
             class="absolute -bottom-0 left-1/2 -translate-x-1/2 mb-3 w-14 h-14 rounded-full shadow-2xl border-2 border-amber-100/80 flex items-center justify-center font-serif font-bold text-white text-sm wax-seal-breathe"
             :style="{ background: `radial-gradient(circle at 35% 30%, ${config.colors.primary}, ${config.colors.accent})` }"
-            @click="opened = true"
+            @click="triggerCoverOpen(380)"
           >
             {{ monogram.replace(' & ', '&') }}
           </button>
@@ -355,7 +447,7 @@
           type="button"
           class="inv-open-pulse w-full py-3.5 px-6 rounded-full font-bold text-sm shadow-xl transition hover:brightness-105 kh-text"
           :style="primaryButtonStyle"
-          @click="opened = true"
+          @click="triggerCoverOpen(380)"
         >
           {{ config.ctaButtonText || 'បើកលិខិតអញ្ជើញ' }}
         </button>
@@ -470,7 +562,7 @@
           type="button"
           class="inv-open-pulse w-full py-3.5 px-6 rounded-full font-bold text-sm shadow-2xl transition hover:brightness-110 active:scale-[0.99] kh-text"
           :style="primaryButtonStyle"
-          @click="opened = true"
+          @click="triggerCoverOpen(380)"
         >
           {{ config.ctaButtonText || 'បើកលិខិតអញ្ជើញ (Open Invitation)' }}
         </button>
@@ -557,7 +649,7 @@
       <!-- Signature teabka.com-Inspired Mini Calendar & Live Countdown -->
       <section
         v-if="config.sections.countdown"
-        class="rounded-3xl p-6 shadow-xl border text-center space-y-4"
+        class="inv-reveal rounded-3xl p-6 shadow-xl border text-center space-y-4"
         :style="innerCardStyle"
       >
         <div class="text-xs font-bold uppercase tracking-[0.2em]" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
@@ -615,7 +707,7 @@
       <!-- Schedule Timeline -->
       <section
         v-if="config.sections.schedule && schedule.length"
-        class="rounded-3xl p-6 shadow-xl border"
+        class="inv-reveal rounded-3xl p-6 shadow-xl border"
         :style="innerCardStyle"
       >
         <h2 class="text-lg font-bold font-moulpali mb-4 text-center" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.accent }">
@@ -639,7 +731,7 @@
       <!-- Venue & Shimmering Google Maps Button -->
       <section
         v-if="config.sections.googleMap"
-        class="rounded-3xl p-6 shadow-xl border text-center"
+        class="inv-reveal rounded-3xl p-6 shadow-xl border text-center"
         :style="innerCardStyle"
       >
         <h2 class="text-lg font-bold font-moulpali mb-1" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.accent }">
@@ -662,7 +754,7 @@
       <!-- Photo Gallery (Distinct per galleryStyle: polaroid-tape / masonry-arch / ornate-frame / editorial-grid) -->
       <section
         v-if="galleryImages && galleryImages.length"
-        class="rounded-3xl p-6 shadow-xl border"
+        class="inv-reveal rounded-3xl p-6 shadow-xl border"
         :style="innerCardStyle"
       >
         <h2 class="text-lg font-bold font-moulpali mb-5 text-center" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.accent }">
@@ -704,7 +796,6 @@
 
       <!-- Background Music Floating Toggle -->
       <div v-if="bgMusicUrl" class="fixed bottom-5 right-5 z-50">
-        <audio ref="audioRef" :src="bgMusicUrl" loop />
         <button
           type="button"
           class="px-4 py-2.5 rounded-full shadow-xl text-xs font-bold flex items-center gap-2"
@@ -718,7 +809,7 @@
       <!-- KHQR Digital Gift (ចងដៃ) -->
       <section
         v-if="config.sections.khqrGift && (compact || khqrGift?.enabled)"
-        class="rounded-3xl p-6 shadow-xl border text-center"
+        class="inv-reveal rounded-3xl p-6 shadow-xl border text-center"
         :style="innerCardStyle"
       >
         <div class="text-[11px] font-bold uppercase tracking-widest mb-1" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
@@ -757,7 +848,7 @@
       <!-- RSVP Slot -->
       <section
         v-if="config.sections.rsvp"
-        class="inv-rsvp-breathe rounded-3xl p-6 shadow-xl border"
+        class="inv-reveal inv-rsvp-breathe rounded-3xl p-6 shadow-xl border"
         :style="innerCardStyle"
       >
         <slot name="rsvp">
@@ -776,7 +867,7 @@
           class="text-xs font-semibold underline opacity-75 hover:opacity-100"
           @click="resetCover"
         >
-          {{ effectiveCover === '3d-door' ? 'Replay 3D Door Animation' : effectiveCover === 'curtain-ribbon' ? 'Replay Curtain Opening' : effectiveCover === 'book-flip' ? 'Replay Book Flip' : 'Back to Cover' }}
+          {{ effectiveCover === '3d-door' ? 'Replay 3D Door Animation' : effectiveCover === 'curtain-ribbon' ? 'Replay Curtain Opening' : effectiveCover === 'book-flip' ? 'Replay Book Flip' : effectiveCover === 'envelope-flap' ? 'Replay Envelope Opening' : 'Back to Cover' }}
         </button>
       </div>
     </div>
@@ -952,6 +1043,27 @@ function toggleMusic() {
 
 const opened = ref(!props.config.sections.envelopeIntro)
 const doorOpening = ref(false)
+const showBurst = ref(false)
+
+// Deterministic celebratory burst particles (zero Math.random() for SSR safety)
+const burstParticles = computed(() => {
+  const glyph = particleGlyph.value || '✦'
+  const palette = [goldAccent.value, '#FDE68A', '#FFF7ED', particleColor.value]
+  return [
+    { id: 1, x: '-140px', y: '-120px', r: '160deg', size: '18px', color: palette[0], glyph },
+    { id: 2, x: '130px', y: '-130px', r: '-140deg', size: '16px', color: palette[1], glyph: '✦' },
+    { id: 3, x: '-170px', y: '20px', r: '210deg', size: '15px', color: palette[2], glyph: '❖' },
+    { id: 4, x: '165px', y: '10px', r: '-200deg', size: '18px', color: palette[3], glyph },
+    { id: 5, x: '-90px', y: '-170px', r: '110deg', size: '14px', color: palette[1], glyph: '✦' },
+    { id: 6, x: '85px', y: '-165px', r: '-120deg', size: '16px', color: palette[0], glyph },
+    { id: 7, x: '-125px', y: '125px', r: '250deg', size: '15px', color: palette[3], glyph: '❖' },
+    { id: 8, x: '120px', y: '135px', r: '-240deg', size: '17px', color: palette[1], glyph },
+    { id: 9, x: '-35px', y: '-190px', r: '190deg', size: '13px', color: palette[2], glyph: '✦' },
+    { id: 10, x: '30px', y: '-185px', r: '-180deg', size: '15px', color: palette[0], glyph },
+    { id: 11, x: '-195px', y: '-55px', r: '280deg', size: '14px', color: palette[1], glyph },
+    { id: 12, x: '190px', y: '-60px', r: '-270deg', size: '15px', color: palette[3], glyph: '✦' }
+  ]
+})
 
 const effectiveHeroImage = computed(() => {
   if (props.galleryImages && props.galleryImages.length) return props.galleryImages[0]
@@ -961,20 +1073,54 @@ const effectiveHeroImage = computed(() => {
 function triggerCoverOpen(delayMs = 1000) {
   if (doorOpening.value) return
   doorOpening.value = true
+  showBurst.value = true
+  // Auto-play background music inside user tap gesture (supported on mobile Safari & Chrome)
+  if (props.bgMusicUrl && audioRef.value && !musicPlaying.value) {
+    audioRef.value.play().then(() => {
+      musicPlaying.value = true
+    }).catch(() => {})
+  }
   setTimeout(() => {
     opened.value = true
+    nextTick(() => setupScrollReveal())
   }, delayMs)
+  setTimeout(() => {
+    showBurst.value = false
+  }, 1350)
 }
 
 function resetCover() {
   doorOpening.value = false
+  showBurst.value = false
   opened.value = false
 }
 
 watch(() => props.config.sections.envelopeIntro, (val) => {
   doorOpening.value = false
   opened.value = !val
+  if (opened.value) nextTick(() => setupScrollReveal())
 })
+
+let revealObserver: IntersectionObserver | null = null
+function setupScrollReveal() {
+  if (!import.meta.client) return
+  if (revealObserver) revealObserver.disconnect()
+  const els = document.querySelectorAll('.inv-reveal')
+  if (!els.length) return
+  if (!('IntersectionObserver' in window)) {
+    els.forEach(el => el.classList.add('is-visible'))
+    return
+  }
+  revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible')
+        revealObserver?.unobserve(entry.target)
+      }
+    })
+  }, { threshold: 0.12 })
+  els.forEach(el => revealObserver?.observe(el))
+}
 
 // Pure deterministic date formatting (SSR safe — zero hydration mismatch)
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -1025,9 +1171,11 @@ onMounted(() => {
   timer = setInterval(() => {
     nowTs.value = Date.now()
   }, 1000)
+  if (opened.value) nextTick(() => setupScrollReveal())
 })
 onUnmounted(() => {
   if (timer) clearInterval(timer)
+  if (revealObserver) revealObserver.disconnect()
 })
 
 const countdown = computed(() => {

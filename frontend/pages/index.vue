@@ -165,7 +165,7 @@
               <!-- Hover Preview Badge -->
               <div
                 class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full backdrop-blur text-[11px] font-bold shadow-sm opacity-95 group-hover:opacity-100"
-                :class="tpl.uiConfig.coverEffect === '3d-door' ? 'bg-amber-400 text-slate-950' : (tpl.uiConfig.coverEffect === 'curtain-ribbon' ? 'bg-sky-600 text-white' : (tpl.uiConfig.coverEffect === 'book-flip' ? 'bg-indigo-700 text-white' : 'bg-white/90 text-slate-800'))"
+                :class="tpl.uiConfig.coverEffect === '3d-door' ? 'bg-amber-400 text-slate-950' : (tpl.uiConfig.coverEffect === 'curtain-ribbon' ? 'bg-sky-600 text-white' : (tpl.uiConfig.coverEffect === 'book-flip' ? 'bg-indigo-700 text-white' : (tpl.uiConfig.coverEffect === 'envelope-flap' ? 'bg-rose-600 text-white' : 'bg-white/90 text-slate-800')))"
               >
                 {{ coverBadgeLabel(tpl.uiConfig.coverEffect) }}
               </div>
@@ -291,6 +291,7 @@ function coverBadgeLabel(effect?: string): string {
   if (effect === '3d-door') return '3D Door Reveal'
   if (effect === 'curtain-ribbon') return 'Silk Curtain'
   if (effect === 'book-flip') return '3D Book Flip'
+  if (effect === 'envelope-flap') return '3D Envelope'
   if (effect === 'wax-seal') return 'Wax Seal Arch'
   if (effect === 'photo-arch') return 'Photo Arch'
   return 'Royal Silk'

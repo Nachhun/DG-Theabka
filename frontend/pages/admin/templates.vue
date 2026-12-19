@@ -181,6 +181,7 @@
                   <option value="3d-door">3D Double Palace Doors</option>
                   <option value="curtain-ribbon">Silk Curtain &amp; Ribbon</option>
                   <option value="book-flip">3D Book-Flip Folio</option>
+                  <option value="envelope-flap">3D Envelope Flap</option>
                   <option value="wax-seal">Wax Seal Photo Arch</option>
                   <option value="photo-arch">Tall Photo Arch</option>
                 </select>
