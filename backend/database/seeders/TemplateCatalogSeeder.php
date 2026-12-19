@@ -119,9 +119,23 @@ class TemplateCatalogSeeder extends Seeder
         $khmerGalleries = ['ornate-frame', 'masonry-arch', 'ornate-frame', 'ornate-frame', 'masonry-arch', 'polaroid-tape', 'ornate-frame', 'editorial-grid', 'ornate-frame', 'masonry-arch', 'ornate-frame', 'polaroid-tape', 'masonry-arch', 'ornate-frame', 'editorial-grid', 'polaroid-tape', 'editorial-grid', 'masonry-arch', 'ornate-frame', 'ornate-frame'];
         $khmerParticles = ['gold-petals', 'gold-petals', 'sparkles', 'gold-petals', 'hearts', 'gold-petals', 'sparkles', 'sparkles', 'gold-petals', 'gold-petals', 'sparkles', 'hearts', 'gold-petals', 'gold-petals', 'sparkles', 'sakura', 'gold-petals', 'sakura', 'sparkles', 'gold-petals'];
 
+        $curatedOverrides = [
+            'tuscan-olive-linen' => '/templates/covers/curated/wedding-white-roses.jpg',
+            'botanical-sage-garden' => '/templates/covers/curated/wedding-hydrangea.jpg',
+            'modern-minimal-ivory' => '/templates/covers/curated/wedding-white-roses.jpg',
+            'romantic-floral-blush' => '/templates/covers/curated/sakura-pink.jpg',
+            'tokyo-sakura-blossom' => '/templates/covers/curated/sakura-pink.jpg',
+            'rose-quartz-romance' => '/templates/covers/curated/wedding-magenta-bouquet.jpg',
+            'sunset-terracotta-boho' => '/templates/covers/curated/wedding-sunset-couple.jpg',
+            'golden-hour-vineyard' => '/templates/covers/curated/wedding-sunset-couple.jpg',
+            'khmer-royal-gold' => '/templates/covers/curated/cambodia-wedding.jpg',
+            'white-orchid-conservatory' => '/templates/covers/curated/wedding-white-roses.jpg',
+            'coral-garden-soiree' => '/templates/covers/curated/wedding-hydrangea.jpg',
+        ];
+
         foreach ($khmerTemplates as $i => $t) {
             [$slug, $name, $desc, $bg, $surface, $primary, $accent, $text, $badge, $cta, $customHtml, $customThumb] = $t;
-            $thumb = $customThumb ?: $pickCover($coverIndex++);
+            $thumb = $curatedOverrides[$slug] ?? ($customThumb ?: $pickCover($coverIndex++));
             $themeStyle = $khmerThemeStyles[$i % count($khmerThemeStyles)];
             $coverEffect = $khmerCovers[$i % count($khmerCovers)];
             $galleryStyle = $khmerGalleries[$i % count($khmerGalleries)];
@@ -161,7 +175,7 @@ class TemplateCatalogSeeder extends Seeder
 
         foreach ($globalTemplates as $i => $t) {
             [$slug, $name, $desc, $bg, $surface, $primary, $accent, $text, $badge, $cta, $layoutKey, $ornament] = $t;
-            $thumb = $pickCover($coverIndex++);
+            $thumb = $curatedOverrides[$slug] ?? $pickCover($coverIndex++);
             InvitationTemplate::updateOrCreate(
                 ['slug' => $slug],
                 [
