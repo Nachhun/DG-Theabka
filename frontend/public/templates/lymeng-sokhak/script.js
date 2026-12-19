@@ -42,7 +42,7 @@
         // List of Photo Srcs for flying particles
         const photoSrcs = [
             'image/photo_2026-02-04_21-43-04.jpg',
-            'image/photo_2026-02-04_21-43-08.jpg',
+            'image/photo_2026-02-04_21-48-42.jpg',
             'image/photo_2026-02-04_21-48-33.jpg',
             'image/photo_2026-02-04_21-48-37.jpg',
             'image/photo_2026-02-04_21-48-39.jpg',
