@@ -24,6 +24,8 @@ export interface TemplateUiConfig {
   ornamentStyle: 'khmer-gold' | 'minimal-line' | 'floral-blush'
   coverBadgeText: string
   ctaButtonText: string
+  coverEffect?: 'standard' | '3d-door'
+  doorStyle?: 'royal-gold' | 'angkor-palace' | 'floral-ivory' | 'emerald-velvet' | 'burgundy-silk'
   customHtmlUrl?: string
   thumbnailUrl?: string
   sections: {

@@ -8,9 +8,150 @@
       fontFamily: `'${config.fonts.body}', 'Noto Sans Khmer', sans-serif`
     }"
   >
-    <!-- Envelope / Cover View -->
+    <!-- 3D Animated Double-Door Reveal Cover (for 3D Door Reveal Templates) -->
     <div
-      v-if="config.sections.envelopeIntro && !opened"
+      v-if="config.sections.envelopeIntro && !opened && config.coverEffect === '3d-door'"
+      class="relative flex items-center justify-center overflow-hidden select-none"
+      :class="compact ? 'min-h-[560px]' : 'min-h-screen'"
+      :style="{ backgroundColor: config.colors.background }"
+    >
+      <!-- Revealed Couple Hero Photo & Welcome Behind the 3D Doors -->
+      <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-6">
+        <img
+          v-if="effectiveHeroImage"
+          :src="effectiveHeroImage"
+          :alt="`${hostLine} cover`"
+          class="absolute inset-0 w-full h-full object-cover transition-transform duration-1000"
+          :class="doorOpening ? 'scale-105' : 'scale-115 blur-[2px]'"
+        />
+        <div
+          class="absolute inset-0 transition-opacity duration-1000"
+          :style="{ background: `linear-gradient(180deg, ${config.colors.background}70 0%, ${config.colors.background}CC 100%)` }"
+        />
+        <!-- Golden Light Burst when Doors Open -->
+        <div
+          class="absolute inset-0 pointer-events-none transition-opacity duration-700"
+          :class="doorOpening ? 'opacity-100' : 'opacity-0'"
+          style="background: radial-gradient(circle at 50% 45%, rgba(251,191,36,0.45) 0%, transparent 65%);"
+        />
+        <div class="relative z-10 text-white space-y-2 transition-all duration-700" :class="doorOpening ? 'opacity-100 translate-y-0' : 'opacity-60 translate-y-2'">
+          <div class="text-[11px] font-extrabold uppercase tracking-[0.22em] text-amber-200 kh-text">
+            {{ config.coverBadgeText }}
+          </div>
+          <h1
+            class="font-bold leading-snug drop-shadow-lg"
+            :class="compact ? 'text-2xl' : 'text-4xl'"
+            :style="{ fontFamily: `'${config.fonts.heading}', 'Noto Serif Khmer', serif` }"
+          >
+            {{ hostLine }}
+          </h1>
+          <p class="text-xs sm:text-sm text-amber-100/90 kh-text">{{ guestDisplayName }}</p>
+        </div>
+      </div>
+
+      <!-- 3D Perspective Double-Door Stage -->
+      <div
+        class="door-3d-stage relative z-20 w-full h-full flex cursor-pointer"
+        :class="compact ? 'min-h-[560px]' : 'min-h-screen'"
+        @click="trigger3dDoorOpen"
+      >
+        <!-- Left 3D Palace Door -->
+        <div
+          class="door-panel door-panel-left w-1/2 h-full relative flex items-center justify-end pr-3 border-r-2 shadow-2xl"
+          :class="{ 'door-open-left': doorOpening }"
+          :style="{
+            background: `linear-gradient(135deg, ${config.colors.background} 0%, ${config.colors.accent} 100%)`,
+            borderColor: config.colors.primary
+          }"
+        >
+          <div
+            class="absolute inset-3 sm:inset-5 rounded-l-2xl border-2 pointer-events-none opacity-75"
+            :style="{ borderColor: config.colors.primary }"
+          />
+          <div
+            class="absolute inset-6 sm:inset-9 rounded-l-xl border pointer-events-none opacity-45"
+            :style="{ borderColor: config.colors.primary }"
+          />
+          <!-- Left Golden Door Handle -->
+          <div
+            class="w-3 h-14 rounded-full shadow-lg border"
+            :style="{ backgroundColor: config.colors.primary, borderColor: '#FFF7D6' }"
+          />
+        </div>
+
+        <!-- Right 3D Palace Door -->
+        <div
+          class="door-panel door-panel-right w-1/2 h-full relative flex items-center justify-start pl-3 border-l-2 shadow-2xl"
+          :class="{ 'door-open-right': doorOpening }"
+          :style="{
+            background: `linear-gradient(225deg, ${config.colors.background} 0%, ${config.colors.accent} 100%)`,
+            borderColor: config.colors.primary
+          }"
+        >
+          <div
+            class="absolute inset-3 sm:inset-5 rounded-r-2xl border-2 pointer-events-none opacity-75"
+            :style="{ borderColor: config.colors.primary }"
+          />
+          <div
+            class="absolute inset-6 sm:inset-9 rounded-r-xl border pointer-events-none opacity-45"
+            :style="{ borderColor: config.colors.primary }"
+          />
+          <!-- Right Golden Door Handle -->
+          <div
+            class="w-3 h-14 rounded-full shadow-lg border"
+            :style="{ backgroundColor: config.colors.primary, borderColor: '#FFF7D6' }"
+          />
+        </div>
+
+        <!-- Center Floating Royal Door Crest & Open CTA -->
+        <div
+          class="absolute inset-0 z-30 flex flex-col items-center justify-center text-center px-6 transition-all duration-500"
+          :class="doorOpening ? 'opacity-0 scale-110 pointer-events-none' : 'opacity-100 scale-100'"
+        >
+          <div
+            class="w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 mb-5 animate-pulse-slow"
+            :style="{
+              backgroundColor: config.colors.surface,
+              borderColor: config.colors.primary,
+              color: config.colors.accent
+            }"
+          >
+            <span class="text-xs font-extrabold uppercase tracking-widest opacity-70">3D DOOR</span>
+            <span class="text-2xl font-extrabold my-0.5" :style="{ color: config.colors.primary }">&#10022;</span>
+            <span class="text-[11px] font-extrabold kh-text px-2 leading-tight">បើកទ្វារ</span>
+          </div>
+
+          <div
+            class="rounded-2xl px-5 py-3.5 mb-5 border backdrop-blur-md shadow-xl max-w-xs w-full"
+            :style="{
+              backgroundColor: `${config.colors.background}D8`,
+              borderColor: `${config.colors.primary}80`,
+              color: '#FFFFFF'
+            }"
+          >
+            <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-amber-200 mb-1 kh-text">
+              សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
+            </div>
+            <div class="text-base sm:text-lg font-extrabold kh-text text-white">
+              {{ guestDisplayName }}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="px-7 py-3 rounded-full font-extrabold text-sm text-white shadow-2xl border border-amber-200/70 transition hover:scale-105 active:scale-95 kh-text"
+            :style="{ backgroundColor: config.colors.primary }"
+            @click.stop="trigger3dDoorOpen"
+          >
+            {{ config.ctaButtonText || 'បើកទ្វារធៀបអញ្ជើញ • Open the Door' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Standard Envelope / Cover View -->
+    <div
+      v-else-if="config.sections.envelopeIntro && !opened"
       class="flex flex-col items-center justify-center text-center px-6 py-12"
       :class="compact ? 'min-h-[540px]' : 'min-h-screen max-w-lg mx-auto'"
     >
@@ -59,14 +200,14 @@
 
         <p class="text-sm opacity-75 mb-5 kh-text">{{ eventTitle }}</p>
 
-        <!-- User-Uploaded Hero Cover Photo -->
+        <!-- User-Uploaded or Curated Template Hero Cover Photo -->
         <div
-          v-if="galleryImages && galleryImages.length"
+          v-if="effectiveHeroImage"
           class="mb-5 rounded-2xl overflow-hidden border shadow-sm"
           :style="{ borderColor: `${config.colors.primary}35` }"
         >
           <img
-            :src="galleryImages[0]"
+            :src="effectiveHeroImage"
             :alt="`${hostLine} cover photo`"
             class="w-full h-52 sm:h-60 object-cover"
           />
@@ -121,14 +262,14 @@
         </h1>
         <p class="text-sm font-semibold opacity-80 kh-text mb-4">{{ eventTitle }}</p>
 
-        <!-- User-Uploaded Hero Cover Photo -->
+        <!-- User-Uploaded or Curated Template Hero Cover Photo -->
         <div
-          v-if="galleryImages && galleryImages.length"
+          v-if="effectiveHeroImage"
           class="mb-5 rounded-2xl overflow-hidden border shadow-sm"
           :style="{ borderColor: `${config.colors.primary}35` }"
         >
           <img
-            :src="galleryImages[0]"
+            :src="effectiveHeroImage"
             :alt="`${hostLine} hero photo`"
             class="w-full h-56 sm:h-64 object-cover"
           />
@@ -340,13 +481,13 @@
         </slot>
       </div>
 
-      <div v-if="compact" class="text-center pb-2">
+      <div v-if="compact || config.coverEffect === '3d-door'" class="text-center pb-2">
         <button
           type="button"
-          class="text-xs font-semibold underline opacity-70"
-          @click="opened = false"
+          class="text-xs font-semibold underline opacity-75"
+          @click="resetCover"
         >
-          Reset Envelope Cover
+          {{ config.coverEffect === '3d-door' ? 'Replay 3D Door Animation' : 'Reset Envelope Cover' }}
         </button>
       </div>
     </div>
@@ -407,8 +548,28 @@ function toggleMusic() {
 }
 
 const opened = ref(!props.config.sections.envelopeIntro)
+const doorOpening = ref(false)
+
+const effectiveHeroImage = computed(() => {
+  if (props.galleryImages && props.galleryImages.length) return props.galleryImages[0]
+  return props.config.thumbnailUrl || ''
+})
+
+function trigger3dDoorOpen() {
+  if (doorOpening.value) return
+  doorOpening.value = true
+  setTimeout(() => {
+    opened.value = true
+  }, 1150)
+}
+
+function resetCover() {
+  doorOpening.value = false
+  opened.value = false
+}
 
 watch(() => props.config.sections.envelopeIntro, (val) => {
+  doorOpening.value = false
   opened.value = !val
 })
 
@@ -466,3 +627,48 @@ const countdown = computed(() => {
   }
 })
 </script>
+
+
+<style scoped>
+.door-3d-stage {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.door-panel {
+  transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s ease;
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.door-panel-left {
+  transform-origin: left center;
+}
+
+.door-panel-right {
+  transform-origin: right center;
+}
+
+.door-open-left {
+  transform: rotateY(-115deg);
+}
+
+.door-open-right {
+  transform: rotateY(115deg);
+}
+
+.animate-pulse-slow {
+  animation: pulseSlow 2.6s ease-in-out infinite;
+}
+
+@keyframes pulseSlow {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.45);
+  }
+  50% {
+    transform: scale(1.04);
+    box-shadow: 0 0 0 14px rgba(212, 175, 55, 0);
+  }
+}
+</style>

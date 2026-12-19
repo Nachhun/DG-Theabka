@@ -38,7 +38,7 @@
               : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
             @click="selectedCategory = cat"
           >
-            {{ cat }}
+            {{ cat }} ({{ categoryCount(cat) }})
           </button>
         </div>
         <input
@@ -95,6 +95,7 @@
                   <img
                     :src="tpl.uiConfig.thumbnailUrl"
                     :alt="tpl.name"
+                    loading="lazy"
                     class="absolute inset-0 w-full h-full object-cover"
                   />
                   <div
@@ -159,8 +160,11 @@
               </div>
 
               <!-- Hover Preview Badge -->
-              <div class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-white/90 backdrop-blur text-[11px] font-bold text-slate-800 shadow-sm opacity-90 group-hover:opacity-100">
-                3D Preview
+              <div
+                class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full backdrop-blur text-[11px] font-bold shadow-sm opacity-95 group-hover:opacity-100"
+                :class="tpl.uiConfig.coverEffect === '3d-door' ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-800'"
+              >
+                {{ tpl.uiConfig.coverEffect === '3d-door' ? '3D Door Animation' : '3D Preview' }}
               </div>
             </div>
 
@@ -287,6 +291,11 @@ const categories = computed(() => {
   }
   return Array.from(set)
 })
+
+function categoryCount(cat: string): number {
+  if (cat === 'All') return templates.value.length
+  return templates.value.filter(t => t.category === cat).length
+}
 
 const filteredTemplates = computed(() => {
   const q = templateSearch.value.trim().toLowerCase()

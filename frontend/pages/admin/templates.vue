@@ -63,8 +63,17 @@
       <div class="grid lg:grid-cols-12 gap-6 items-start">
         <!-- Left: Templates List -->
         <div class="lg:col-span-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <input
+              v-model="adminTemplateSearch"
+              type="search"
+              :placeholder="`Search ${templates.length} templates...`"
+              class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+          </div>
+          <div class="space-y-3 max-h-[760px] overflow-y-auto pr-1">
           <div
-            v-for="tpl in templates"
+            v-for="tpl in filteredAdminTemplates"
             :key="tpl.id"
             class="bg-white rounded-2xl border p-4 transition cursor-pointer"
             :class="editingId === tpl.id ? 'border-blue-600 ring-2 ring-blue-100' : 'border-slate-200 hover:border-slate-300'"
@@ -112,6 +121,7 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- Middle: Template UI Editor Form -->
@@ -153,12 +163,18 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Ornament Style</label>
-              <select v-model="form.uiConfig.ornamentStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                <option value="khmer-gold">Khmer Gold (✦ ♦ ✦)</option>
-                <option value="minimal-line">Minimal Editorial Line</option>
-                <option value="floral-blush">Romantic Floral (✿ ❀ ✿)</option>
-              </select>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Ornament &amp; Cover Effect</label>
+              <div class="grid grid-cols-2 gap-2">
+                <select v-model="form.uiConfig.ornamentStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="khmer-gold">Khmer Gold (✦ ♦ ✦)</option>
+                  <option value="minimal-line">Minimal Editorial Line</option>
+                  <option value="floral-blush">Romantic Floral (✿ ❀ ✿)</option>
+                </select>
+                <select v-model="form.uiConfig.coverEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="standard">Standard Cover</option>
+                  <option value="3d-door">3D Animated Door Reveal</option>
+                </select>
+              </div>
             </div>
 
             <div>
@@ -326,6 +342,12 @@ useHead({ title: 'Admin Templates — DG Invitation' })
 await fetchUser()
 
 const templates = ref<TemplateWithUsage[]>([])
+const adminTemplateSearch = ref('')
+const filteredAdminTemplates = computed(() => {
+  const q = adminTemplateSearch.value.trim().toLowerCase()
+  if (!q) return templates.value
+  return templates.value.filter(t => `${t.name} ${t.category} ${t.description}`.toLowerCase().includes(q))
+})
 const stats = ref<AdminStats | null>(null)
 const editingId = ref<string | null>(null)
 const saving = ref(false)
@@ -348,6 +370,7 @@ function defaultUiConfig(): TemplateUiConfig {
       body: 'Noto Sans Khmer'
     },
     ornamentStyle: 'khmer-gold',
+    coverEffect: 'standard',
     coverBadgeText: 'សិរីមង្គលអាពាហ៍ពិពាហ៍ • WEDDING INVITATION',
     ctaButtonText: 'បើកធៀបអញ្ជើញ • Open Invitation',
     customHtmlUrl: '',
@@ -405,6 +428,7 @@ function selectTemplate(tpl: TemplateWithUsage) {
   if (cloned.sections.khqrGift === undefined) cloned.sections.khqrGift = true
   cloned.customHtmlUrl = cloned.customHtmlUrl || ''
   cloned.thumbnailUrl = cloned.thumbnailUrl || ''
+  cloned.coverEffect = cloned.coverEffect || 'standard'
   form.uiConfig = cloned
 }
 
