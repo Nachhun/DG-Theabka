@@ -4,105 +4,93 @@
     :class="compact ? 'rounded-[28px] border-[6px] border-slate-900 shadow-2xl' : 'min-h-screen bg-[#f0f9f8]'"
   >
     <div class="max-w-lg mx-auto bg-white min-h-full relative overflow-hidden shadow-xl text-[#111111]">
-      <!-- ==================== FRONT COVER (Classic Turquoise Right Panel) ==================== -->
+      <!-- ==================== FRONT COVER (Authentic Classic Turquoise Card Artwork + Live Dynamic Overlays) ==================== -->
       <div
         v-if="config.sections.envelopeIntro && !opened"
-        class="relative min-h-[580px] py-8 pr-5 pl-14 text-center flex flex-col items-center justify-center"
+        class="relative w-full bg-[#f8fcfb] flex flex-col items-center"
       >
-        <!-- Left Vertical Turquoise Damask Lace Stripe -->
-        <div class="tl-lace-sidebar" aria-hidden="true" />
-
-        <!-- Guest Personalized Pill -->
+        <!-- Personalized Guest Banner at Top -->
         <div
-          class="mb-4 px-4 py-2.5 rounded-2xl border max-w-xs w-full"
-          :style="{ backgroundColor: `${teal}1A`, borderColor: teal }"
+          class="w-full px-4 py-2.5 text-center border-b"
+          :style="{ backgroundColor: `${teal}18`, borderColor: `${teal}55` }"
         >
           <div class="text-[10px] font-bold uppercase tracking-[0.14em]" :style="{ color: tealDark }">
             សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
           </div>
-          <div class="text-base font-moul text-slate-900 mt-0.5">
+          <div class="text-sm sm:text-base font-moul text-slate-900 mt-0.5">
             {{ guestDisplayName }}
           </div>
         </div>
 
-        <!-- Hanging Turquoise Heart Crest with Lovebirds -->
-        <div class="relative w-56 mx-auto mb-2">
-          <svg viewBox="0 0 260 220" class="w-full h-auto" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M18 28 H242" :stroke="teal" stroke-width="3" stroke-linecap="round" />
-            <path d="M55 28 C55 44, 72 46, 82 36 M205 28 C205 44, 188 46, 178 36" :stroke="teal" stroke-width="2" />
-            <path d="M44 26 C46 14, 58 10, 66 15 C64 21, 56 26, 44 26 Z" :fill="teal" />
-            <path d="M216 26 C214 14, 202 10, 194 15 C196 21, 204 26, 216 26 Z" :fill="teal" />
-            <path d="M118 58 L122 48 L130 54 L138 48 L142 58 Z" :fill="teal" />
-            <path d="M130 198 C130 198 34 142 34 86 C34 54 60 38 88 38 C108 38 122 50 130 64 C138 50 152 38 172 38 C200 38 226 54 226 86 C226 142 130 198 130 198 Z" :stroke="teal" stroke-width="4" fill="#f2fcfb" />
-            <path d="M130 186 C130 186 45 136 45 88 C45 62 66 49 89 49 C106 49 121 60 130 74 C139 60 154 49 171 49 C194 49 215 62 215 88 C215 136 130 186 130 186 Z" :stroke="teal" stroke-width="1.2" stroke-dasharray="4 3" />
-            <path d="M72 178 C60 194, 82 210, 102 198 M188 178 C200 194, 178 210, 158 198" :stroke="teal" stroke-width="2" stroke-linecap="round" />
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center pt-7">
-            <div class="font-serif text-4xl font-bold tracking-wider text-slate-900 leading-none">
+        <!-- Exact Proportional Card Artwork with Pixel-Aligned Dynamic Text -->
+        <div class="relative w-full aspect-[988/1990] select-none overflow-hidden">
+          <img
+            src="/templates/turquoise-lovebird-card/cover-right-clean.jpg"
+            alt="Turquoise Lovebird Classic Wedding Card"
+            class="w-full h-full object-cover block"
+          />
+
+          <!-- 1. Dynamic Monogram & Date Inside the Hanging Turquoise Heart -->
+          <div
+            class="absolute flex flex-col items-center justify-center text-center pointer-events-none"
+            style="top: 19.5%; left: 37%; width: 43%; height: 14.5%;"
+          >
+            <div class="font-serif text-3xl sm:text-5xl font-bold tracking-wider text-slate-900 leading-none">
               {{ monogram }}
             </div>
-            <div class="font-serif text-xs font-bold text-slate-700 mt-1 tracking-wider">
+            <div class="font-serif text-[11px] sm:text-sm font-bold text-slate-800 mt-1 tracking-wider">
               {{ shortNumericDate }}
             </div>
           </div>
-        </div>
 
-        <!-- Script "Wedding day" -->
-        <div class="font-script-en text-5xl text-slate-900 leading-tight mb-2">
-          Wedding day
-        </div>
-
-        <!-- Romantic Silhouette (or User's Uploaded Photo #1) + Bold Couple Names -->
-        <div class="grid grid-cols-2 items-center gap-3 w-full max-w-sm my-2">
-          <div class="flex justify-center">
-            <img
-              v-if="heroPhoto"
-              :src="heroPhoto"
-              :alt="hostLine"
-              class="w-32 h-40 object-cover rounded-t-full rounded-b-xl border-[3px] shadow-md"
-              :style="{ borderColor: teal }"
-            />
-            <svg v-else viewBox="0 0 180 180" class="w-32 h-32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-              <path d="M52 36 C64 36, 74 46, 74 60 C74 72, 68 82, 64 88 L78 144 H22 L34 94 C36 82, 34 70, 34 58 C34 44, 42 36, 52 36 Z" fill="#111111" />
-              <path d="M122 44 C134 44, 144 54, 144 68 C144 78, 138 86, 134 92 L154 148 H94 L110 96 C104 88, 100 78, 102 64 C104 52, 112 44, 122 44 Z" fill="#111111" />
-              <circle cx="148" cy="60" r="11" fill="#111111" />
-              <circle cx="136" cy="48" r="3" :fill="teal" />
-              <circle cx="144" cy="46" r="2.5" :fill="teal" />
-              <circle cx="72" cy="138" r="14" fill="#111111" />
-              <circle cx="88" cy="144" r="12" :fill="teal" />
-              <circle cx="60" cy="146" r="10" :fill="teal" />
-            </svg>
+          <!-- 2. Optional User-Uploaded Couple Photo (overlays cleanly inside a soft oval if uploaded) -->
+          <div
+            v-if="heroPhoto"
+            class="absolute overflow-hidden rounded-t-full rounded-b-xl border-[2.5px] shadow-md bg-white"
+            style="top: 58.5%; left: 22%; width: 30%; height: 22%;"
+            :style="{ borderColor: teal }"
+          >
+            <img :src="heroPhoto" :alt="hostLine" class="w-full h-full object-cover" />
           </div>
-          <div class="text-center">
-            <div class="text-sm font-extrabold tracking-wide uppercase text-slate-900 kh-text">
+
+          <!-- 3. Dynamic Groom & Bride Names Beside the Romantic Silhouette -->
+          <div
+            class="absolute flex flex-col items-center justify-center text-center px-1 pointer-events-none"
+            style="top: 70%; left: 54%; width: 44%; height: 15%;"
+          >
+            <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase text-slate-900 leading-tight kh-text">
               {{ groomLabel }}
             </div>
-            <div class="font-script-en text-3xl text-slate-900 my-0.5">And</div>
-            <div class="text-sm font-extrabold tracking-wide uppercase text-slate-900 kh-text">
+            <div class="font-script-en text-2xl sm:text-3xl text-slate-900 leading-none my-0.5">
+              And
+            </div>
+            <div class="text-[12px] sm:text-sm font-extrabold tracking-wider uppercase text-slate-900 leading-tight kh-text">
               {{ brideLabel }}
             </div>
           </div>
+
+          <!-- 4. Dynamic Ceremony Date Line Above the LOVE Banner -->
+          <div
+            class="absolute flex items-center justify-center text-center pointer-events-none"
+            style="top: 85.4%; left: 34%; width: 63%; height: 4%;"
+          >
+            <span class="font-serif text-[10px] sm:text-xs font-bold tracking-widest uppercase text-slate-900">
+              ON {{ formattedUpperDate }}
+            </span>
+          </div>
         </div>
 
-        <div class="font-serif text-xs font-bold tracking-widest uppercase text-slate-900 mt-1">
-          ON {{ formattedUpperDate }}
+        <!-- Sticky Open Card Button -->
+        <div class="w-full px-5 py-4 bg-white border-t border-teal-100 text-center">
+          <button
+            type="button"
+            class="inv-open-pulse w-full py-3 px-6 rounded-full text-sm font-bold text-white shadow-lg kh-text transition hover:brightness-105"
+            :style="{ background: `linear-gradient(135deg, ${teal} 0%, ${tealDark} 100%)` }"
+            @click="opened = true"
+          >
+            {{ config.ctaButtonText || 'បើកធៀបអញ្ជើញ • Open Classic Card' }}
+          </button>
         </div>
-
-        <div
-          class="inline-flex items-center gap-2 mt-3 px-6 py-1 rounded-full border font-serif text-base font-bold tracking-[0.25em]"
-          :style="{ borderColor: teal, backgroundColor: `${teal}18`, color: tealDark }"
-        >
-          &#10047; LOVE &#10047;
-        </div>
-
-        <button
-          type="button"
-          class="inv-open-pulse mt-5 px-7 py-3 rounded-full text-sm font-bold text-white shadow-lg kh-text transition hover:brightness-105"
-          :style="{ background: `linear-gradient(135deg, ${teal} 0%, ${tealDark} 100%)` }"
-          @click="opened = true"
-        >
-          {{ config.ctaButtonText || 'បើកធៀបអញ្ជើញ • Open Card' }}
-        </button>
       </div>
 
       <!-- ==================== OPENED INNER & BACK PANEL (Double Turquoise Frame) ==================== -->
@@ -232,14 +220,13 @@
               </slot>
             </div>
 
-            <!-- Classic Black Floral Thank-You Wreath (សេចក្តីថ្លែងអំណរគុណ — Left Panel of Uploaded Card) -->
-            <div class="mx-auto max-w-xs rounded-[26px] border-2 border-slate-900 p-5 bg-white shadow-[0_0_0_4px_#fff,0_0_0_5.5px_#111]">
-              <div class="text-base mb-1">&#10047; &#9829; &#10047;</div>
-              <div class="font-moul text-sm text-slate-900 mb-2">សេចក្តីថ្លែងអំណរគុណ</div>
-              <p class="text-xs leading-relaxed text-slate-800 kh-text">
-                សូមថ្លែងអំណរគុណ យ៉ាងជ្រាលជ្រៅចំពោះការអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីអាពាហ៍ពិពាហ៍ កូនប្រុស - កូនស្រី របស់យើងខ្ញុំ សូមមានសេចក្តីសុខ សុភមង្គល គ្រប់ពេលវេលា កុំបីឃ្លាតឃ្លាឡើយ សូមអរគុណ!
-              </p>
-              <div class="text-lg mt-2">&#8734;</div>
+            <!-- Authentic Black Floral & Lovebird Thank-You Wreath (Left Panel of Classic Card) -->
+            <div class="mx-auto max-w-xs pt-2">
+              <img
+                src="/templates/turquoise-lovebird-card/thankyou-wreath.jpg"
+                alt="សេចក្តីថ្លែងអំណរគុណ"
+                class="w-full h-auto rounded-xl mix-blend-multiply"
+              />
             </div>
 
             <div class="pt-1">
