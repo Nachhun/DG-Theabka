@@ -3,29 +3,32 @@
     class="w-full overflow-hidden transition-all duration-500"
     :class="compact ? 'rounded-[28px] border-[6px] border-slate-900 shadow-2xl' : 'min-h-screen bg-[#f0f9f8]'"
   >
-    <div class="max-w-lg mx-auto bg-white min-h-full relative overflow-hidden shadow-xl text-[#111111]">
+    <div
+      class="mx-auto bg-white min-h-full relative overflow-hidden shadow-xl text-[#111111]"
+      :class="opened ? 'max-w-lg' : 'max-w-[400px] sm:max-w-[420px]'"
+    >
       <!-- ==================== FRONT COVER (Authentic Classic Turquoise Card Artwork + Live Dynamic Overlays) ==================== -->
       <div
         v-if="config.sections.envelopeIntro && !opened"
-        class="relative w-full bg-[#f8fcfb] flex flex-col items-center"
+        class="relative w-full bg-[#f6feff] flex flex-col items-center"
       >
         <!-- Personalized Guest Banner at Top -->
         <div
-          class="w-full px-4 py-2.5 text-center border-b"
-          :style="{ backgroundColor: `${teal}18`, borderColor: `${teal}55` }"
+          class="w-full px-4 py-3 text-center border-b"
+          :style="{ backgroundColor: `${teal}18`, borderColor: `${teal}45` }"
         >
-          <div class="text-[10px] font-bold uppercase tracking-[0.14em]" :style="{ color: tealDark }">
+          <div class="text-[10px] font-bold uppercase tracking-[0.14em] leading-tight" :style="{ color: tealDark }">
             សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
           </div>
-          <div class="text-sm sm:text-base font-moul text-slate-900 mt-0.5">
+          <div class="text-sm sm:text-[15px] font-moul text-slate-900 mt-1.5 leading-relaxed">
             {{ guestDisplayName }}
           </div>
         </div>
 
         <!-- Exact Proportional Card Artwork with Pixel-Aligned Dynamic Text -->
-        <div class="relative w-full aspect-[988/1990] select-none overflow-hidden">
+        <div class="relative w-full aspect-[986/1972] select-none overflow-hidden">
           <img
-            src="/templates/turquoise-lovebird-card/cover-right-clean.jpg"
+            :src="heroPhoto ? '/templates/turquoise-lovebird-card/cover-right-photo-slot.jpg' : '/templates/turquoise-lovebird-card/cover-right-clean.jpg'"
             alt="Turquoise Lovebird Classic Wedding Card"
             class="w-full h-full object-cover block"
           />
@@ -33,21 +36,23 @@
           <!-- 1. Dynamic Monogram & Date Inside the Hanging Turquoise Heart -->
           <div
             class="absolute flex flex-col items-center justify-center text-center pointer-events-none"
-            style="top: 19.5%; left: 37%; width: 43%; height: 14.5%;"
+            style="top: 19.8%; left: 37%; width: 43%; height: 14.5%;"
           >
-            <div class="font-serif text-3xl sm:text-5xl font-bold tracking-wider text-slate-900 leading-none">
-              {{ monogram }}
+            <div class="flex items-center justify-center gap-1.5 font-serif text-2xl sm:text-4xl font-bold text-slate-900 leading-none">
+              <span>{{ monogramParts.first }}</span>
+              <span class="font-script-en text-xl sm:text-3xl font-normal" :style="{ color: tealDark }">&amp;</span>
+              <span>{{ monogramParts.second }}</span>
             </div>
-            <div class="font-serif text-[11px] sm:text-sm font-bold text-slate-800 mt-1 tracking-wider">
+            <div class="font-serif text-[10px] sm:text-xs font-bold text-slate-700 mt-1.5 tracking-widest">
               {{ shortNumericDate }}
             </div>
           </div>
 
-          <!-- 2. Optional User-Uploaded Couple Photo (overlays cleanly inside a soft oval if uploaded) -->
+          <!-- 2. Optional User-Uploaded Couple Photo (cleanly replaces silhouette with zero black overlap) -->
           <div
             v-if="heroPhoto"
-            class="absolute overflow-hidden rounded-t-full rounded-b-xl border-[2.5px] shadow-md bg-white"
-            style="top: 58.5%; left: 22%; width: 30%; height: 22%;"
+            class="absolute overflow-hidden rounded-t-full rounded-b-2xl border-[2.5px] shadow-lg ring-4 ring-white/95 bg-white"
+            style="top: 57.5%; left: 22.5%; width: 32.5%; height: 24.5%;"
             :style="{ borderColor: teal }"
           >
             <img :src="heroPhoto" :alt="hostLine" class="w-full h-full object-cover" />
@@ -80,8 +85,8 @@
           </div>
         </div>
 
-        <!-- Sticky Open Card Button -->
-        <div class="w-full px-5 py-4 bg-white border-t border-teal-100 text-center">
+        <!-- Sticky Open Card Button (always visible at bottom of viewport) -->
+        <div class="sticky bottom-0 z-20 w-full px-5 py-3.5 bg-white/95 backdrop-blur border-t border-teal-100 text-center">
           <button
             type="button"
             class="inv-open-pulse w-full py-3 px-6 rounded-full text-sm font-bold text-white shadow-lg kh-text transition hover:brightness-105"
@@ -291,10 +296,10 @@ const brideLabel = computed(() => {
   return (props.hostLine || 'SOKHA & DARA').split('&')[1]?.trim() || 'BRIDE'
 })
 
-const monogram = computed(() => {
-  const a = Array.from(groomLabel.value)[0] || 'S'
-  const b = Array.from(brideLabel.value)[0] || 'D'
-  return `${a.toUpperCase()}${b.toUpperCase()}`
+const monogramParts = computed(() => {
+  const first = (Array.from(groomLabel.value)[0] || 'S').toUpperCase()
+  const second = (Array.from(brideLabel.value)[0] || 'D').toUpperCase()
+  return { first, second }
 })
 
 const MONTHS = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER']
