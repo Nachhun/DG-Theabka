@@ -163,7 +163,7 @@ body.modal-open {
     pointer-events: none;
 }
 
-/* Door Styles */
+/* Door Styles — true aspect ratio (zero stretching on mobile/desktop) */
 .door-left,
 .door-right {
     position: absolute;
@@ -171,24 +171,40 @@ body.modal-open {
     width: 50%;
     height: 100%;
     z-index: -1;
-    background-image: url('image/pop-up.jpg');
-    background-size: 200% 100%;
-    /* Important: Double width to cover both doors properly */
+    overflow: hidden;
     transition: transform 1.5s ease-in-out;
     border-bottom: 5px solid var(--gold);
-    /* Touch of gold */
+}
+
+.door-left::before,
+.door-right::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 200%;
+    height: 100%;
+    background-image: url('image/pop-up.jpg');
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
 }
 
 .door-left {
     left: 0;
-    background-position: left center;
     border-right: 2px solid var(--gold);
+}
+
+.door-left::before {
+    left: 0;
 }
 
 .door-right {
     right: 0;
-    background-position: right center;
     border-left: 2px solid var(--gold);
+}
+
+.door-right::before {
+    left: -100%;
 }
 
 .modal.door-open .door-left {
