@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GuestController;
+use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PublicInvitationController;
 use App\Http\Controllers\Api\TemplateController;
 use App\Http\Controllers\Api\UploadController;
@@ -38,8 +39,9 @@ Route::middleware('throttle:15,1')->group(function () {
 Route::get('/auth/me', [AuthController::class, 'me']);
 Route::post('/auth/logout', [AuthController::class, 'logout']);
 
-// Public Templates & Personalized Invitations
+// Public Templates, Pricing Plans & Personalized Invitations
 Route::get('/templates', [TemplateController::class, 'index']);
+Route::get('/plans', [OrderController::class, 'plans']);
 Route::get('/invite/{slug}', [PublicInvitationController::class, 'show']);
 Route::post('/invite/{slug}/rsvp', [PublicInvitationController::class, 'submitRsvp'])
     ->middleware('throttle:20,1');
@@ -65,8 +67,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/events/{event}/guests/{guest}', [GuestController::class, 'update']);
     Route::delete('/events/{event}/guests/{guest}', [GuestController::class, 'destroy']);
 
+    // Host KHQR Payment Orders
+    Route::get('/orders', [OrderController::class, 'myOrders']);
+    Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:15,1');
+
     // Admin-Only Routes (RBAC Protected)
     Route::middleware('admin')->group(function () {
+        Route::get('/admin/orders', [OrderController::class, 'adminIndex']);
+        Route::post('/admin/orders/{order}/approve', [OrderController::class, 'approve']);
+        Route::post('/admin/orders/{order}/reject', [OrderController::class, 'reject']);
         Route::post('/templates', [TemplateController::class, 'store']);
         Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip']);
         Route::put('/templates/{template}', [TemplateController::class, 'update']);

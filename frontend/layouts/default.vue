@@ -32,6 +32,14 @@
           </NuxtLink>
           <NuxtLink
             v-if="user?.role === 'admin'"
+            to="/admin/orders"
+            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-amber-700 hover:bg-amber-50"
+            active-class="bg-amber-50 text-amber-800"
+          >
+            KHQR Orders
+          </NuxtLink>
+          <NuxtLink
+            v-if="user?.role === 'admin'"
             to="/admin/users"
             class="px-3.5 py-2 rounded-lg text-sm font-semibold text-amber-700 hover:bg-amber-50"
             active-class="bg-amber-50 text-amber-800"

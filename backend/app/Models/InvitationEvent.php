@@ -31,6 +31,8 @@ class InvitationEvent extends Model
         'telegram_bot_token',
         'telegram_chat_id',
         'status',
+        'is_paid',
+        'plan_code',
     ];
 
     protected function casts(): array
@@ -40,6 +42,7 @@ class InvitationEvent extends Model
             'schedule' => 'array',
             'khqr_gift' => 'array',
             'gallery_images' => 'array',
+            'is_paid' => 'boolean',
         ];
     }
 
@@ -56,5 +59,10 @@ class InvitationEvent extends Model
     public function guests(): HasMany
     {
         return $this->hasMany(Guest::class, 'event_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'event_id');
     }
 }

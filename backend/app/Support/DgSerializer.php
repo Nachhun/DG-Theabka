@@ -100,6 +100,8 @@ class DgSerializer
             'galleryImages' => $e->gallery_images ?? [],
             'bgMusicUrl' => $e->bg_music_url ?? '',
             'status' => $e->status,
+            'isPaid' => (bool) ($e->is_paid ?? false),
+            'planCode' => $e->plan_code ?? 'free',
             'createdAt' => $e->created_at?->toIso8601String() ?? now()->toIso8601String(),
             'updatedAt' => $e->updated_at?->toIso8601String() ?? now()->toIso8601String(),
         ];

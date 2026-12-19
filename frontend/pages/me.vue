@@ -141,10 +141,19 @@
               <tbody class="divide-y divide-slate-100 text-sm">
                 <tr v-for="ev in filteredEvents" :key="ev.id" class="hover:bg-slate-50/60">
                   <td class="px-5 py-4">
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
                       <span class="text-[11px] font-mono text-slate-400">#{{ ev.id.slice(-6).toUpperCase() }}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 uppercase">
-                        {{ ev.status }}
+                      <span
+                        v-if="(ev as any).isPaid"
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 uppercase"
+                      >
+                        PAID &bull; {{ ((ev as any).planCode || 'VIP').toUpperCase() }}
+                      </span>
+                      <span
+                        v-else
+                        class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 uppercase"
+                      >
+                        FREE PREVIEW
                       </span>
                     </div>
                     <div class="font-extrabold text-slate-900 kh-text mt-0.5">{{ ev.title }}</div>
@@ -172,6 +181,15 @@
 
                   <td class="px-5 py-4 text-right">
                     <div class="inline-flex flex-wrap justify-end gap-1.5">
+                      <button
+                        v-if="!(ev as any).isPaid"
+                        type="button"
+                        class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-white shadow-sm hover:brightness-110 transition"
+                        style="background: linear-gradient(135deg, #c99726 0%, #9a6c0f 100%);"
+                        @click="openCheckout(ev)"
+                      >
+                        Pay KHQR &amp; Unlock
+                      </button>
                       <NuxtLink
                         :to="`/dashboard/events/${ev.id}/guests`"
                         class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white hover:bg-blue-800"
@@ -218,7 +236,65 @@
             </table>
           </div>
         </div>
+
+        <!-- KHQR Payment History -->
+        <div v-if="paymentOrders.length" class="mt-6 bg-white rounded-2xl border border-amber-200/80 overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 bg-amber-50/60 border-b border-amber-200/60 flex items-center justify-between">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900">
+              KHQR Payment Receipts &amp; Approval Status ({{ paymentOrders.length }})
+            </div>
+          </div>
+          <div class="divide-y divide-slate-100">
+            <div
+              v-for="ord in paymentOrders"
+              :key="ord.id"
+              class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs"
+            >
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-slate-800">{{ ord.orderCode }}</span>
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase"
+                    :class="ord.status === 'paid'
+                      ? 'bg-emerald-100 text-emerald-800'
+                      : ord.status === 'rejected'
+                        ? 'bg-rose-100 text-rose-800'
+                        : 'bg-amber-100 text-amber-800'"
+                  >
+                    {{ ord.status === 'paid' ? 'Approved (Paid)' : ord.status === 'rejected' ? 'Rejected' : 'Pending Review' }}
+                  </span>
+                </div>
+                <div class="font-bold text-slate-900 kh-text">{{ ord.eventTitle || `Event #${ord.eventId}` }}</div>
+                <div class="text-slate-500">
+                  Plan: <span class="font-bold uppercase">{{ ord.planCode }}</span> &bull;
+                  <span class="font-extrabold text-[#9a6c0f]">${{ ord.amountUsd.toFixed(2) }}</span> &bull;
+                  {{ ord.paymentMethod.replace('_', ' ') }}
+                  <span v-if="ord.transactionRef"> &bull; Ref: {{ ord.transactionRef }}</span>
+                </div>
+                <div v-if="ord.adminNote" class="text-[11px] font-semibold" :class="ord.status === 'rejected' ? 'text-rose-700' : 'text-emerald-700'">
+                  Admin Note: {{ ord.adminNote }}
+                </div>
+              </div>
+              <a
+                v-if="ord.paymentSlipUrl"
+                :href="ord.paymentSlipUrl"
+                target="_blank"
+                class="px-3 py-1.5 rounded-lg border border-slate-200 font-bold text-slate-700 hover:bg-slate-50"
+              >
+                View Slip
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
+
+      <!-- KHQR Checkout Modal -->
+      <KhqrCheckoutModal
+        :open="checkoutOpen"
+        :event-item="checkoutEvent"
+        @close="checkoutOpen = false"
+        @submitted="onPaymentSubmitted"
+      />
 
       <!-- TAB 2: USER PROFILE & SECURITY SETTINGS -->
       <div v-else class="grid md:grid-cols-2 gap-6 items-start">
@@ -589,6 +665,19 @@ const showCreateModal = ref(false)
 const showOrderPreview = ref(false)
 const creatingOrder = ref(false)
 const uploadingMemory = ref(false)
+const paymentOrders = ref<any[]>([])
+const checkoutOpen = ref(false)
+const checkoutEvent = ref<{ id: string | number; title: string; slug: string } | null>(null)
+
+function openCheckout(ev: EventWithStats) {
+  checkoutEvent.value = { id: ev.id, title: ev.title, slug: ev.slug }
+  checkoutOpen.value = true
+}
+
+async function onPaymentSubmitted() {
+  toast.value = 'KHQR payment slip submitted! Admin will approve and unlock your invitation shortly.'
+  await loadData()
+}
 const orderForm = reactive({
   title: 'ពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ សុខ ដារ៉ា & ចន្ទ្រា សុខា',
   hostLine: 'សុខ ដារ៉ា & ចន្ទ្រា សុខា',
@@ -656,12 +745,14 @@ async function loadData() {
   if (!user.value) return
   try {
     const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-    const [evRes, tplRes] = await Promise.all([
+    const [evRes, tplRes, ordRes] = await Promise.all([
       $fetch<{ events: EventWithStats[] }>('/api/events', { headers }),
-      $fetch<{ templates: InvitationTemplate[] }>('/api/templates', { headers })
+      $fetch<{ templates: InvitationTemplate[] }>('/api/templates', { headers }),
+      $fetch<{ orders: any[] }>('/api/orders', { headers }).catch(() => ({ orders: [] }))
     ])
     events.value = evRes.events || []
     templates.value = tplRes.templates || []
+    paymentOrders.value = ordRes.orders || []
     if (!orderForm.templateId && templates.value.length) {
       orderForm.templateId = templates.value[0].id
     }

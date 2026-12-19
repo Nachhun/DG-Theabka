@@ -1,12 +1,12 @@
 <template>
   <div class="min-h-screen w-full">
-    <!-- Subtle Preview Mode Pill -->
+    <!-- Subtle Preview / Unpaid Watermark Pill (automatically vanishes once Admin approves KHQR payment!) -->
     <div
-      v-if="isPreview && data?.event"
+      v-if="data?.event && (isPreview || !(data.event as any).isPaid)"
       class="fixed top-3 right-3 z-50 flex items-center gap-2 rounded-full bg-slate-900/85 px-3.5 py-1.5 text-xs font-semibold text-white shadow-lg backdrop-blur"
     >
       <span class="h-2 w-2 rounded-full bg-amber-400" />
-      <span>Preview Mode</span>
+      <span>{{ !(data.event as any).isPaid ? 'DG.Theabka Free Preview' : 'Preview Mode' }}</span>
     </div>
 
     <!-- Loading State -->
