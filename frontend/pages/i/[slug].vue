@@ -54,33 +54,33 @@
     </div>
 
     <!-- Custom Full HTML Luxury Suite Template (e.g. Royal Burgundy Luxury Suite) -->
-    <div v-else-if="data.template.uiConfig.customHtmlUrl" class="min-h-screen w-full bg-[#1a0a0e]">
+    <div v-else-if="data.template.uiConfig.customHtmlUrl" class="min-h-screen w-full bg-[#24060c]">
       <iframe
         :src="customTemplateSrc"
-        class="w-full h-[94vh] border-0 block"
+        class="w-full h-screen border-0 block"
         :title="data.event.title"
       />
 
-      <!-- Quick-Jump Floating Button to RSVP & Digital Gift -->
+      <!-- Quick-Jump Floating Button (bottom-left so it never overlaps right-side music toggle) -->
       <a
         href="#dg-live-rsvp"
-        class="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-amber-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xl hover:bg-amber-500 transition kh-text"
+        class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 rounded-full border border-amber-300/60 bg-[#3a0a14]/90 px-4 py-2.5 text-xs font-extrabold text-amber-200 shadow-2xl backdrop-blur hover:bg-amber-600 hover:text-white transition kh-text"
       >
-        <span>បញ្ជាក់ការចូលរួម &amp; ជូនពរ</span>
-        <span class="opacity-80">&bull; RSVP &darr;</span>
+        <span>&#10022; បញ្ជាក់ការចូលរួម &amp; ជូនពរ</span>
+        <span class="opacity-85">&bull; RSVP &darr;</span>
       </a>
 
       <!-- Real MySQL-Backed KHQR Digital Gift + RSVP + Wishes Wall below the Full Suite -->
-      <div id="dg-live-rsvp" class="max-w-xl mx-auto px-4 py-10 space-y-6 text-amber-50">
+      <div id="dg-live-rsvp" class="max-w-xl mx-auto px-4 py-12 space-y-6 text-amber-50">
         <!-- KHQR Digital Gift Section -->
         <div
           v-if="data.event.khqrGift?.enabled"
-          class="rounded-3xl border border-amber-500/35 bg-[#2a1016] p-6 text-center shadow-xl"
+          class="rounded-3xl border border-amber-400/40 bg-[#350912] p-7 text-center shadow-2xl"
         >
-          <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 kh-text">
-            ចងដៃឌីជីថល &bull; DIGITAL GIFT (KHQR)
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-300 kh-text">
+            &#10022; ចងដៃឌីជីថល &bull; DIGITAL GIFT (KHQR) &#10022;
           </p>
-          <h2 class="text-xl font-bold text-white mt-1 kh-text">
+          <h2 class="text-xl font-bold text-white mt-1.5 kh-text">
             {{ data.event.khqrGift.bankName || 'ABA / KHQR' }}
           </h2>
           <p v-if="data.event.khqrGift.accountName" class="text-sm font-semibold text-amber-200 mt-1">
@@ -89,16 +89,16 @@
           <p v-if="data.event.khqrGift.accountNumber" class="text-xs font-mono text-amber-300/90 mt-0.5">
             {{ data.event.khqrGift.accountNumber }}
           </p>
-          <div v-if="data.event.khqrGift.qrImageUrl" class="my-4 inline-block rounded-2xl bg-white p-3 shadow-md">
+          <div v-if="data.event.khqrGift.qrImageUrl" class="my-4 inline-block rounded-2xl bg-white p-3.5 shadow-lg">
             <img :src="data.event.khqrGift.qrImageUrl" alt="KHQR Digital Gift" class="w-48 h-48 object-contain" />
           </div>
-          <p v-if="data.event.khqrGift.note" class="text-xs text-amber-100/80 kh-text">
+          <p v-if="data.event.khqrGift.note" class="text-xs text-amber-100/85 kh-text">
             {{ data.event.khqrGift.note }}
           </p>
         </div>
 
-        <!-- Database-Backed RSVP & Wishes Card -->
-        <div class="rounded-3xl border border-amber-500/35 bg-white text-slate-900 p-6 sm:p-7 shadow-2xl space-y-5">
+        <!-- Database-Backed RSVP & Wishes Card (Warm Ivory & Royal Gold) -->
+        <div class="rounded-3xl border-2 border-amber-400/50 bg-[#FDF9F1] text-[#2B1418] p-6 sm:p-8 shadow-2xl space-y-5">
           <div class="text-center">
             <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-700 kh-text">
               ភ្ញៀវកិត្តិយស៖ {{ guestDisplayName }}

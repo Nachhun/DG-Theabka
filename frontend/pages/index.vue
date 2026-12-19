@@ -10,7 +10,7 @@
           <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight kh-text">
             Choose Your Invitation Template
           </h1>
-          <p class="text-sm sm:text-base text-slate-500 mt-1.5 max-w-2xl kh-text">
+          <p class="text-sm sm:text-base text-slate-500 mt-1.5 max-w-3xl kh-text">
             ជ្រើសរើសម៉ូតធៀបអញ្ជើញដ៏ប្រណីតសម្រាប់កម្មវិធីរបស់អ្នក មើលគំរូផ្ទាល់ និងផ្ញើជូនភ្ញៀវម្នាក់ៗដោយមានឈ្មោះផ្ទាល់ខ្លួន។
           </p>
         </div>
@@ -25,20 +25,28 @@
         </div>
       </div>
 
-      <!-- Category Filter Pills -->
-      <div class="flex flex-wrap items-center gap-2 mt-7">
-        <button
-          v-for="cat in categories"
-          :key="cat"
-          type="button"
-          class="px-4 py-2 rounded-full text-xs font-bold transition border"
-          :class="selectedCategory === cat
-            ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-            : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
-          @click="selectedCategory = cat"
-        >
-          {{ cat }}
-        </button>
+      <!-- Category Filter Pills + Search -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mt-7">
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            v-for="cat in categories"
+            :key="cat"
+            type="button"
+            class="px-4 py-2 rounded-full text-xs font-bold transition border"
+            :class="selectedCategory === cat
+              ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
+              : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300 hover:text-slate-900'"
+            @click="selectedCategory = cat"
+          >
+            {{ cat }}
+          </button>
+        </div>
+        <input
+          v-model="templateSearch"
+          type="search"
+          placeholder="Search templates..."
+          class="px-4 py-2 rounded-full border border-slate-200 bg-white text-xs w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-blue-600"
+        />
       </div>
     </section>
 
@@ -116,8 +124,8 @@
                 <div v-else class="p-5 relative">
                   <div class="absolute inset-0 rounded-2xl bg-gradient-to-tr from-transparent via-white/10 to-white/40 pointer-events-none" />
 
-                  <div class="text-[9px] font-extrabold uppercase tracking-[0.14em] mb-2 truncate kh-text" :style="{ color: tpl.uiConfig.colors.primary }">
-                    {{ tpl.uiConfig.coverBadgeText }}
+                  <div class="text-[9px] font-extrabold uppercase tracking-[0.12em] mb-2 truncate kh-text" :style="{ color: tpl.uiConfig.colors.primary }">
+                    {{ shortCardLabel(tpl.uiConfig.coverBadgeText) }}
                   </div>
 
                   <div
@@ -145,7 +153,7 @@
                     class="mt-2 py-1.5 px-3 rounded-full text-[10px] font-bold text-white shadow-sm truncate kh-text"
                     :style="{ backgroundColor: tpl.uiConfig.colors.primary }"
                   >
-                    {{ tpl.uiConfig.ctaButtonText }}
+                    {{ shortCardLabel(tpl.uiConfig.ctaButtonText) }}
                   </div>
                 </div>
               </div>
@@ -264,7 +272,13 @@ const { data, pending } = await useFetch<{ templates: InvitationTemplate[] }>('/
 const templates = computed(() => data.value?.templates || [])
 
 const selectedCategory = ref('All')
+const templateSearch = ref('')
 const previewTemplate = ref<InvitationTemplate | null>(null)
+
+function shortCardLabel(text: string): string {
+  if (!text) return ''
+  return text.split('•')[0]?.trim() || text
+}
 
 const categories = computed(() => {
   const set = new Set<string>(['All'])
@@ -275,8 +289,12 @@ const categories = computed(() => {
 })
 
 const filteredTemplates = computed(() => {
-  if (selectedCategory.value === 'All') return templates.value
-  return templates.value.filter(t => t.category === selectedCategory.value)
+  const q = templateSearch.value.trim().toLowerCase()
+  return templates.value.filter((t) => {
+    if (selectedCategory.value !== 'All' && t.category !== selectedCategory.value) return false
+    if (q && !`${t.name} ${t.category} ${t.description}`.toLowerCase().includes(q)) return false
+    return true
+  })
 })
 
 async function useTemplate(tpl: InvitationTemplate) {

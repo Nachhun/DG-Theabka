@@ -190,6 +190,13 @@
                       >
                         Edit / Media
                       </NuxtLink>
+                      <button
+                        type="button"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50"
+                        @click="copyOrderLink(ev)"
+                      >
+                        Copy Link
+                      </button>
                       <a
                         :href="`/i/${ev.slug}?preview=1`"
                         target="_blank"
@@ -731,6 +738,17 @@ function moveOrderPhoto(idx: number, delta: number) {
   const tmp = list[idx]
   list[idx] = list[target]
   list[target] = tmp
+}
+
+const reqUrl = useRequestURL()
+async function copyOrderLink(ev: EventWithStats) {
+  const url = `${reqUrl.origin}/i/${ev.slug}`
+  try {
+    await navigator.clipboard.writeText(url)
+    toast.value = `Copied link for "${ev.title}"!`
+  } catch {
+    toast.value = url
+  }
 }
 
 async function deleteOrder(ev: EventWithStats) {
