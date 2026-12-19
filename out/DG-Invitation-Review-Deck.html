@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DG Invitation — Project Plan & Architecture Review Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --canvas: #F8FAFC;
+    --card: #FFFFFF;
+    --ink: #0F172A;
+    --ink-muted: #475569;
+    --ink-subtle: #64748B;
+    --primary: #1D4ED8;
+    --primary-soft: #EFF6FF;
+    --primary-border: #BFDBFE;
+    --gold: #D97706;
+    --gold-bright: #F59E0B;
+    --gold-soft: #FFFBEB;
+    --emerald: #059669;
+    --emerald-soft: #ECFDF5;
+    --border: #E2E8F0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', 'Noto Sans Khmer', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0F172A;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  .kh { font-family: 'Noto Sans Khmer', 'Plus Jakarta Sans', sans-serif; line-height: 1.55; }
+
+  /* Viewport stage for interactive screen presentation */
+  .stage {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .slide {
+    width: 1920px;
+    height: 1080px;
+    background: var(--canvas);
+    position: relative;
+    overflow: hidden;
+    padding: 68px 80px 64px 80px;
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-origin: center center;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
+  }
+
+  .slide.active { display: flex; }
+
+  /* Top Accent Strip */
+  .slide::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 8px;
+    background: linear-gradient(90deg, var(--primary) 0%, #3B82F6 65%, var(--gold-bright) 100%);
+  }
+
+  /* Header & Footer */
+  .slide-header { margin-bottom: 32px; }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 14px;
+  }
+  .eyebrow .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--gold-bright);
+  }
+  .slide-title {
+    font-size: 52px;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .slide-subtitle {
+    font-size: 24px;
+    color: var(--ink-muted);
+    margin-top: 12px;
+    font-weight: 400;
+    max-width: 1280px;
+    line-height: 1.45;
+  }
+
+  .slide-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .slide-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    font-size: 18px;
+    color: var(--ink-subtle);
+    font-weight: 500;
+  }
+  .slide-footer .brand { font-weight: 700; color: var(--ink); }
+  .slide-footer .page-num {
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 6px 16px;
+    border-radius: 999px;
+  }
+
+  /* Reusable Components */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    padding: 36px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+  }
+
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: center; }
+  .grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: stretch; }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .badge-blue { background: var(--primary-soft); color: var(--primary); }
+  .badge-gold { background: var(--gold-soft); color: var(--gold); }
+  .badge-green { background: var(--emerald-soft); color: var(--emerald); }
+  .badge-slate { background: #F1F5F9; color: #334155; }
+
+  .num-circle {
+    width: 54px; height: 54px;
+    border-radius: 16px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 24px;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 22px;
+  }
+  .num-circle.gold { background: var(--gold-soft); color: var(--gold); }
+  .num-circle.green { background: var(--emerald-soft); color: var(--emerald); }
+
+  .card h3 { font-size: 28px; font-weight: 700; margin-bottom: 14px; color: var(--ink); }
+  .card p { font-size: 21px; line-height: 1.55; color: var(--ink-muted); }
+
+  .check-list { list-style: none; display: flex; flex-direction: column; gap: 18px; }
+  .check-list li {
+    display: flex; align-items: flex-start; gap: 16px;
+    font-size: 22px; line-height: 1.45; color: var(--ink);
+  }
+  .check-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    font-size: 16px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 3px;
+  }
+  .check-icon.gold { background: var(--gold-bright); color: #0F172A; }
+
+  /* Slide 1 Hero */
+  .hero-slide {
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 55%, #1D4ED8 100%);
+    color: #FFFFFF;
+  }
+  .hero-slide::before { height: 10px; background: linear-gradient(90deg, var(--gold-bright), #60A5FA); }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 22px; border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-size: 20px; font-weight: 600; color: #FDE68A;
+    margin-bottom: 32px;
+  }
+  .hero-title {
+    font-size: 86px; font-weight: 800; line-height: 1.06;
+    letter-spacing: -0.03em; margin-bottom: 26px;
+  }
+  .hero-sub {
+    font-size: 30px; line-height: 1.45; color: #CBD5E1;
+    max-width: 1120px; margin-bottom: 48px;
+  }
+  .hero-pills { display: flex; gap: 18px; flex-wrap: wrap; }
+  .hero-pill {
+    padding: 14px 26px; border-radius: 14px;
+    background: rgba(255,255,255,0.10);
+    border: 1px solid rgba(255,255,255,0.18);
+    font-size: 20px; font-weight: 600; color: #F8FAFC;
+  }
+  .hero-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.18);
+    padding-top: 26px; font-size: 20px; color: #94A3B8;
+  }
+
+  /* Flow Diagram (Slide 4) */
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr 44px 1fr 44px 1fr 44px 1fr 44px 1fr;
+    align-items: stretch;
+  }
+  .flow-step {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: 6px solid var(--primary);
+    border-radius: 20px;
+    padding: 28px 24px;
+    display: flex; flex-direction: column; gap: 12px;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.04);
+  }
+  .flow-step.gold { border-top-color: var(--gold-bright); }
+  .flow-step.green { border-top-color: var(--emerald); }
+  .flow-step .step-tag { font-size: 15px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; }
+  .flow-step.gold .step-tag { color: var(--gold); }
+  .flow-step.green .step-tag { color: var(--emerald); }
+  .flow-step h4 { font-size: 24px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+  .flow-step p { font-size: 18px; color: var(--ink-muted); line-height: 1.5; }
+  .flow-arrow {
+    display: flex; align-items: center; justify-content: center;
+    font-size: 32px; font-weight: 800; color: #94A3B8;
+  }
+
+  /* Mockup UI Panels (Slides 5 & 6) */
+  .ui-window {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+  }
+  .ui-bar {
+    background: #F1F5F9;
+    padding: 14px 22px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    font-size: 16px; font-weight: 700; color: #334155;
+  }
+  .dots { display: flex; gap: 8px; }
+  .dots span { width: 12px; height: 12px; border-radius: 50%; background: #CBD5E1; }
+  .dots span:nth-child(1) { background: #F87171; }
+  .dots span:nth-child(2) { background: #FBBF24; }
+  .dots span:nth-child(3) { background: #34D399; }
+
+  .mock-table { width: 100%; border-collapse: collapse; }
+  .mock-table th {
+    text-align: left; padding: 16px 20px;
+    font-size: 15px; font-weight: 700; color: var(--ink-subtle);
+    background: #F8FAFC; border-bottom: 1px solid var(--border);
+    text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .mock-table td {
+    padding: 18px 20px; font-size: 18px;
+    border-bottom: 1px solid #F1F5F9; color: var(--ink);
+  }
+  .btn-mini {
+    display: inline-block; padding: 6px 12px; border-radius: 8px;
+    font-size: 14px; font-weight: 700; margin-right: 6px;
+  }
+  .btn-copy { background: #EFF6FF; color: #1D4ED8; }
+  .btn-tg { background: #E0F2FE; color: #0284C7; }
+  .btn-qr { background: #FEF3C7; color: #B45309; }
+
+  /* Admin Split Preview (Slide 6) */
+  .admin-split {
+    display: grid; grid-template-columns: 1.05fr 0.95fr;
+    gap: 24px; padding: 26px; background: #F8FAFC;
+  }
+  .control-box {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 16px; padding: 22px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .control-label { font-size: 14px; font-weight: 700; color: var(--ink-subtle); text-transform: uppercase; }
+  .swatches { display: flex; gap: 12px; margin-top: 6px; }
+  .swatch { width: 38px; height: 38px; border-radius: 10px; border: 2px solid #fff; box-shadow: 0 0 0 2px #CBD5E1; }
+  .phone-frame {
+    background: #FAF6F0;
+    border: 8px solid #0F172A;
+    border-radius: 34px;
+    padding: 28px 22px;
+    text-align: center;
+    display: flex; flex-direction: column; justify-content: center; gap: 14px;
+    box-shadow: 0 12px 30px rgba(15,23,42,0.14);
+  }
+  .phone-ornament { color: #B8860B; font-size: 16px; font-weight: 700; letter-spacing: 0.14em; }
+  .phone-guest {
+    background: #FFFFFF; border: 1px solid #E7D5B8;
+    border-radius: 12px; padding: 12px; font-size: 19px; font-weight: 700; color: #7C2D12;
+  }
+  .phone-cta {
+    background: #B8860B; color: #fff; font-weight: 700;
+    padding: 12px 20px; border-radius: 999px; font-size: 16px;
+    margin-top: 6px;
+  }
+
+  /* Timeline (Slide 8) */
+  .timeline-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+  .phase-card {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: 20px; padding: 30px;
+    position: relative;
+    box-shadow: 0 6px 20px rgba(15,23,42,0.03);
+  }
+  .phase-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .phase-week {
+    background: var(--primary); color: #fff;
+    padding: 6px 14px; border-radius: 999px; font-size: 15px; font-weight: 700;
+  }
+  .phase-week.gold { background: var(--gold-bright); color: #0F172A; }
+  .phase-week.green { background: var(--emerald); color: #fff; }
+  .phase-card h4 { font-size: 24px; font-weight: 700; margin-bottom: 10px; }
+  .phase-card p { font-size: 18px; color: var(--ink-muted); line-height: 1.5; }
+
+  /* Comparison / Risk Table (Slide 9) */
+  .data-table {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: #fff; border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.04);
+  }
+  .data-table th {
+    background: #0F172A; color: #fff; text-align: left;
+    padding: 20px 26px; font-size: 18px; font-weight: 700;
+  }
+  .data-table td {
+    padding: 20px 26px; font-size: 19px; color: var(--ink);
+    border-bottom: 1px solid var(--border); line-height: 1.45;
+  }
+  .data-table tr:nth-child(even) td { background: #F8FAFC; }
+  .data-table tr:last-child td { border-bottom: none; }
+
+  /* Interactive Navigation Controls (Screen Only) */
+  .nav-ui {
+    position: fixed;
+    top: 20px; right: 28px;
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(8px);
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; font-size: 14px; font-weight: 600;
+    z-index: 999;
+  }
+  .nav-ui button {
+    background: rgba(255,255,255,0.14); color: #fff;
+    border: none; border-radius: 999px;
+    padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: 14px;
+  }
+  .nav-ui button:hover { background: var(--primary); }
+
+  /* Print / Headless PDF Export */
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    body { margin: 0; background: none; overflow: visible; }
+    .stage { display: block; width: auto; height: auto; }
+    .slide {
+      display: flex !important;
+      transform: none !important;
+      box-shadow: none !important;
+      page-break-after: always;
+      break-after: page;
+      width: 1920px;
+      height: 1080px;
+    }
+    .slide:last-of-type { page-break-after: auto; break-after: auto; }
+    .nav-ui { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- SLIDE 1: HERO TITLE -->
+  <section class="slide hero-slide active">
+    <div>
+      <div class="hero-badge">PROJECT REVIEW DECK &bull; DG.THEABKA</div>
+      <h1 class="hero-title">DG Invitation</h1>
+      <p class="hero-sub">
+        A personalized Digital Invitation Platform where hosts manage guests &amp; send invitations
+        <strong>self-by-self</strong>, while admins dynamically <strong>CRUD Invitation UI Templates</strong>.
+      </p>
+      <div class="hero-pills">
+        <div class="hero-pill">User Onboarding &amp; Events</div>
+        <div class="hero-pill">Guest (Invitationer) CRUD</div>
+        <div class="hero-pill">Self-by-Self Personalized Sharing</div>
+        <div class="hero-pill">Admin Template UI CRUD</div>
+      </div>
+    </div>
+    <div class="hero-footer">
+      <div><strong style="color:#fff;">Prepared for:</strong> Project Kickoff &amp; Stakeholder Review</div>
+      <div>Architecture &bull; Step-by-Step Docs &bull; 6-Week Plan</div>
+      <div>Slide 01 / 10</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: PROBLEM & OPPORTUNITY (3-CARD GRID) -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>01 &bull; Product Vision</div>
+      <h2 class="slide-title">Why Build DG Invitation?</h2>
+      <p class="slide-subtitle">Solving the three biggest pain points of traditional &amp; generic digital event invitations.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card">
+          <div class="num-circle">01</div>
+          <h3>Personalized Guest Experience</h3>
+          <p>Instead of one generic link for everyone, each guest opens a unique URL displaying their exact honorific and full name (<span class="kh">សូមគោរពអញ្ជើញ លោក...</span>).</p>
+        </div>
+        <div class="card">
+          <div class="num-circle gold">02</div>
+          <h3>Controlled Self-by-Self Sending</h3>
+          <p>Hosts add/edit/delete guests anytime and send invitations one-by-one via Copy, Telegram, WhatsApp, or QR—with clear <strong>Sent &rarr; Opened &rarr; RSVP</strong> tracking.</p>
+        </div>
+        <div class="card">
+          <div class="num-circle green">03</div>
+          <h3>Dynamic Admin UI Templates</h3>
+          <p>Admins create, preview, update, and safely archive invitation UI themes (colors, Khmer/English fonts, sections) without writing or deploying new code.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>Product Vision &amp; Value Proposition</span>
+      <span class="page-num">02 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: USER ROLES & PERMISSIONS -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>02 &bull; System Roles</div>
+      <h2 class="slide-title">Three Distinct Portals, One Unified Platform</h2>
+      <p class="slide-subtitle">Clean role-based separation between Admin template management, Host operations, and Guest viewing.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-3">
+        <div class="card" style="border-top: 6px solid var(--gold-bright);">
+          <span class="badge badge-gold" style="margin-bottom:18px;">ADMIN &bull; /admin/*</span>
+          <h3>Template &amp; Platform Control</h3>
+          <ul class="check-list" style="margin-top:20px;">
+            <li><span class="check-icon gold">&#10003;</span>CRUD Invitation UI Templates</li>
+            <li><span class="check-icon gold">&#10003;</span>Live Mobile Preview before publishing</li>
+            <li><span class="check-icon gold">&#10003;</span>Safe Soft-Delete for active templates</li>
+            <li><span class="check-icon gold">&#10003;</span>Monitor users, events &amp; usage KPIs</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 6px solid var(--primary);">
+          <span class="badge badge-blue" style="margin-bottom:18px;">USER / HOST &bull; /dashboard/*</span>
+          <h3>Event &amp; Guest Management</h3>
+          <ul class="check-list" style="margin-top:20px;">
+            <li><span class="check-icon">&#10003;</span>Register, log in &amp; create events</li>
+            <li><span class="check-icon">&#10003;</span>Select from Admin UI Templates</li>
+            <li><span class="check-icon">&#10003;</span>CRUD Guest / Invitationer names</li>
+            <li><span class="check-icon">&#10003;</span>Send self-by-self &amp; track RSVPs</li>
+          </ul>
+        </div>
+        <div class="card" style="border-top: 6px solid var(--emerald);">
+          <span class="badge badge-green" style="margin-bottom:18px;">GUEST &bull; /i/{slug}?g={token}</span>
+          <h3>Personalized Invitation View</h3>
+          <ul class="check-list" style="margin-top:20px;">
+            <li><span class="check-icon" style="background:var(--emerald);">&#10003;</span>No login required — instant mobile load</li>
+            <li><span class="check-icon" style="background:var(--emerald);">&#10003;</span>Sees own personalized name on cover</li>
+            <li><span class="check-icon" style="background:var(--emerald);">&#10003;</span>Views schedule, Google Map &amp; gallery</li>
+            <li><span class="check-icon" style="background:var(--emerald);">&#10003;</span>Submits RSVP &amp; congratulatory wishes</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>Roles &amp; Access Architecture</span>
+      <span class="page-num">03 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: END-TO-END WORKFLOW DIAGRAM -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>03 &bull; End-to-End Journey</div>
+      <h2 class="slide-title">How DG Invitation Works Step by Step</h2>
+      <p class="slide-subtitle">From Admin template publishing to personalized guest delivery and real-time RSVP confirmation.</p>
+    </div>
+    <div class="slide-body">
+      <div class="flow-row">
+        <div class="flow-step gold">
+          <div class="step-tag">Step 01 &bull; Admin</div>
+          <h4>Publish UI Template</h4>
+          <p>Admin designs theme colors, Khmer/English fonts, sections &amp; publishes template.</p>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-step">
+          <div class="step-tag">Step 02 &bull; Host</div>
+          <h4>Join &amp; Setup Event</h4>
+          <p>User registers, enters event date, venue, map, photos &amp; picks a template.</p>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-step">
+          <div class="step-tag">Step 03 &bull; Host</div>
+          <h4>CRUD Guest List</h4>
+          <p>Add, edit, group, or delete invitationer names. Unique token auto-generated.</p>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-step">
+          <div class="step-tag">Step 04 &bull; Host</div>
+          <h4>Send Self-by-Self</h4>
+          <p>Send one-by-one via Copy, Telegram, WhatsApp, or QR. Auto-marked Sent.</p>
+        </div>
+        <div class="flow-arrow">&rarr;</div>
+        <div class="flow-step green">
+          <div class="step-tag">Step 05 &bull; Guest</div>
+          <h4>Open &amp; RSVP</h4>
+          <p>Guest opens personalized card, views details &amp; confirms attendance.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>End-to-End Platform Workflow</span>
+      <span class="page-num">04 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: FEATURE DEEP DIVE — GUEST CRUD & SELF-BY-SELF SENDING -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>04 &bull; Host Core Feature</div>
+      <h2 class="slide-title">Guest (Invitationer) CRUD &amp; Self-by-Self Sending</h2>
+      <p class="slide-subtitle">Every guest receives an unguessable personalized URL and 1-click sharing tools with live status tracking.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div>
+          <ul class="check-list">
+            <li><span class="check-icon">1</span><div><strong>Full Guest CRUD:</strong> Create, search, filter by group (VIP / Family / Friends), edit typos anytime, or delete guests.</div></li>
+            <li><span class="check-icon">2</span><div><strong>Custom Greeting Template:</strong> Host writes one message with <code>{prefix}</code>, <code>{name}</code>, and <code>{invite_url}</code> placeholders.</div></li>
+            <li><span class="check-icon">3</span><div><strong>One-by-One Delivery:</strong> Click Copy, Telegram, WhatsApp, or QR per row — automatically updates status to <strong>Sent</strong>.</div></li>
+            <li><span class="check-icon">4</span><div><strong>Live Funnel Tracking:</strong> Know exactly who is <em>Not Sent</em>, <em>Sent</em>, <em>Opened</em>, or <em>Attending</em>.</div></li>
+          </ul>
+        </div>
+        <div class="ui-window">
+          <div class="ui-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div>Host Dashboard &mdash; Guest List (124 Guests)</div>
+            <span class="badge badge-blue">+ Add Guest</span>
+          </div>
+          <table class="mock-table">
+            <thead>
+              <tr>
+                <th>Invitationer Name</th>
+                <th>Status</th>
+                <th>Self-by-Self Send</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong class="kh">លោក សុខ ដារ៉ា</strong><br><span style="font-size:14px;color:#64748B;">VIP &bull; 2 Pax</span></td>
+                <td><span class="badge badge-green">Attending</span></td>
+                <td><span class="btn-mini btn-copy">Copy</span><span class="btn-mini btn-tg">Telegram</span><span class="btn-mini btn-qr">QR</span></td>
+              </tr>
+              <tr>
+                <td><strong class="kh">កញ្ញា ចន្ទ្រា សុវណ្ណ</strong><br><span style="font-size:14px;color:#64748B;">Friends &bull; 1 Pax</span></td>
+                <td><span class="badge badge-blue">Opened</span></td>
+                <td><span class="btn-mini btn-copy">Copy</span><span class="btn-mini btn-tg">Telegram</span><span class="btn-mini btn-qr">QR</span></td>
+              </tr>
+              <tr>
+                <td><strong>Mr. David Kim</strong><br><span style="font-size:14px;color:#64748B;">Colleagues &bull; 2 Pax</span></td>
+                <td><span class="badge badge-gold">Sent</span></td>
+                <td><span class="btn-mini btn-copy">Copy</span><span class="btn-mini btn-tg">Telegram</span><span class="btn-mini btn-qr">QR</span></td>
+              </tr>
+              <tr>
+                <td><strong class="kh">លោកស្រី ម៉ាលី ពេជ្រ</strong><br><span style="font-size:14px;color:#64748B;">Family &bull; 4 Pax</span></td>
+                <td><span class="badge badge-slate">Not Sent</span></td>
+                <td><span class="btn-mini btn-copy">Copy</span><span class="btn-mini btn-tg">Telegram</span><span class="btn-mini btn-qr">QR</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>Host Dashboard — Guest CRUD &amp; Delivery</span>
+      <span class="page-num">05 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: ADMIN TEMPLATE UI CRUD ENGINE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>05 &bull; Admin Core Feature</div>
+      <h2 class="slide-title">Admin Template UI CRUD &amp; Live Mobile Preview</h2>
+      <p class="slide-subtitle">JSON-driven styling lets admins launch new wedding &amp; event themes in minutes with zero downtime.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2">
+        <div>
+          <ul class="check-list">
+            <li><span class="check-icon gold">1</span><div><strong>Create &amp; Configure:</strong> Choose base layout (<em>Khmer Royal</em>, <em>Classic Envelope</em>, <em>Modern Minimal</em>), upload ornaments, and set colors &amp; fonts.</div></li>
+            <li><span class="check-icon gold">2</span><div><strong>Section Toggles:</strong> Enable or hide Countdown, Schedule, Google Map, Gallery, RSVP, or KHQR Gift per template.</div></li>
+            <li><span class="check-icon gold">3</span><div><strong>Real-Time Mobile Preview:</strong> Inspect exact Khmer/English rendering inside a 390px mobile frame before publishing.</div></li>
+            <li><span class="check-icon gold">4</span><div><strong>Safe Soft-Delete:</strong> Templates already used by events are archived (not destroyed), so live guest links never break.</div></li>
+          </ul>
+        </div>
+        <div class="ui-window">
+          <div class="ui-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <div>Admin Template Studio &mdash; Khmer Royal Gold</div>
+            <span class="badge badge-green">Published</span>
+          </div>
+          <div class="admin-split">
+            <div class="control-box">
+              <div>
+                <div class="control-label">Template Name</div>
+                <div style="font-size:19px;font-weight:700;margin-top:4px;">Khmer Royal Gold v1</div>
+              </div>
+              <div>
+                <div class="control-label">Palette (ui_config JSON)</div>
+                <div class="swatches">
+                  <div class="swatch" style="background:#FAF6F0;"></div>
+                  <div class="swatch" style="background:#B8860B;"></div>
+                  <div class="swatch" style="background:#7C2D12;"></div>
+                  <div class="swatch" style="background:#1C1917;"></div>
+                </div>
+              </div>
+              <div>
+                <div class="control-label">Typography</div>
+                <div style="font-size:17px;color:#334155;margin-top:4px;">Noto Serif Khmer + Plus Jakarta Sans</div>
+              </div>
+              <div>
+                <div class="control-label">Enabled Sections</div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+                  <span class="badge badge-blue">Cover</span>
+                  <span class="badge badge-blue">Schedule</span>
+                  <span class="badge badge-blue">Map</span>
+                  <span class="badge badge-blue">RSVP</span>
+                </div>
+              </div>
+            </div>
+            <div class="phone-frame">
+              <div class="phone-ornament">&diams; WEDDING INVITATION &diams;</div>
+              <div style="font-size:26px;font-weight:800;color:#7C2D12;">Sokha &amp; Dara</div>
+              <div style="font-size:15px;color:#64748B;">Sunday, 20 Dec 2026 &bull; Phnom Penh</div>
+              <div class="phone-guest kh">សូមគោរពអញ្ជើញ<br>លោក សុខ ដារ៉ា</div>
+              <div class="phone-cta">Open Invitation</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>Admin Panel — Dynamic Template UI CRUD</span>
+      <span class="page-num">06 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: TECHNICAL ARCHITECTURE & DATABASE -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>06 &bull; Technical Architecture</div>
+      <h2 class="slide-title">Nuxt.js Frontend Stack &amp; Relational Database Schema</h2>
+      <p class="slide-subtitle">Reactive Vue 3 dashboards, SSR social previews for Telegram/Facebook, and full Khmer UTF-8 MySQL storage.</p>
+    </div>
+    <div class="slide-body">
+      <div class="grid-2-eq">
+        <div class="card">
+          <span class="badge badge-blue" style="margin-bottom:16px;">SELECTED STACK</span>
+          <h3>Nuxt.js 3 (Vue 3) + API + MySQL 8</h3>
+          <ul class="check-list" style="margin-top:20px;">
+            <li><span class="check-icon">&#10003;</span><div><strong>Frontend UI:</strong> Nuxt.js 3 (Vue 3 + Tailwind CSS + Pinia) — instant reactive Admin Studio &amp; Guest CRUD.</div></li>
+            <li><span class="check-icon">&#10003;</span><div><strong>Backend API:</strong> Laravel 11 REST API (or Nuxt Nitro API) with RBAC middleware &amp; Sanctum/JWT auth.</div></li>
+            <li><span class="check-icon">&#10003;</span><div><strong>Database:</strong> MySQL 8 (<code>utf8mb4_unicode_ci</code> in XAMPP) for 100% accurate Khmer script &amp; emojis.</div></li>
+            <li><span class="check-icon">&#10003;</span><div><strong>SSR Social Previews:</strong> Nuxt <code>useSeoMeta()</code> renders rich Open Graph cards on Telegram &amp; Facebook.</div></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="badge badge-gold" style="margin-bottom:16px;">CORE TABLES (NORMALIZED)</span>
+          <h3>5 Clean Relational Entities</h3>
+          <div style="display:flex;flex-direction:column;gap:14px;margin-top:20px;">
+            <div style="padding:14px 18px;background:#F8FAFC;border-radius:12px;border-left:5px solid var(--primary);font-size:18px;">
+              <strong>users</strong> &mdash; <code>id, name, email, phone, password, role (admin|user)</code>
+            </div>
+            <div style="padding:14px 18px;background:#F8FAFC;border-radius:12px;border-left:5px solid var(--gold-bright);font-size:18px;">
+              <strong>templates</strong> &mdash; <code>id, name, slug, layout_key, ui_config (JSON), is_active, deleted_at</code>
+            </div>
+            <div style="padding:14px 18px;background:#F8FAFC;border-radius:12px;border-left:5px solid var(--primary);font-size:18px;">
+              <strong>events</strong> &mdash; <code>id, user_id, template_id, title, slug, event_date, venue, message_template</code>
+            </div>
+            <div style="padding:14px 18px;background:#F8FAFC;border-radius:12px;border-left:5px solid var(--emerald);font-size:18px;">
+              <strong>guests</strong> &mdash; <code>id, event_id, prefix, full_name, invite_token, send_status, sent_at, opened_at</code>
+            </div>
+            <div style="padding:14px 18px;background:#F8FAFC;border-radius:12px;border-left:5px solid #64748B;font-size:18px;">
+              <strong>rsvps</strong> &mdash; <code>id, guest_id, attendance, guests_count, wish_message, responded_at</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>Architecture &amp; Database Design</span>
+      <span class="page-num">07 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 8: 6-WEEK IMPLEMENTATION ROADMAP -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>07 &bull; Project Timeline</div>
+      <h2 class="slide-title">6-Week MVP Implementation Plan</h2>
+      <p class="slide-subtitle">Structured weekly milestones from local setup to production launch (3–4 weeks with 2 developers).</p>
+    </div>
+    <div class="slide-body">
+      <div class="timeline-grid">
+        <div class="phase-card">
+          <div class="phase-head"><span class="phase-week">Week 1</span><span style="font-weight:700;color:#64748B;">Phase 1</span></div>
+          <h4>Foundation &amp; Auth</h4>
+          <p>Nuxt.js 3 + Tailwind setup, MySQL migrations, User/Admin RBAC login &amp; base dashboard layout.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-head"><span class="phase-week gold">Week 2</span><span style="font-weight:700;color:#64748B;">Phase 2</span></div>
+          <h4>Admin Template UI CRUD</h4>
+          <p>Visual <code>ui_config</code> editor, live mobile preview, safe soft-delete &amp; 3 launch templates.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-head"><span class="phase-week">Week 3</span><span style="font-weight:700;color:#64748B;">Phase 3</span></div>
+          <h4>Events &amp; Guest CRUD</h4>
+          <p>Event creation, template picker, full Guest CRUD with search, group tags &amp; KPI summary bar.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-head"><span class="phase-week">Week 4</span><span style="font-weight:700;color:#64748B;">Phase 4</span></div>
+          <h4>Self-by-Self Sending</h4>
+          <p>Unique <code>?g=token</code> links, customizable greeting, Copy / Telegram / WhatsApp / QR &amp; Sent tracking.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-head"><span class="phase-week green">Week 5</span><span style="font-weight:700;color:#64748B;">Phase 5</span></div>
+          <h4>Public Card &amp; RSVP</h4>
+          <p>Animated personalized cover, map, schedule, gallery, RSVP wishes &amp; Open Graph social cards.</p>
+        </div>
+        <div class="phase-card">
+          <div class="phase-head"><span class="phase-week green">Week 6</span><span style="font-weight:700;color:#64748B;">Phase 6</span></div>
+          <h4>QA &amp; Production Launch</h4>
+          <p>Mobile QA (iOS/Android/Telegram browser), speed optimization, HTTPS deploy &amp; backups.</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>6-Week Sprint Roadmap</span>
+      <span class="page-num">08 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 9: MVP SCOPE VS PHASE 2 & RISK MITIGATION -->
+  <section class="slide">
+    <div class="slide-header">
+      <div class="eyebrow"><span class="dot"></span>08 &bull; Scope &amp; Risk Control</div>
+      <h2 class="slide-title">MVP Priorities, Phase 2 Expansion &amp; Key Risks</h2>
+      <p class="slide-subtitle">Focused MVP delivery first, with clear technical safeguards and a growth roadmap ready next.</p>
+    </div>
+    <div class="slide-body">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">Area</th>
+            <th style="width:36%;">MVP Launch (Weeks 1–6)</th>
+            <th style="width:22%;">Phase 2 (Post-Launch)</th>
+            <th style="width:18%;">Risk Mitigation</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Admin Templates</strong></td>
+            <td>Full UI CRUD, live preview, 3 starter themes</td>
+            <td>Premium marketplace &amp; custom domains</td>
+            <td><span class="badge badge-gold">Soft-Delete Only</span></td>
+          </tr>
+          <tr>
+            <td><strong>Guest Management</strong></td>
+            <td>Full CRUD, groups, search &amp; status filters</td>
+            <td>CSV/Excel bulk import &amp; RSVP export</td>
+            <td><span class="badge badge-blue">Random Tokens</span></td>
+          </tr>
+          <tr>
+            <td><strong>Self-by-Self Send</strong></td>
+            <td>Copy, Telegram, WhatsApp, QR &amp; Sent toggle</td>
+            <td>Telegram Bot alerts on guest RSVP</td>
+            <td><span class="badge badge-green">Auto-Mark Sent</span></td>
+          </tr>
+          <tr>
+            <td><strong>Public Invitation</strong></td>
+            <td>Personalized name, schedule, map, gallery, RSVP</td>
+            <td>KHQR Gift Envelope &amp; QR Check-in</td>
+            <td><span class="badge badge-blue">Khmer UTF-8 QA</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="slide-footer">
+      <span class="brand">DG Invitation (DG.theabka)</span>
+      <span>Scope Governance &amp; Risk Matrix</span>
+      <span class="page-num">09 / 10</span>
+    </div>
+  </section>
+
+  <!-- SLIDE 10: CLOSING / REVIEW & NEXT STEPS -->
+  <section class="slide hero-slide">
+    <div>
+      <div class="hero-badge">NEXT STEPS &bull; READY FOR APPROVAL</div>
+      <h2 class="hero-title" style="font-size:70px;">Ready to Start Phase 1?</h2>
+      <p class="hero-sub" style="margin-bottom:40px;">
+        Confirm these three decisions today so we can scaffold the codebase in <code>d:\Xammp\htdocs\DG.theabka</code> immediately.
+      </p>
+      <div class="grid-3">
+        <div style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:30px;">
+          <div style="color:#FDE68A;font-size:18px;font-weight:800;margin-bottom:10px;">DECISION 01</div>
+          <h3 style="font-size:26px;color:#fff;margin-bottom:10px;">Confirm Backend API</h3>
+          <p style="font-size:19px;color:#CBD5E1;line-height:1.5;">Pair Nuxt.js 3 Frontend with Laravel 11 API + MySQL (XAMPP), or Nuxt Nitro Server API.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:30px;">
+          <div style="color:#FDE68A;font-size:18px;font-weight:800;margin-bottom:10px;">DECISION 02</div>
+          <h3 style="font-size:26px;color:#fff;margin-bottom:10px;">Approve Starter Themes</h3>
+          <p style="font-size:19px;color:#CBD5E1;line-height:1.5;">Confirm the first 3 Admin UI Templates: Khmer Royal Gold, Modern Minimal &amp; Floral.</p>
+        </div>
+        <div style="background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.2);border-radius:20px;padding:30px;">
+          <div style="color:#FDE68A;font-size:18px;font-weight:800;margin-bottom:10px;">DECISION 03</div>
+          <h3 style="font-size:26px;color:#fff;margin-bottom:10px;">Kick Off Sprint 1</h3>
+          <p style="font-size:19px;color:#CBD5E1;line-height:1.5;">Initialize database schema, RBAC auth, and Admin Template CRUD.</p>
+        </div>
+      </div>
+    </div>
+    <div class="hero-footer">
+      <div><strong style="color:#fff;">Documentation:</strong> docs/01 through docs/04 in DG.theabka</div>
+      <div>Press <strong>Ctrl + P</strong> anytime to print or save as PDF</div>
+      <div>Slide 10 / 10</div>
+    </div>
+  </section>
+
+</div>
+
+<div class="nav-ui">
+  <button id="prevBtn" title="Previous Slide (Left Arrow)">&larr; Prev</button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn" title="Next Slide (Right Arrow / Space)">Next &rarr;</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  function fitSlide() {
+    const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    slides.forEach(s => { s.style.transform = `scale(${scale})`; });
+  }
+
+  function showSlide(index) {
+    current = (index + slides.length) % slides.length;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    counter.textContent = `${current + 1} / ${slides.length}`;
+  }
+
+  // Allow jumping to a specific slide via ?slide=N (useful for screenshot verification)
+  const params = new URLSearchParams(window.location.search);
+  const startSlide = parseInt(params.get('slide'), 10);
+  if (!isNaN(startSlide) && startSlide >= 1 && startSlide <= slides.length) {
+    current = startSlide - 1;
+  }
+
+  document.getElementById('prevBtn').addEventListener('click', () => showSlide(current - 1));
+  document.getElementById('nextBtn').addEventListener('click', () => showSlide(current + 1));
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); showSlide(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); showSlide(current - 1); }
+  });
+  window.addEventListener('resize', fitSlide);
+
+  fitSlide();
+  showSlide(current);
+</script>
+</body>
+</html>

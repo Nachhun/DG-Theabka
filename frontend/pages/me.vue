@@ -1,0 +1,419 @@
+<template>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <!-- Unauthenticated Prompt -->
+    <div v-if="!user" class="max-w-lg mx-auto bg-white rounded-3xl border border-slate-200 p-8 text-center shadow-sm">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-blue-50 text-blue-700 font-extrabold text-xl flex items-center justify-center mb-4">
+        ME
+      </div>
+      <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Sign In to Your Account</h1>
+      <p class="text-sm text-slate-500 mb-6 kh-text">
+        សូមចូលគណនី ដើម្បីមើលប្រវត្តិការបញ្ជាទិញ (Order History) គ្រប់គ្រងកម្មវិធី និងបញ្ជីភ្ញៀវរបស់អ្នក។
+      </p>
+      <div class="flex items-center justify-center gap-3">
+        <NuxtLink to="/login" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800">
+          Sign In
+        </NuxtLink>
+        <NuxtLink to="/register" class="px-5 py-2.5 rounded-xl text-sm font-bold border border-slate-300 text-slate-700 hover:bg-slate-50">
+          Join Free
+        </NuxtLink>
+      </div>
+    </div>
+
+    <template v-else>
+      <!-- User Profile Banner -->
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-5">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-700 to-amber-500 text-white text-2xl font-extrabold flex items-center justify-center shadow-md shrink-0">
+            {{ userInitials }}
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-2xl font-extrabold text-slate-900">{{ user.name }}</h1>
+              <span
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase"
+                :class="user.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-700'"
+              >
+                {{ user.role }}
+              </span>
+            </div>
+            <p class="text-sm text-slate-500">{{ user.email }} <span v-if="user.phone">&bull; {{ user.phone }}</span></p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <NuxtLink to="/" class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">
+            Browse 3D Templates
+          </NuxtLink>
+          <button
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 shadow-sm"
+            @click="openCreateOrder()"
+          >
+            + New Invitation Order
+          </button>
+        </div>
+      </div>
+
+      <!-- Summary KPI Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-bold uppercase text-slate-500">Total Orders / Events</div>
+          <div class="text-2xl font-extrabold text-slate-900 mt-1">{{ events.length }}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-bold uppercase text-slate-500">Total Invited Guests</div>
+          <div class="text-2xl font-extrabold text-blue-700 mt-1">{{ totals.guests }}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-bold uppercase text-slate-500">Sent Invitations</div>
+          <div class="text-2xl font-extrabold text-amber-600 mt-1">{{ totals.sent }}</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4">
+          <div class="text-xs font-bold uppercase text-slate-500">Confirmed Attending</div>
+          <div class="text-2xl font-extrabold text-emerald-600 mt-1">{{ totals.attending }}</div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="flex items-center gap-2 border-b border-slate-200 mb-6">
+        <button
+          type="button"
+          class="px-4 py-2.5 text-sm font-bold border-b-2 transition"
+          :class="activeTab === 'orders' ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'"
+          @click="activeTab = 'orders'"
+        >
+          Order &amp; Event History ({{ events.length }})
+        </button>
+        <button
+          type="button"
+          class="px-4 py-2.5 text-sm font-bold border-b-2 transition"
+          :class="activeTab === 'profile' ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-500 hover:text-slate-800'"
+          @click="activeTab = 'profile'"
+        >
+          My Profile Settings
+        </button>
+      </div>
+
+      <p v-if="toast" class="mb-5 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold">
+        {{ toast }}
+      </p>
+      <p v-if="errorMsg" class="mb-5 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold">
+        {{ errorMsg }}
+      </p>
+
+      <!-- TAB 1: ORDER & EVENT HISTORY (FULL USER CRUD) -->
+      <div v-if="activeTab === 'orders'">
+        <div v-if="events.length === 0" class="bg-white rounded-3xl border border-slate-200 p-12 text-center">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-2">No Invitation Orders Yet</h2>
+          <p class="text-sm text-slate-500 mb-5">Pick a 3D template from the home page or create your first invitation order now.</p>
+          <button
+            type="button"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800"
+            @click="openCreateOrder()"
+          >
+            + Create First Invitation
+          </button>
+        </div>
+
+        <div v-else class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-xs font-bold uppercase text-slate-500 border-b border-slate-200">
+                  <th class="px-5 py-3.5">Order / Event</th>
+                  <th class="px-5 py-3.5">Template</th>
+                  <th class="px-5 py-3.5">Date &amp; Venue</th>
+                  <th class="px-5 py-3.5">Guests Funnel</th>
+                  <th class="px-5 py-3.5 text-right">Actions (CRUD)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-sm">
+                <tr v-for="ev in events" :key="ev.id" class="hover:bg-slate-50/60">
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-2">
+                      <span class="text-[11px] font-mono text-slate-400">#{{ ev.id.slice(-6).toUpperCase() }}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 uppercase">
+                        {{ ev.status }}
+                      </span>
+                    </div>
+                    <div class="font-extrabold text-slate-900 kh-text mt-0.5">{{ ev.title }}</div>
+                    <div class="text-xs text-slate-500">{{ ev.hostLine }} &bull; {{ ev.eventType }}</div>
+                  </td>
+
+                  <td class="px-5 py-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">
+                      {{ ev.templateName }}
+                    </span>
+                  </td>
+
+                  <td class="px-5 py-4 text-xs text-slate-600">
+                    <div class="font-semibold text-slate-800">{{ ev.eventDate.replace('T', ' ') }}</div>
+                    <div class="kh-text mt-0.5">{{ ev.venueName }}</div>
+                  </td>
+
+                  <td class="px-5 py-4">
+                    <div class="flex flex-wrap gap-1.5 text-[11px] font-bold">
+                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">{{ ev.stats.total }} Guests</span>
+                      <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700">{{ ev.stats.sent }} Sent</span>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">{{ ev.stats.attending }} RSVP</span>
+                    </div>
+                  </td>
+
+                  <td class="px-5 py-4 text-right">
+                    <div class="inline-flex flex-wrap justify-end gap-1.5">
+                      <NuxtLink
+                        :to="`/dashboard/events/${ev.id}/guests`"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-700 text-white hover:bg-blue-800"
+                      >
+                        Guests &amp; Send
+                      </NuxtLink>
+                      <NuxtLink
+                        :to="`/dashboard/events/${ev.id}/checkin`"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 hover:bg-amber-100"
+                      >
+                        Check-In
+                      </NuxtLink>
+                      <NuxtLink
+                        to="/dashboard"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      >
+                        Edit / Media
+                      </NuxtLink>
+                      <a
+                        :href="`/i/${ev.slug}?preview=1`"
+                        target="_blank"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-200 text-slate-700 hover:bg-slate-50"
+                      >
+                        View Card
+                      </a>
+                      <button
+                        type="button"
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100"
+                        @click="deleteOrder(ev)"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: USER PROFILE SETTINGS -->
+      <div v-else class="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <h2 class="text-lg font-extrabold text-slate-900 mb-1">Update My Profile</h2>
+        <p class="text-xs text-slate-500 mb-5">Changes are saved directly to your account &amp; XAMPP MySQL database.</p>
+
+        <form class="space-y-4" @submit.prevent="saveProfile">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+            <input v-model="profileForm.name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Email (Login ID)</label>
+            <input :value="user.email" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Phone / Telegram</label>
+            <input v-model="profileForm.phone" placeholder="012 345 678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <button
+            type="submit"
+            :disabled="savingProfile"
+            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50"
+          >
+            {{ savingProfile ? 'Saving...' : 'Save Profile' }}
+          </button>
+        </form>
+      </div>
+
+      <!-- Create New Order / Event Modal -->
+      <div
+        v-if="showCreateModal"
+        class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
+        @click.self="showCreateModal = false"
+      >
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 my-auto">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+            <h2 class="text-lg font-extrabold text-slate-900">Create New Invitation Order</h2>
+            <button type="button" class="text-slate-400 hover:text-slate-700 font-bold" @click="showCreateModal = false">&times;</button>
+          </div>
+
+          <form class="space-y-4" @submit.prevent="submitOrder">
+            <div class="grid sm:grid-cols-2 gap-3.5">
+              <div class="sm:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Event Title *</label>
+                <input v-model="orderForm.title" required placeholder="e.g. ពិធីមង្គលការ សុខា & ដារ៉ា" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm kh-text" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Host / Couple Name</label>
+                <input v-model="orderForm.hostLine" placeholder="e.g. Sokha & Dara" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Event Date &amp; Time</label>
+                <input v-model="orderForm.eventDate" type="datetime-local" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Venue Name</label>
+                <input v-model="orderForm.venueName" placeholder="Grand Ballroom, Koh Pich" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Select Template</label>
+                <select v-model="orderForm.templateId" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                  <option v-for="t in templates" :key="t.id" :value="t.id">{{ t.name }} ({{ t.category }})</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+              <button type="button" class="px-4 py-2 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100" @click="showCreateModal = false">
+                Cancel
+              </button>
+              <button type="submit" :disabled="creatingOrder" class="px-5 py-2 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50">
+                {{ creatingOrder ? 'Creating...' : 'Create Order' }}
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </template>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { InvitationEvent, InvitationTemplate, User } from '~/types/invitation'
+
+interface EventWithStats extends InvitationEvent {
+  templateName: string
+  stats: { total: number; sent: number; opened: number; attending: number }
+}
+
+useHead({ title: 'Me — My Orders & Events | DG Invitation' })
+
+const route = useRoute()
+const { user, fetchUser } = useAuth()
+await fetchUser()
+
+const activeTab = ref<'orders' | 'profile'>('orders')
+const events = ref<EventWithStats[]>([])
+const templates = ref<InvitationTemplate[]>([])
+const toast = ref('')
+const errorMsg = ref('')
+
+const profileForm = reactive({
+  name: user.value?.name || '',
+  phone: user.value?.phone || ''
+})
+const savingProfile = ref(false)
+
+const showCreateModal = ref(false)
+const creatingOrder = ref(false)
+const orderForm = reactive({
+  title: '',
+  hostLine: user.value?.name || '',
+  eventDate: '2026-12-30T17:00',
+  venueName: 'Phnom Penh',
+  templateId: ''
+})
+
+const userInitials = computed(() => {
+  const n = user.value?.name || 'U'
+  return n.slice(0, 2).toUpperCase()
+})
+
+const totals = computed(() => {
+  return events.value.reduce(
+    (acc, ev) => {
+      acc.guests += ev.stats.total
+      acc.sent += ev.stats.sent
+      acc.attending += ev.stats.attending
+      return acc
+    },
+    { guests: 0, sent: 0, attending: 0 }
+  )
+})
+
+async function loadData() {
+  if (!user.value) return
+  try {
+    const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
+    const [evRes, tplRes] = await Promise.all([
+      $fetch<{ events: EventWithStats[] }>('/api/events', { headers }),
+      $fetch<{ templates: InvitationTemplate[] }>('/api/templates', { headers })
+    ])
+    events.value = evRes.events || []
+    templates.value = tplRes.templates || []
+    if (!orderForm.templateId && templates.value.length) {
+      orderForm.templateId = templates.value[0].id
+    }
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Failed to load orders.'
+  }
+}
+
+function openCreateOrder(preselectTemplateId?: string) {
+  orderForm.title = ''
+  orderForm.hostLine = user.value?.name || ''
+  orderForm.templateId = preselectTemplateId || templates.value[0]?.id || ''
+  showCreateModal.value = true
+}
+
+async function submitOrder() {
+  creatingOrder.value = true
+  toast.value = ''
+  errorMsg.value = ''
+  try {
+    await $fetch('/api/events', {
+      method: 'POST',
+      body: orderForm
+    })
+    showCreateModal.value = false
+    toast.value = 'New invitation order created!'
+    await loadData()
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Failed to create order.'
+  } finally {
+    creatingOrder.value = false
+  }
+}
+
+async function deleteOrder(ev: EventWithStats) {
+  if (!confirm(`Delete order "${ev.title}" and all its guests?`)) return
+  toast.value = ''
+  errorMsg.value = ''
+  try {
+    await $fetch(`/api/events/${ev.id}`, { method: 'DELETE' })
+    toast.value = 'Order deleted.'
+    await loadData()
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Failed to delete order.'
+  }
+}
+
+async function saveProfile() {
+  savingProfile.value = true
+  toast.value = ''
+  errorMsg.value = ''
+  try {
+    const res = await $fetch<{ user: User }>('/api/auth/me', {
+      method: 'PUT',
+      body: profileForm
+    })
+    user.value = res.user
+    toast.value = 'Profile updated successfully.'
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || 'Failed to update profile.'
+  } finally {
+    savingProfile.value = false
+  }
+}
+
+await loadData()
+
+if (route.query.create === '1' && user.value) {
+  openCreateOrder(route.query.template ? String(route.query.template) : undefined)
+}
+</script>
