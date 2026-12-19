@@ -1398,6 +1398,33 @@
       var host = params.get('host');
       var date = params.get('date');
       var venue = params.get('venue');
+      var address = params.get('address');
+      var mapUrl = params.get('mapUrl');
+      var greeting = params.get('greeting');
+      var groom = params.get('groom');
+      var bride = params.get('bride');
+      var isoDate = params.get('isoDate');
+      var slug = params.get('slug');
+      var token = params.get('token');
+      var gf = params.get('gf');
+      var gm = params.get('gm');
+      var bf = params.get('bf');
+      var bm = params.get('bm');
+
+      // Helper: compute clean couple monogram from host/groom/bride (e.g. "Sokha & Dara" -> "S & D")
+      function computeMonogram(hostStr, gStr, bStr) {
+        var left = gStr || '';
+        var right = bStr || '';
+        if ((!left || !right) && hostStr && hostStr.indexOf('&') !== -1) {
+          var parts = hostStr.split('&');
+          left = left || parts[0].trim();
+          right = right || parts[1].trim();
+        }
+        var c1 = Array.from(left.trim())[0] || 'D';
+        var c2 = Array.from(right.trim())[0] || 'G';
+        return c1.toUpperCase() + ' & ' + c2.toUpperCase();
+      }
+
       if (guest) {
         var banner = document.getElementById('dg-guest-banner');
         var nameEl = document.getElementById('dg-guest-name');
@@ -1406,26 +1433,110 @@
           banner.style.display = 'block';
         }
       }
-      if (host) {
+
+      if (host || groom || bride) {
+        var displayHost = host || [groom, bride].filter(Boolean).join(' & ');
+        document.title = displayHost + ' — Wedding Invitation';
         var h1 = document.querySelector('.hero-names-script');
-        if (h1) h1.textContent = host;
-        document.querySelectorAll('.thankyou-names-script, .photo-overlay-names, .footer-names').forEach(function (el) {
-          el.textContent = host;
+        if (h1) h1.textContent = displayHost;
+        document.querySelectorAll('.thankyou-names-script, .photo-overlay-names, .footer-names, .names-sign').forEach(function (el) {
+          el.textContent = displayHost;
+        });
+        // Update sidebar drawer couple name
+        var drawerCouple = document.querySelector('.drawer-footer p, .nav-drawer-footer p');
+        if (drawerCouple) drawerCouple.textContent = displayHost;
+
+        // Replace all "K & H" monograms with real couple initials
+        var mono = computeMonogram(displayHost, groom, bride);
+        document.querySelectorAll('.monogram-letters, .nav-monogram, .footer-monogram').forEach(function (el) {
+          el.textContent = mono;
+        });
+
+        // Update Formal Invitation Groom & Bride names
+        var partyNames = document.querySelectorAll('#invitation .party-calligraphy');
+        var splitParts = displayHost.indexOf('&') !== -1 ? displayHost.split('&').map(function (s) { return s.trim(); }) : [displayHost, ''];
+        var gFinal = groom || splitParts[0] || displayHost;
+        var bFinal = bride || splitParts[1] || '';
+        if (partyNames[0] && gFinal) partyNames[0].textContent = gFinal;
+        if (partyNames[1] && bFinal) partyNames[1].textContent = bFinal;
+
+        // Hide NZ-specific sample sections (strangers' wedding party, NZ sponsors, NZ mum/auntie phone numbers)
+        ['party', 'sponsors', 'details'].forEach(function (secId) {
+          var sec = document.getElementById(secId);
+          if (sec) sec.style.display = 'none';
+          document.querySelectorAll('a[href="#' + secId + '"]').forEach(function (lnk) {
+            if (lnk.parentElement && lnk.parentElement.tagName === 'LI') lnk.parentElement.style.display = 'none';
+            else lnk.style.display = 'none';
+          });
+        });
+
+        // Clean leftover sample image alt attributes and NZ gallery chapter labels
+        document.querySelectorAll('img[alt*="Kristian"], img[alt*="Hatha"], img[alt*="New Zealand"], img[alt*="Christchurch"]').forEach(function (im) {
+          im.alt = displayHost + ' Wedding';
+        });
+        document.querySelectorAll('#gallery .chapter-location-tag').forEach(function (el) {
+          el.innerHTML = '<span class="location-gem">❖</span> ' + (venue || displayHost);
+        });
+        document.querySelectorAll('#gallery .story-pill-badge').forEach(function (el) {
+          el.textContent = venue || 'Wedding Moment';
+        });
+        document.querySelectorAll('#gallery .story-card-desc').forEach(function (el) {
+          if (/Christchurch|Canterbury|Botanic|New Zealand/i.test(el.textContent || '')) {
+            el.textContent = 'Cherished moments from ' + displayHost + '.';
+          }
         });
       }
+
       if (date) {
         var dEl = document.querySelector('.hero-date-num');
         if (dEl) dEl.textContent = date.toUpperCase();
-        document.querySelectorAll('.thankyou-date, .photo-overlay-date').forEach(function (el) {
-          el.textContent = date;
+        document.querySelectorAll('.thankyou-date, .photo-overlay-date, .countdown-target-date, .full-date-line, .date-sign').forEach(function (el) {
+          el.textContent = date.toUpperCase();
         });
+        var dayNameEl = document.querySelector('.ceremony-date-callout .day-name');
+        if (dayNameEl) dayNameEl.textContent = 'CEREMONY DATE';
       }
-      var slug = params.get('slug');
-      var token = params.get('token');
-      var gf = params.get('gf');
-      var gm = params.get('gm');
-      var bf = params.get('bf');
-      var bm = params.get('bm');
+
+      if (venue || address || date) {
+        if (venue) {
+          var vEl = document.querySelector('.hero-date-city');
+          if (vEl) vEl.textContent = venue.toUpperCase();
+        }
+        var footerDet = document.querySelector('.footer-details');
+        if (footerDet) {
+          footerDet.textContent = [date || '', venue || address || ''].filter(Boolean).join(' • ');
+        }
+        var drawerSub = document.querySelector('.drawer-footer small, .nav-drawer-footer small');
+        if (drawerSub) {
+          drawerSub.textContent = [date || '', venue || ''].filter(Boolean).join(' • ');
+        }
+        // Replace #timeline NZ venues & map links with the user's real venue/address/map
+        var timelineCards = document.querySelectorAll('#timeline .event-card-item');
+        if (timelineCards.length) {
+          var c0 = timelineCards[0];
+          var vText0 = c0.querySelector('.event-venue-text');
+          if (vText0) {
+            vText0.innerHTML = '<strong>' + (venue || 'Wedding Venue') + '</strong>' + (address ? '<br>' + address : '');
+          }
+          var tDisp0 = c0.querySelector('.event-time-display');
+          if (tDisp0 && date) tDisp0.textContent = date;
+          var mapLink0 = c0.querySelector('.btn-map-link');
+          if (mapLink0) {
+            mapLink0.href = mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([venue, address].filter(Boolean).join(' ')));
+          }
+          // Hide 2nd hardcoded NZ restaurant card ("Jolly Seafood Restaurant, Wigram, Christchurch")
+          for (var ti = 1; ti < timelineCards.length; ti++) {
+            timelineCards[ti].style.display = 'none';
+          }
+        }
+      }
+
+      if (greeting) {
+        var calloutEl = document.querySelector('#invitation .invite-caps');
+        if (calloutEl) calloutEl.textContent = greeting;
+      }
+
+      // Replace native Parents section inside #invitation (eliminates "Matthew Loreto Emnas / Mam Navann")
       if (gf || gm || bf || bm) {
         var pb = document.getElementById('dg-parents-banner');
         if (pb) {
@@ -1435,10 +1546,43 @@
           if (bm) document.getElementById('dg-bm').textContent = bm;
           pb.style.display = 'block';
         }
+        var parentBlocks = document.querySelectorAll('#invitation .parents-block');
+        if (parentBlocks[0] && (gf || gm)) {
+          var gp = parentBlocks[0].querySelectorAll('.parents-name');
+          if (gp[0]) gp[0].textContent = gf || '';
+          if (gp[1]) gp[1].textContent = gm || '';
+        }
+        if (parentBlocks[1] && (bf || bm)) {
+          var bp = parentBlocks[1].querySelectorAll('.parents-name');
+          if (bp[0]) bp[0].textContent = bf || '';
+          if (bp[1]) bp[1].textContent = bm || '';
+        }
+      } else if (host) {
+        // If custom event has no parents filled, hide the hardcoded Emnas/Mam parents block
+        var pGrid = document.querySelector('#invitation .parents-grid');
+        if (pGrid) pGrid.style.display = 'none';
       }
-      if (venue) {
-        var vEl = document.querySelector('.hero-date-city');
-        if (vEl) vEl.textContent = venue.toUpperCase();
+
+      // Override Countdown Timer with the event's real isoDate so it ticks LIVE instead of 00:00:00:00
+      if (isoDate) {
+        var targetTs = new Date(isoDate).getTime();
+        if (!isNaN(targetTs)) {
+          var cdDays = document.getElementById('cd-days');
+          var cdHours = document.getElementById('cd-hours');
+          var cdMins = document.getElementById('cd-mins');
+          var cdSecs = document.getElementById('cd-secs');
+          function pad2(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+          function tickRealCountdown() {
+            var diff = Math.max(0, targetTs - Date.now());
+            if (cdDays) cdDays.textContent = pad2(diff / 86400000);
+            if (cdHours) cdHours.textContent = pad2((diff % 86400000) / 3600000);
+            if (cdMins) cdMins.textContent = pad2((diff % 3600000) / 60000);
+            if (cdSecs) cdSecs.textContent = pad2((diff % 60000) / 1000);
+          }
+          // Run slightly after bundled script.js registers its interval, then keep overriding every 500ms
+          setTimeout(tickRealCountdown, 150);
+          setInterval(tickRealCountdown, 500);
+        }
       }
       // Directly replace template sample photos (Hero, Love Story, Gallery & Lightbox, Closing) with user-uploaded photos
       var galleryParam = params.get('gallery');

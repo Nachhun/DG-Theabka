@@ -148,7 +148,7 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Description</label>
-              <input v-model="form.description" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+              <textarea v-model="form.description" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm resize-y" />
             </div>
 
             <div>
@@ -273,8 +273,8 @@
             class="rounded-[28px] border-[6px] border-slate-900 overflow-hidden bg-slate-950 shadow-xl"
           >
             <iframe
-              :src="`${form.uiConfig.customHtmlUrl}?guest=${encodeURIComponent('លោក សុខ ដារ៉ា')}`"
-              class="w-full h-[640px] border-0 block"
+              :src="`${form.uiConfig.customHtmlUrl}?guest=${encodeURIComponent('លោក សុខ ដារ៉ា')}&host=${encodeURIComponent('Sokha & Dara')}&venue=${encodeURIComponent('Grand Ballroom, Koh Pich')}&date=${encodeURIComponent('27 DECEMBER 2026')}&isoDate=2026-12-27T17:00`"
+              class="w-full h-[640px] border-0 block overflow-hidden"
               title="Admin Luxury Template Live Preview"
             />
           </div>

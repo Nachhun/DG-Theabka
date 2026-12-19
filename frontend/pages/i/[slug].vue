@@ -54,12 +54,148 @@
     </div>
 
     <!-- Custom Full HTML Luxury Suite Template (e.g. Royal Burgundy Luxury Suite) -->
-    <div v-else-if="data.template.uiConfig.customHtmlUrl" class="min-h-screen w-full bg-slate-950">
+    <div v-else-if="data.template.uiConfig.customHtmlUrl" class="min-h-screen w-full bg-[#1a0a0e]">
       <iframe
         :src="customTemplateSrc"
-        class="w-full min-h-screen h-screen border-0 block"
+        class="w-full h-[94vh] border-0 block"
         :title="data.event.title"
       />
+
+      <!-- Quick-Jump Floating Button to RSVP & Digital Gift -->
+      <a
+        href="#dg-live-rsvp"
+        class="fixed bottom-4 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-amber-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-xl hover:bg-amber-500 transition kh-text"
+      >
+        <span>បញ្ជាក់ការចូលរួម &amp; ជូនពរ</span>
+        <span class="opacity-80">&bull; RSVP &darr;</span>
+      </a>
+
+      <!-- Real MySQL-Backed KHQR Digital Gift + RSVP + Wishes Wall below the Full Suite -->
+      <div id="dg-live-rsvp" class="max-w-xl mx-auto px-4 py-10 space-y-6 text-amber-50">
+        <!-- KHQR Digital Gift Section -->
+        <div
+          v-if="data.event.khqrGift?.enabled"
+          class="rounded-3xl border border-amber-500/35 bg-[#2a1016] p-6 text-center shadow-xl"
+        >
+          <p class="text-[11px] font-extrabold uppercase tracking-widest text-amber-400 kh-text">
+            ចងដៃឌីជីថល &bull; DIGITAL GIFT (KHQR)
+          </p>
+          <h2 class="text-xl font-bold text-white mt-1 kh-text">
+            {{ data.event.khqrGift.bankName || 'ABA / KHQR' }}
+          </h2>
+          <p v-if="data.event.khqrGift.accountName" class="text-sm font-semibold text-amber-200 mt-1">
+            {{ data.event.khqrGift.accountName }}
+          </p>
+          <p v-if="data.event.khqrGift.accountNumber" class="text-xs font-mono text-amber-300/90 mt-0.5">
+            {{ data.event.khqrGift.accountNumber }}
+          </p>
+          <div v-if="data.event.khqrGift.qrImageUrl" class="my-4 inline-block rounded-2xl bg-white p-3 shadow-md">
+            <img :src="data.event.khqrGift.qrImageUrl" alt="KHQR Digital Gift" class="w-48 h-48 object-contain" />
+          </div>
+          <p v-if="data.event.khqrGift.note" class="text-xs text-amber-100/80 kh-text">
+            {{ data.event.khqrGift.note }}
+          </p>
+        </div>
+
+        <!-- Database-Backed RSVP & Wishes Card -->
+        <div class="rounded-3xl border border-amber-500/35 bg-white text-slate-900 p-6 sm:p-7 shadow-2xl space-y-5">
+          <div class="text-center">
+            <span class="text-[11px] font-extrabold uppercase tracking-widest text-amber-700 kh-text">
+              ភ្ញៀវកិត្តិយស៖ {{ guestDisplayName }}
+            </span>
+            <h2 class="text-xl font-extrabold text-slate-900 mt-1 kh-text">
+              បញ្ជាក់ការចូលរួម &amp; ផ្ញើពាក្យជូនពរ &bull; RSVP &amp; Wishes
+            </h2>
+            <p class="text-xs text-slate-500 mt-1 kh-text">
+              {{ data.event.title }} &bull; {{ data.event.venueName }}
+            </p>
+          </div>
+
+          <div v-if="activeGuest" class="space-y-4">
+            <div
+              v-if="activeGuest.rsvp"
+              class="rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 flex items-center justify-between gap-2 text-xs"
+            >
+              <div class="kh-text font-bold text-emerald-800">
+                ✓ {{ activeGuest.rsvp.attendance === 'attending' ? `បានបញ្ជាក់ចូលរួម (${activeGuest.rsvp.guestsCount} នាក់)` : 'បានជូនដំណឹងថាមិនអាចចូលរួម' }}
+              </div>
+              <button
+                type="button"
+                class="px-3 py-1 rounded-full bg-white border border-emerald-300 text-emerald-800 font-bold hover:bg-emerald-100"
+                @click="isEditingRsvp = !isEditingRsvp"
+              >
+                {{ isEditingRsvp ? 'Close' : 'Update' }}
+              </button>
+            </div>
+
+            <form v-if="!activeGuest.rsvp || isEditingRsvp" class="space-y-3.5" @submit.prevent="submitRsvp">
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  class="rounded-xl border px-3 py-2.5 text-xs font-bold kh-text transition"
+                  :class="form.attendance === 'attending' ? 'bg-amber-700 border-amber-700 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'"
+                  @click="form.attendance = 'attending'"
+                >
+                  នឹងចូលរួម &bull; Attending
+                </button>
+                <button
+                  type="button"
+                  class="rounded-xl border px-3 py-2.5 text-xs font-bold kh-text transition"
+                  :class="form.attendance === 'declined' ? 'bg-slate-800 border-slate-800 text-white' : 'bg-slate-50 border-slate-200 text-slate-700'"
+                  @click="form.attendance = 'declined'"
+                >
+                  សុំអភ័យទោស &bull; Declined
+                </button>
+              </div>
+
+              <div v-if="form.attendance === 'attending'" class="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2">
+                <span class="text-xs font-bold text-slate-700 kh-text">ចំនួនភ្ញៀវ (Max {{ maxPax }})</span>
+                <div class="flex items-center gap-3">
+                  <button type="button" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold" :disabled="form.guestsCount <= 1" @click="form.guestsCount = Math.max(1, form.guestsCount - 1)">-</button>
+                  <span class="font-extrabold text-sm">{{ form.guestsCount }}</span>
+                  <button type="button" class="w-7 h-7 rounded-lg bg-white border border-slate-300 font-bold" :disabled="form.guestsCount >= maxPax" @click="form.guestsCount = Math.min(maxPax, form.guestsCount + 1)">+</button>
+                </div>
+              </div>
+
+              <textarea
+                v-model="form.wishMessage"
+                rows="3"
+                maxlength="500"
+                placeholder="សរសេរពាក្យជូនពរគូស្វាមីភរិយាថ្មីនៅទីនេះ... • Write your congratulatory wish..."
+                class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm kh-text"
+              />
+
+              <p v-if="submitError" class="text-xs font-bold text-red-600">{{ submitError }}</p>
+              <p v-if="submitSuccess" class="text-xs font-bold text-emerald-700">{{ submitSuccess }}</p>
+
+              <button
+                type="submit"
+                :disabled="submitting"
+                class="w-full py-3 rounded-xl bg-amber-700 text-white text-sm font-extrabold hover:bg-amber-800 disabled:opacity-50 kh-text"
+              >
+                {{ submitting ? 'កំពុងផ្ញើ...' : 'ផ្ញើការបញ្ជាក់ & ពាក្យជូនពរ • Submit RSVP' }}
+              </button>
+            </form>
+          </div>
+          <div v-else class="rounded-2xl bg-slate-50 border border-slate-200 p-4 text-center text-xs text-slate-600 kh-text">
+            សូមបើកតាមតំណភ្ជាប់ផ្ទាល់ខ្លួនរបស់អ្នក ដើម្បីបញ្ជាក់ការចូលរួម (RSVP)។<br>
+            Open your personal invitation link to submit your RSVP &amp; wish.
+          </div>
+
+          <!-- Wishes Wall -->
+          <div v-if="wishesList.length" class="pt-4 border-t border-slate-100 space-y-2.5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 kh-text">
+              ពាក្យជូនពរពីភ្ញៀវ ({{ wishesList.length }}) &bull; Guest Wishes
+            </h3>
+            <div class="space-y-2 max-h-60 overflow-y-auto pr-1">
+              <div v-for="w in wishesList" :key="w.id" class="rounded-xl bg-amber-50/70 border border-amber-100 p-3 text-left">
+                <div class="text-xs font-extrabold text-amber-900 kh-text">{{ w.name }}</div>
+                <p class="text-xs text-slate-700 mt-0.5 kh-text">{{ w.wishMessage }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Public Personalized Invitation Card -->
@@ -397,6 +533,17 @@ const guestDisplayName = computed(() => {
   return `${g.prefix || ''} ${g.fullName || ''}`.trim() || 'ភ្ញៀវកិត្តិយស • Honored Guest'
 })
 
+function formatSafeDateLabel(iso?: string): string {
+  if (!iso) return ''
+  const parts = iso.split('T')[0]?.split('-')
+  if (!parts || parts.length !== 3) return iso
+  const months = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER']
+  const m = Number(parts[1]) - 1
+  const d = Number(parts[2])
+  if (m < 0 || m > 11 || Number.isNaN(d)) return iso
+  return `${d} ${months[m]} ${parts[0]}`
+}
+
 const customTemplateSrc = computed(() => {
   const url = data.value?.template?.uiConfig?.customHtmlUrl
   if (!url) return ''
@@ -406,8 +553,15 @@ const customTemplateSrc = computed(() => {
   if (ev?.slug) q.set('slug', ev.slug)
   if (guestToken.value) q.set('token', guestToken.value)
   if (ev?.hostLine) q.set('host', ev.hostLine)
+  if (ev?.weddingDetails?.groomName) q.set('groom', ev.weddingDetails.groomName)
+  if (ev?.weddingDetails?.brideName) q.set('bride', ev.weddingDetails.brideName)
   if (ev?.venueName) q.set('venue', ev.venueName)
-  if (ev?.weddingDetails?.ceremonyDateKh) q.set('date', ev.weddingDetails.ceremonyDateKh)
+  if (ev?.venueAddress) q.set('address', ev.venueAddress)
+  if (ev?.mapUrl) q.set('mapUrl', ev.mapUrl)
+  if (ev?.greetingText) q.set('greeting', ev.greetingText)
+  if (ev?.eventDate) q.set('isoDate', ev.eventDate)
+  const dateLabel = ev?.weddingDetails?.ceremonyDateKh || formatSafeDateLabel(ev?.eventDate)
+  if (dateLabel) q.set('date', dateLabel)
   if (ev?.weddingDetails?.groomFather) q.set('gf', ev.weddingDetails.groomFather)
   if (ev?.weddingDetails?.groomMother) q.set('gm', ev.weddingDetails.groomMother)
   if (ev?.weddingDetails?.brideFather) q.set('bf', ev.weddingDetails.brideFather)

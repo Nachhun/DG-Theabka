@@ -990,11 +990,9 @@ function showToast(message: string, type: 'success' | 'error' = 'success') {
   }
 }
 
+const requestUrl = useRequestURL()
 function getOrigin() {
-  if (import.meta.client && typeof window !== 'undefined') {
-    return window.location.origin
-  }
-  return ''
+  return requestUrl.origin || ''
 }
 
 function buildInviteUrl(guest: Guest) {

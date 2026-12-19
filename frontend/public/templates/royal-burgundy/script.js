@@ -51,8 +51,10 @@ function initScrollReveals() {
    2. REAL-TIME COUNTDOWN TIMER
    ========================================================================== */
 function initCountdown() {
-  // Target: Sunday, 22 November 2026, 10:30 AM (NZDT, UTC+13)
-  const targetDate = new Date('2026-11-22T10:30:00+13:00').getTime();
+  const params = new URLSearchParams(window.location.search);
+  const isoParam = params.get('isoDate');
+  const parsedCustom = isoParam ? new Date(isoParam).getTime() : NaN;
+  const targetDate = !isNaN(parsedCustom) ? parsedCustom : new Date('2026-12-27T17:00:00+07:00').getTime();
 
   const daysEl = document.getElementById('cd-days');
   const hoursEl = document.getElementById('cd-hours');
@@ -229,17 +231,20 @@ function initCalendarEvent() {
   if (!btn) return;
 
   btn.addEventListener('click', () => {
-    const title = 'Kristian Joshua Emnas & Pich Hatha Van Wedding';
-    const description = 
-      'Wedding celebration of Kristian & Hatha.\n\n' +
-      'Ceremony: 11:00 AM (Please arrive by 10:30 AM) at 3 Kowhai Drive, Darfield, Canterbury.\n' +
-      'Reception: 5:30 PM at Jolly Seafood Restaurant, 187 Wigram Road, Wigram, Christchurch.\n\n' +
-      'Dress code: Formal / Semi-Formal (Kindly avoid white and ivory).';
-    const location = 'Christchurch & Darfield, Canterbury, New Zealand';
+    const params = new URLSearchParams(window.location.search);
+    const calHost = params.get('host') || 'Wedding Celebration';
+    const calVenue = params.get('venue') || 'Phnom Penh, Cambodia';
+    const calIso = params.get('isoDate') || '2026-12-27T17:00:00';
+    const startObj = new Date(calIso);
+    const validStart = isNaN(startObj.getTime()) ? new Date('2026-12-27T10:00:00Z') : startObj;
+    const endObj = new Date(validStart.getTime() + 4 * 3600000);
+    const toIcsUtc = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+    const title = calHost + ' Wedding';
+    const description = 'Wedding Celebration of ' + calHost + ' at ' + calVenue;
+    const location = calVenue;
 
-    // Dates in UTC: NZDT is UTC+13. 22 Nov 2026 10:30 AM = 21 Nov 2026 21:30 UTC
-    const startUtc = '20261121T213000Z';
-    const endUtc = '20261122T103000Z';
+    const startUtc = toIcsUtc(validStart);
+    const endUtc = toIcsUtc(endObj);
 
     const gcalUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${startUtc}/${endUtc}&details=${encodeURIComponent(description)}&location=${encodeURIComponent(location)}`;
 

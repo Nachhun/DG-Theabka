@@ -98,7 +98,7 @@
                       {{ tpl.uiConfig.coverBadgeText }}
                     </div>
                     <div class="text-lg font-bold text-white mb-2" style="font-family: 'Playfair Display', serif;">
-                      Kristian &amp; Hatha
+                      Sokha &amp; Dara
                     </div>
                     <div class="rounded-lg px-2 py-1.5 mb-2 text-[10px] font-bold kh-text border border-amber-300/50 bg-black/35 backdrop-blur-sm">
                       សូមគោរពអញ្ជើញ<br>លោក សុខ ដារ៉ា
@@ -240,7 +240,7 @@
             class="rounded-[28px] border-[6px] border-slate-900 overflow-hidden bg-slate-950 shadow-2xl"
           >
             <iframe
-              :src="`${previewTemplate.uiConfig.customHtmlUrl}?guest=${encodeURIComponent('លោក សុខ ដារ៉ា')}`"
+              :src="`${previewTemplate.uiConfig.customHtmlUrl}?guest=${encodeURIComponent('លោក សុខ ដារ៉ា')}&host=${encodeURIComponent('Sokha & Dara')}&venue=${encodeURIComponent('Grand Ballroom, Koh Pich')}&date=${encodeURIComponent('27 DECEMBER 2026')}&isoDate=2026-12-27T17:00`"
               class="w-full h-[76vh] border-0"
               title="Luxury Template Live Preview"
             />

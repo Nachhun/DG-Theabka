@@ -904,8 +904,11 @@ interface EventWithStats extends InvitationEvent {
 
 useHead({ title: 'My Events — DG Invitation' })
 
+const route = useRoute()
 const { user, loaded, fetchUser } = useAuth()
-await fetchUser()
+if (import.meta.server) {
+  await fetchUser()
+}
 
 const events = ref<EventWithStats[]>([])
 const templates = ref<InvitationTemplate[]>([])
@@ -1275,5 +1278,17 @@ async function executeDeleteEvent() {
   }
 }
 
-await loadData()
+if (import.meta.server) {
+  await loadData()
+} else {
+  onMounted(async () => {
+    await fetchUser()
+    await loadData()
+    const editId = route.query.edit ? String(route.query.edit) : ''
+    if (editId) {
+      const target = events.value.find(e => e.id === editId)
+      if (target) openEditEventModal(target)
+    }
+  })
+}
 </script>

@@ -185,7 +185,7 @@
                         Check-In
                       </NuxtLink>
                       <NuxtLink
-                        to="/dashboard"
+                        :to="`/dashboard?edit=${ev.id}`"
                         class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
                       >
                         Edit / Media
@@ -527,7 +527,9 @@ useHead({ title: 'Me — My Orders & Events | DG Invitation' })
 
 const route = useRoute()
 const { user, fetchUser } = useAuth()
-await fetchUser()
+if (import.meta.server) {
+  await fetchUser()
+}
 
 const activeTab = ref<'orders' | 'profile'>('orders')
 const orderSearch = ref('')
@@ -789,9 +791,15 @@ async function savePassword() {
   }
 }
 
-await loadData()
-
-if (route.query.create === '1' && user.value) {
-  openCreateOrder(route.query.template ? String(route.query.template) : undefined)
+if (import.meta.server) {
+  await loadData()
+} else {
+  onMounted(async () => {
+    await fetchUser()
+    await loadData()
+    if (route.query.create === '1' && user.value) {
+      openCreateOrder(route.query.template ? String(route.query.template) : undefined)
+    }
+  })
 }
 </script>

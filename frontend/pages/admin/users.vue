@@ -58,7 +58,7 @@
         <div v-if="dbStatus?.connected && dbStatus.tables" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
           <div v-for="(count, tableName) in dbStatus.tables" :key="tableName" class="rounded-xl bg-slate-50 border border-slate-100 p-3">
             <div class="text-[11px] font-bold uppercase text-slate-500">{{ tableName }}</div>
-            <div class="text-xl font-extrabold text-slate-900">{{ count }} rows</div>
+            <div class="text-xl font-extrabold text-slate-900">{{ count }} {{ Number(count) === 1 ? 'row' : 'rows' }}</div>
           </div>
         </div>
         <p v-else-if="dbStatus?.error" class="text-xs text-amber-700 bg-amber-50 px-3 py-2 rounded-lg">
