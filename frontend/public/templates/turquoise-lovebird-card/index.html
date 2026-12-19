@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="km">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Day — Turquoise Lovebird Classic Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Great+Vibes&family=Moul&family=Orbitron:wght@600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --teal: #3ec6b6;
+      --teal-dark: #25a697;
+      --teal-light: #e6f9f6;
+      --ink: #111111;
+      --paper: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0f9f8;
+      color: var(--ink);
+      font-family: 'Battambang', 'Playfair Display', serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .card-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      background: var(--paper);
+      min-height: 100vh;
+      box-shadow: 0 20px 60px rgba(20, 90, 82, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Left Vertical Turquoise Damask Lace Stripe (signature motif from classic printed card) */
+    .lace-sidebar {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 40px;
+      background-color: var(--teal-light);
+      border-right: 2px solid var(--teal);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='64' viewBox='0 0 40 64'%3E%3Cg fill='none' stroke='%233ec6b6' stroke-width='1.5'%3E%3Cpath d='M20 4 C30 10, 34 22, 20 32 C6 22, 10 10, 20 4 Z' fill='%233ec6b6' fill-opacity='0.22'/%3E%3Cpath d='M20 32 C32 40, 32 54, 20 60 C8 54, 8 40, 20 32 Z' fill='%233ec6b6' fill-opacity='0.14'/%3E%3Ccircle cx='20' cy='18' r='4' fill='%233ec6b6'/%3E%3Ccircle cx='20' cy='46' r='3' fill='%233ec6b6'/%3E%3Cpath d='M6 32 Q20 26 34 32 Q20 38 6 32 Z' fill='%233ec6b6' fill-opacity='0.35'/%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat-y;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .lace-sidebar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: -7px;
+      width: 4px;
+      border-right: 1px dashed var(--teal);
+    }
+
+    .card-section {
+      position: relative;
+      z-index: 5;
+      padding: 28px 22px 34px 56px;
+      text-align: center;
+      border-bottom: 1.5px solid #d5f3ee;
+    }
+
+    /* Guest Personalized Pill */
+    #dg-guest-banner {
+      display: none;
+      margin: 0 auto 18px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: var(--teal-light);
+      border: 1.5px solid var(--teal);
+      max-width: 340px;
+    }
+
+    #dg-guest-banner small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--teal-dark);
+      text-transform: uppercase;
+    }
+
+    #dg-guest-banner strong {
+      display: block;
+      font-family: 'Moul', serif;
+      font-size: 16px;
+      color: #111;
+      margin-top: 2px;
+    }
+
+    /* Hanging Heart Crest */
+    .heart-crest-wrap {
+      position: relative;
+      width: 240px;
+      margin: 0 auto 14px;
+    }
+
+    .heart-monogram {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: 28px;
+    }
+
+    .monogram-letters {
+      font-family: 'Playfair Display', serif;
+      font-size: 46px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #111;
+      line-height: 1;
+    }
+
+    .monogram-date {
+      font-family: 'Playfair Display', serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: #222;
+      margin-top: 4px;
+      letter-spacing: 1px;
+    }
+
+    /* Wedding Day Script Title */
+    .wedding-day-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: 54px;
+      color: #111;
+      line-height: 1.1;
+      margin: 8px 0 4px;
+    }
+
+    /* Couple Silhouette & Names Row */
+    .couple-hero-row {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0 16px;
+    }
+
+    .couple-names-stack {
+      text-align: center;
+    }
+
+    .couple-name-bold {
+      font-family: 'Orbitron', 'Moul', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #111;
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+
+    .couple-and {
+      font-family: 'Great Vibes', cursive;
+      font-size: 30px;
+      color: #111;
+      margin: 4px 0;
+    }
+
+    .cover-date-line {
+      font-family: 'Playfair Display', serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #111;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .love-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding: 6px 24px;
+      border-radius: 999px;
+      border: 1.5px solid var(--teal);
+      background: var(--teal-light);
+      color: var(--teal-dark);
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+    }
+
+    /* Open Button */
+    .open-btn {
+      margin-top: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 28px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+      color: #fff;
+      font-family: 'Battambang', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(46, 184, 166, 0.35);
+      transition: transform 0.2s ease;
+    }
+    .open-btn:hover { transform: scale(1.03); }
+
+    /* Inner Formal Card (Double Turquoise Frame) */
+    .inner-frame-section {
+      padding: 20px 18px 28px;
+      background: #ffffff;
+      position: relative;
+      z-index: 5;
+    }
+
+    .double-teal-frame {
+      border: 2.5px solid var(--teal);
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .double-teal-inner {
+      border: 1px solid var(--teal);
+      border-radius: 6px;
+      padding: 24px 16px;
+      text-align: center;
+    }
+
+    .kh-moul-title {
+      font-family: 'Moul', serif;
+      font-size: 18px;
+      color: var(--teal-dark);
+      margin-bottom: 10px;
+    }
+
+    .parents-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 18px;
+      padding: 12px 10px;
+      background: var(--teal-light);
+      border-radius: 12px;
+      border: 1px solid rgba(62, 198, 182, 0.45);
+      font-size: 12px;
+    }
+
+    .parents-grid h4 {
+      font-family: 'Moul', serif;
+      font-size: 11px;
+      color: var(--teal-dark);
+      margin-bottom: 4px;
+    }
+
+    .greeting-text {
+      font-size: 13px;
+      line-height: 1.8;
+      color: #222;
+      margin: 12px 0 16px;
+    }
+
+    .venue-box {
+      margin: 14px 0;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--teal);
+      background: #f7fdfc;
+    }
+
+    .venue-box strong {
+      display: block;
+      font-size: 14px;
+      color: #111;
+      margin-bottom: 3px;
+    }
+
+    .map-btn {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 8px 20px;
+      border-radius: 999px;
+      background: #111;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Uploaded Couple Photos Gallery */
+    .custom-gallery {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .custom-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .custom-gallery-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--teal);
+      background: #fff;
+    }
+
+    .custom-gallery-card img {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .custom-gallery-cap {
+      padding: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1f2937;
+    }
+
+    /* Classic Black Floral Thank-You Wreath (Left Panel of Uploaded Card) */
+    .thank-you-wreath {
+      margin: 22px auto 6px;
+      max-width: 340px;
+      padding: 22px 20px;
+      border: 2px solid #111;
+      border-radius: 26px;
+      position: relative;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px #111;
+    }
+
+    .thank-you-title {
+      font-family: 'Moul', serif;
+      font-size: 15px;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    .thank-you-body {
+      font-size: 12.5px;
+      line-height: 1.85;
+      color: #111;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card-shell">
+    <!-- ==================== FRONT COVER (RIGHT PANEL STYLE) ==================== -->
+    <section class="card-section" id="cover-panel">
+      <div class="lace-sidebar" aria-hidden="true"></div>
+
+      <div id="dg-guest-banner">
+        <small>សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING</small>
+        <strong id="dg-guest-name"></strong>
+      </div>
+
+      <!-- Hanging Turquoise Heart Crest with Lovebirds -->
+      <div class="heart-crest-wrap">
+        <svg viewBox="0 0 260 220" width="240" height="202" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <!-- Hanging Scroll Bar & Birds -->
+          <path d="M18 28 H242" stroke="#3ec6b6" stroke-width="3" stroke-linecap="round" />
+          <path d="M55 28 C55 44, 72 46, 82 36 M205 28 C205 44, 188 46, 178 36" stroke="#3ec6b6" stroke-width="2" />
+          <!-- Left Bird -->
+          <path d="M44 26 C46 14, 58 10, 66 15 C64 21, 56 26, 44 26 Z" fill="#3ec6b6" />
+          <!-- Right Bird -->
+          <path d="M216 26 C214 14, 202 10, 194 15 C196 21, 204 26, 216 26 Z" fill="#3ec6b6" />
+          <!-- Mini Crown -->
+          <path d="M118 58 L122 48 L130 54 L138 48 L142 58 Z" fill="#3ec6b6" />
+          <!-- Outer Turquoise Heart -->
+          <path d="M130 198 C130 198 34 142 34 86 C34 54 60 38 88 38 C108 38 122 50 130 64 C138 50 152 38 172 38 C200 38 226 54 226 86 C226 142 130 198 130 198 Z" stroke="#3ec6b6" stroke-width="4" fill="#f2fcfb" />
+          <!-- Inner Heart Hairline -->
+          <path d="M130 186 C130 186 45 136 45 88 C45 62 66 49 89 49 C106 49 121 60 130 74 C139 60 154 49 171 49 C194 49 215 62 215 88 C215 136 130 186 130 186 Z" stroke="#3ec6b6" stroke-width="1.2" stroke-dasharray="4 3" />
+          <!-- Bottom Scroll Flourishes -->
+          <path d="M72 178 C60 194, 82 210, 102 198 M188 178 C200 194, 178 210, 158 198" stroke="#3ec6b6" stroke-width="2" stroke-linecap="round" />
+        </svg>
+        <div class="heart-monogram">
+          <div class="monogram-letters" id="dg-monogram">S &amp; D</div>
+          <div class="monogram-date" id="dg-short-date">27-12-2026</div>
+        </div>
+      </div>
+
+      <!-- Script "Wedding day" -->
+      <div class="wedding-day-script">Wedding day</div>
+
+      <!-- Romantic Couple Silhouette + Bold Names -->
+      <div class="couple-hero-row">
+        <!-- Classic Black Couple Silhouette (replaced by uploaded photo #1 if user uploads!) -->
+        <div id="dg-silhouette-box" style="display:flex;justify-content:center;">
+          <svg viewBox="0 0 180 180" width="145" height="145" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- Groom Silhouette -->
+            <path d="M52 36 C64 36, 74 46, 74 60 C74 72, 68 82, 64 88 L78 144 H22 L34 94 C36 82, 34 70, 34 58 C34 44, 42 36, 52 36 Z" fill="#111111" />
+            <!-- Bride Silhouette -->
+            <path d="M122 44 C134 44, 144 54, 144 68 C144 78, 138 86, 134 92 L154 148 H94 L110 96 C104 88, 100 78, 102 64 C104 52, 112 44, 122 44 Z" fill="#111111" />
+            <!-- Bride Hair Bun & Floral Accent -->
+            <circle cx="148" cy="60" r="11" fill="#111111" />
+            <circle cx="136" cy="48" r="3" fill="#3ec6b6" />
+            <circle cx="144" cy="46" r="2.5" fill="#3ec6b6" />
+            <!-- Bouquet Cluster -->
+            <circle cx="72" cy="138" r="14" fill="#111111" />
+            <circle cx="88" cy="144" r="12" fill="#3ec6b6" />
+            <circle cx="60" cy="146" r="10" fill="#3ec6b6" />
+            <circle cx="78" cy="130" r="7" fill="#ffffff" fill-opacity="0.3" />
+          </svg>
+        </div>
+
+        <div class="couple-names-stack">
+          <div class="couple-name-bold" id="dg-cover-groom">SOK DARA</div>
+          <div class="couple-and">And</div>
+          <div class="couple-name-bold" id="dg-cover-bride">CHANDRA SOKHA</div>
+        </div>
+      </div>
+
+      <div class="cover-date-line" id="dg-cover-date-line">ON SUNDAY 27TH DECEMBER 2026</div>
+
+      <div>
+        <span class="love-badge">&#10047; LOVE &#10047;</span>
+      </div>
+
+      <div>
+        <button type="button" class="open-btn" onclick="document.getElementById('inner-panel').scrollIntoView({ behavior: 'smooth' })">
+          បើកមើលព័ត៌មានលម្អិត &darr;
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== INNER & BACK PANEL (LEFT PANEL STYLE) ==================== -->
+    <section class="inner-frame-section" id="inner-panel">
+      <div class="double-teal-frame">
+        <div class="double-teal-inner">
+          <div class="kh-moul-title">សិរីមង្គលអាពាហ៍ពិពាហ៍</div>
+
+          <!-- Parents Info -->
+          <div class="parents-grid" id="dg-parents-block">
+            <div>
+              <h4>មាតាបិតាកូនកម្លោះ</h4>
+              <div id="dg-gf">លោក សុខ សំណាង</div>
+              <div id="dg-gm">លោកស្រី ផាន់ ម៉ាលី</div>
+            </div>
+            <div>
+              <h4>មាតាបិតាកូនក្រមុំ</h4>
+              <div id="dg-bf">លោក លី សុវណ្ណ</div>
+              <div id="dg-bm">លោកស្រី គឹម សុភា</div>
+            </div>
+          </div>
+
+          <p class="greeting-text" id="dg-greeting">
+            យើងខ្ញុំមានកិត្តិយសសូមគោរពអញ្ជើញ ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា លោក លោកស្រី អ្នកនាងកញ្ញា ចូលរួមជាអធិបតី និងជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល វិបុលសុខ មហាប្រសើរ ក្នុងពិធីមង្គលការកូនប្រុស កូនស្រី របស់យើងខ្ញុំ។
+          </p>
+
+          <!-- Ceremony Date & Venue -->
+          <div class="venue-box">
+            <strong id="dg-venue-name">Grand Ballroom, Koh Pich</strong>
+            <div style="font-size:12px;color:#444;" id="dg-venue-address">Diamond Island, Phnom Penh</div>
+            <div style="font-size:12px;font-weight:700;color:#25a697;margin-top:4px;" id="dg-date-kh">
+              ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច
+            </div>
+            <a id="dg-map-link" href="https://maps.google.com/?q=Koh+Pich+Phnom+Penh" target="_blank" rel="noopener" class="map-btn">
+              បើកផែនទី Google Maps &rarr;
+            </a>
+          </div>
+
+          <!-- User Uploaded Couple Photos -->
+          <div class="custom-gallery" id="dg-custom-gallery">
+            <div class="kh-moul-title" style="font-size:15px;">កម្រងរូបភាពអនុស្សាវរីយ៍</div>
+            <div class="custom-gallery-grid" id="dg-custom-gallery-grid"></div>
+          </div>
+
+          <!-- Classic Black Floral Thank-You Wreath (សេចក្តីថ្លែងអំណរគុណ) -->
+          <div class="thank-you-wreath">
+            <div style="font-size:18px;margin-bottom:4px;">&#10047; &#9829; &#10047;</div>
+            <div class="thank-you-title">សេចក្តីថ្លែងអំណរគុណ</div>
+            <p class="thank-you-body">
+              សូមថ្លែងអំណរគុណ យ៉ាងជ្រាលជ្រៅចំពោះការអញ្ជើញចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីអាពាហ៍ពិពាហ៍ កូនប្រុស - កូនស្រី របស់យើងខ្ញុំ សូមមានសេចក្តីសុខ សុភមង្គល គ្រប់ពេលវេលា កុំបីឃ្លាតឃ្លាឡើយ សូមអរគុណ!
+            </p>
+            <div style="font-size:18px;margin-top:6px;letter-spacing:6px;">&#8734;</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var guest = params.get('guest');
+      var host = params.get('host');
+      var groom = params.get('groom');
+      var bride = params.get('bride');
+      var date = params.get('date');
+      var isoDate = params.get('isoDate');
+      var venue = params.get('venue');
+      var address = params.get('address');
+      var mapUrl = params.get('mapUrl');
+      var greeting = params.get('greeting');
+      var gf = params.get('gf');
+      var gm = params.get('gm');
+      var bf = params.get('bf');
+      var bm = params.get('bm');
+      var galleryParam = params.get('gallery');
+      var momentsParam = params.get('moments');
+
+      if (guest) {
+        var gb = document.getElementById('dg-guest-banner');
+        var gn = document.getElementById('dg-guest-name');
+        if (gb && gn) { gn.textContent = guest; gb.style.display = 'block'; }
+      }
+
+      if (host || groom || bride) {
+        var full = host || [groom, bride].filter(Boolean).join(' & ');
+        var parts = full.indexOf('&') !== -1 ? full.split('&').map(function (s) { return s.trim(); }) : [full, ''];
+        var gName = groom || parts[0] || full;
+        var bName = bride || parts[1] || '';
+        document.title = 'Wedding Day — ' + full;
+        document.getElementById('dg-cover-groom').textContent = gName;
+        document.getElementById('dg-cover-bride').textContent = bName || gName;
+        var c1 = Array.from(gName)[0] || 'S';
+        var c2 = Array.from(bName || gName)[0] || 'D';
+        document.getElementById('dg-monogram').textContent = c1.toUpperCase() + c2.toUpperCase();
+      }
+
+      if (isoDate) {
+        var dp = isoDate.split('T')[0].split('-');
+        if (dp.length === 3) {
+          document.getElementById('dg-short-date').textContent = dp[2] + '-' + dp[1] + '-' + dp[0];
+          var months = ['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+          document.getElementById('dg-cover-date-line').textContent = 'ON ' + Number(dp[2]) + ' ' + (months[Number(dp[1]) - 1] || '') + ' ' + dp[0];
+        }
+      }
+      if (date) {
+        document.getElementById('dg-date-kh').textContent = date;
+      }
+      if (venue) document.getElementById('dg-venue-name').textContent = venue;
+      if (address) document.getElementById('dg-venue-address').textContent = address;
+      if (mapUrl) document.getElementById('dg-map-link').href = mapUrl;
+      if (greeting) document.getElementById('dg-greeting').textContent = greeting;
+
+      if (gf) document.getElementById('dg-gf').textContent = gf;
+      if (gm) document.getElementById('dg-gm').textContent = gm;
+      if (bf) document.getElementById('dg-bf').textContent = bf;
+      if (bm) document.getElementById('dg-bm').textContent = bm;
+
+      if (galleryParam) {
+        var imgs = galleryParam.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        var moments = [];
+        try { if (momentsParam) moments = JSON.parse(momentsParam) || []; } catch (e) {}
+        if (imgs.length) {
+          // Replace cover silhouette with uploaded Hero Photo #1 in a clean turquoise-bordered oval frame
+          var sBox = document.getElementById('dg-silhouette-box');
+          if (sBox) {
+            sBox.innerHTML = '<img src="' + imgs[0] + '" alt="Couple" style="width:138px;height:165px;object-fit:cover;border-radius:70px 70px 14px 14px;border:3px solid #3ec6b6;box-shadow:0 8px 20px rgba(62,198,182,0.28);">';
+          }
+          var galWrap = document.getElementById('dg-custom-gallery');
+          var grid = document.getElementById('dg-custom-gallery-grid');
+          if (galWrap && grid) {
+            galWrap.style.display = 'block';
+            imgs.forEach(function (src, i) {
+              var card = document.createElement('div');
+              card.className = 'custom-gallery-card';
+              var im = document.createElement('img');
+              im.src = src;
+              im.alt = (moments[i] && moments[i].t) ? moments[i].t : ('Moment ' + (i + 1));
+              card.appendChild(im);
+              if (moments[i] && moments[i].t) {
+                var cap = document.createElement('div');
+                cap.className = 'custom-gallery-cap';
+                cap.textContent = moments[i].t;
+                card.appendChild(cap);
+              }
+              grid.appendChild(card);
+            });
+          }
+        }
+      }
+    })();
+  </script>
+</body>
+
+</html>

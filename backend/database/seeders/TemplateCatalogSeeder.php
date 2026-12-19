@@ -240,6 +240,32 @@ class TemplateCatalogSeeder extends Seeder
             );
         }
 
+        // Classic Printed Cambodian Wedding Card Suite: Turquoise Lovebird Classic
+        InvitationTemplate::updateOrCreate(
+            ['slug' => 'turquoise-lovebird-classic-card'],
+            [
+                'name' => 'Turquoise Lovebird Classic Card',
+                'category' => 'Khmer Luxury',
+                'layout_key' => 'khmer-royal',
+                'description' => 'Classic Cambodian turquoise-and-white printed wedding card suite featuring vertical damask lace border, hanging lovebird heart monogram, couple silhouette, parents block, and Khmer thank-you wreath.',
+                'ui_config' => [
+                    'colors' => ['background' => '#E6F9F6', 'surface' => '#FFFFFF', 'primary' => '#2EB8A6', 'accent' => '#111111', 'text' => '#111111'],
+                    'fonts' => ['heading' => 'Moul', 'body' => 'Battambang'],
+                    'ornamentStyle' => 'floral-blush',
+                    'themeStyle' => 'pastel',
+                    'coverEffect' => 'standard',
+                    'galleryStyle' => 'editorial-grid',
+                    'particleEffect' => 'hearts',
+                    'coverBadgeText' => 'សិរីមង្គលអាពាហ៍ពិពាហ៍ • WEDDING DAY',
+                    'ctaButtonText' => 'បើកធៀបអញ្ជើញ • Open Classic Card',
+                    'customHtmlUrl' => '/templates/turquoise-lovebird-card/index.html',
+                    'thumbnailUrl' => '/templates/turquoise-lovebird-card/cover.jpg',
+                    'sections' => $sections,
+                ],
+                'is_active' => true,
+            ]
+        );
+
         // Flagship 3D Golden Orbit Memory Suite (Dark Gold Bokeh + Center Portrait + 3D Orbiting Photo Ring)
         InvitationTemplate::updateOrCreate(
             ['slug' => '3d-golden-orbit-memory-suite'],
