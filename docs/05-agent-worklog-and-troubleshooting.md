@@ -158,3 +158,27 @@ Run `cd frontend && npm run dev` (or `node .output/server/index.mjs`) to interac
 | 3 | `/dashboard/events/[id]/checkin` threw raw 401 when logged out | Added `useAuth()` guard + clean Sign In Required UI | `frontend/pages/dashboard/events/[id]/checkin.vue` |
 | 4 | Duplicate user nav links (`Me` + `Event Studio`) & raw `(/me)` text on Home CTA | Simplified main nav to `Templates`, `Me`, plus Admin-only tabs; cleaned button label to `My Orders & Events` | `frontend/layouts/default.vue`, `frontend/pages/index.vue` |
 | 5 | `Royal Burgundy Luxury Suite` RSVP form didn't persist to MySQL | Passed `slug` + `token` to template iframe and hooked form submit to `POST /api/invite/{slug}/rsvp` | `frontend/pages/i/[slug].vue`, `frontend/public/templates/royal-burgundy/index.html` |
+
+
+---
+
+## Continuous PM-Dispatched Sprint Log (2026-12-19)
+
+### Sprint Completed (Auto-Dispatched by PM -> FE / BE / QA)
+1. **PM Rules Upgraded (`.antigravity/rules.md`):** Added **Continuous Product Discovery & Auto-Dispatch** so the Manager automatically audits the app, identifies the next highest-impact improvement, and dispatches Frontend, Backend, and QA/QC continuously.
+2. **Direct Template Photo Replacement (`royal-burgundy/index.html`, `InvitationCardRenderer.vue`, `pages/me.vue`, `pages/dashboard/index.vue`):**
+   - Uploaded user photos directly replace Hero Cover (`#1`), Love Story (`#2`), Closing Silhouette (`Last`), and all `#gallery` + lightbox items, hiding all leftover sample couple photos.
+   - Added slot badges (`1. Hero Cover`, `2. Love Story`, `Gallery`, `Closing`) and `←` / `→` photo reordering in `/me` and `/dashboard`.
+3. **Universal HTML Template Bridge (`frontend/public/templates/dg-bridge.js`, `pages/admin/templates.vue`):**
+   - Any Admin-uploaded custom HTML template can now include `<script src="/templates/dg-bridge.js"></script>` to automatically inherit guest personalization, parents banner, couple names, venue, date, direct photo replacement, and live RSVP sync.
+4. **Live Mobile Card Preview in `/me` Create Order Modal (`frontend/pages/me.vue`):**
+   - Hosts can click **Live Card Preview** right inside the Create Order modal to see their pre-filled Khmer details and replaced photos rendered live inside the selected template before saving.
+5. **QA/QC Verification Verdict: `GO` (0 P0, 0 P1)**
+   - Backend: `php artisan test` -> `3 passed (35 assertions)`.
+   - Frontend Live Browser: `/templates/dg-bridge.js` (`HTTP 200`), `/me` Live Card Preview side-by-side (`0` console errors, `0` failed requests across 50 requests).
+
+### Next-Sprint Manager Backlog (Ready for Auto-Dispatch)
+1. **Live Preview inside `/dashboard` Edit Event Modal** — Mirror the `/me` Live Card Preview toggle inside Edit Event so hosts can also preview schedule, KHQR gift, and photo edits live before saving.
+2. **1-Click Template ZIP Uploader in Admin Studio** — Allow Admins to upload a `.zip` HTML template bundle directly from `/admin/templates` and auto-extract it into `frontend/public/templates/<slug>/` with `dg-bridge.js` injected automatically.
+3. **Guest RSVP Analytics & CSV/Excel Attendance Report** — Add a downloadable Checked-In + Attending + Wishes summary sheet for wedding reception staff on `/dashboard/events/[id]/checkin`.
+4. **Telegram Bot Notification Webhook** — Optional host notification whenever a guest submits a new RSVP or congratulatory wish.

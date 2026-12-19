@@ -276,17 +276,31 @@
         class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
         @click.self="showCreateModal = false"
       >
-        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-3xl max-h-[92vh] overflow-y-auto p-6 sm:p-7 my-auto">
-          <div class="flex items-start justify-between pb-4 border-b border-slate-100 mb-5">
+        <div
+          class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-h-[92vh] overflow-y-auto p-6 sm:p-7 my-auto transition-all"
+          :class="showOrderPreview ? 'max-w-6xl' : 'max-w-3xl'"
+        >
+          <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100 mb-5">
             <div>
               <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700">Ready-to-Edit Template Information</span>
               <h2 class="text-xl font-extrabold text-slate-900 mt-0.5 kh-text">Create New Invitation Order (បង្កើតធៀបអញ្ជើញថ្មី)</h2>
-              <p class="text-xs text-slate-500 mt-0.5 kh-text">Template text is pre-filled — simply update the Groom, Bride, Parents, Ceremony Date, and Location.</p>
+              <p class="text-xs text-slate-500 mt-0.5 kh-text">Template text is pre-filled — simply update the Groom, Bride, Parents, Ceremony Date, Location, and Photos.</p>
             </div>
-            <button type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold" @click="showCreateModal = false">&times;</button>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold border transition"
+                :class="showOrderPreview ? 'bg-amber-50 border-amber-300 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'"
+                @click="showOrderPreview = !showOrderPreview"
+              >
+                {{ showOrderPreview ? 'Hide Live Preview' : 'Live Card Preview' }}
+              </button>
+              <button type="button" class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 font-bold" @click="showCreateModal = false">&times;</button>
+            </div>
           </div>
 
-          <form class="space-y-5" @submit.prevent="submitOrder">
+          <div :class="showOrderPreview ? 'grid lg:grid-cols-12 gap-6 items-start' : ''">
+          <form class="space-y-5" :class="showOrderPreview ? 'lg:col-span-7' : ''" @submit.prevent="submitOrder">
             <!-- 1. Couple Info -->
             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-4 space-y-3.5">
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-blue-800 kh-text">
@@ -460,6 +474,41 @@
               </button>
             </div>
           </form>
+
+          <!-- Live Mobile Card Preview Pane -->
+          <div v-if="showOrderPreview && selectedOrderTemplate" class="lg:col-span-5 lg:sticky lg:top-0">
+            <div class="rounded-2xl bg-slate-900 p-3 shadow-xl">
+              <div class="flex items-center justify-between px-2 pb-2 text-[11px] font-bold text-slate-300">
+                <span>Live Mobile Preview</span>
+                <span class="text-amber-300 truncate max-w-[180px]">{{ selectedOrderTemplate.name }}</span>
+              </div>
+              <div class="rounded-2xl overflow-hidden bg-white h-[560px]">
+                <iframe
+                  v-if="orderLivePreviewUrl"
+                  :key="orderLivePreviewUrl"
+                  :src="orderLivePreviewUrl"
+                  title="Live Invitation Preview"
+                  class="w-full h-full border-0"
+                />
+                <div v-else class="h-full overflow-y-auto">
+                  <InvitationCardRenderer
+                    :config="selectedOrderTemplate.uiConfig"
+                    :event-title="orderForm.title"
+                    :host-line="orderForm.hostLine"
+                    :event-date="orderForm.eventDate"
+                    :venue-name="orderForm.venueName"
+                    :venue-address="orderForm.venueAddress"
+                    :greeting-text="orderForm.greetingText"
+                    :wedding-details="orderForm.weddingDetails"
+                    :gallery-images="orderForm.galleryImages"
+                    guest-display-name="លោក / លោកស្រី ភ្ញៀវកិត្តិយស"
+                    :compact="true"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          </div>
         </div>
       </div>
     </template>
@@ -512,6 +561,7 @@ const filteredEvents = computed(() => {
 })
 
 const showCreateModal = ref(false)
+const showOrderPreview = ref(false)
 const creatingOrder = ref(false)
 const uploadingMemory = ref(false)
 const orderForm = reactive({
@@ -533,6 +583,27 @@ const orderForm = reactive({
     brideMother: 'លោកស្រី គឹម សុភា',
     ceremonyDateKh: 'ថ្ងៃអាទិត្យ ទី២៧ ខែធ្នូ ឆ្នាំ២០២៦ • ម៉ោង ៥:០០ ល្ងាច'
   }
+})
+
+const selectedOrderTemplate = computed(() => {
+  return templates.value.find(t => t.id === orderForm.templateId) || templates.value[0] || null
+})
+
+const orderLivePreviewUrl = computed(() => {
+  const url = selectedOrderTemplate.value?.uiConfig?.customHtmlUrl
+  if (!url) return ''
+  const q = new URLSearchParams()
+  q.set('guest', 'លោក / លោកស្រី ភ្ញៀវកិត្តិយស')
+  const host = [orderForm.weddingDetails.groomName, orderForm.weddingDetails.brideName].filter(Boolean).join(' & ') || orderForm.hostLine
+  if (host) q.set('host', host)
+  if (orderForm.venueName) q.set('venue', orderForm.venueName)
+  if (orderForm.weddingDetails.ceremonyDateKh) q.set('date', orderForm.weddingDetails.ceremonyDateKh)
+  if (orderForm.weddingDetails.groomFather) q.set('gf', orderForm.weddingDetails.groomFather)
+  if (orderForm.weddingDetails.groomMother) q.set('gm', orderForm.weddingDetails.groomMother)
+  if (orderForm.weddingDetails.brideFather) q.set('bf', orderForm.weddingDetails.brideFather)
+  if (orderForm.weddingDetails.brideMother) q.set('bm', orderForm.weddingDetails.brideMother)
+  if (orderForm.galleryImages.length) q.set('gallery', orderForm.galleryImages.join(','))
+  return `${url}?${q.toString()}`
 })
 
 const userInitials = computed(() => {

@@ -188,6 +188,10 @@
                   </label>
                 </div>
               </div>
+              <div class="rounded-lg bg-white/80 border border-amber-200 px-2.5 py-2 text-[11px] text-slate-600 space-y-1">
+                <div class="font-bold text-amber-900">Auto Photo &amp; Data Replacement Bridge:</div>
+                <p>Add <code class="px-1 py-0.5 rounded bg-slate-100 text-slate-800">&lt;script src="/templates/dg-bridge.js"&gt;&lt;/script&gt;</code> before <code class="px-1 py-0.5 rounded bg-slate-100">&lt;/body&gt;</code> in any custom HTML template to auto-replace couple names, parents, venue, RSVP, and uploaded photos.</p>
+              </div>
             </div>
 
             <!-- Color Pickers -->

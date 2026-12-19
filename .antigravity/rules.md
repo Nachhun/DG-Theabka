@@ -9,6 +9,7 @@ Always apply the role responsibilities and gates below before declaring any task
   2. **Acceptance Criteria:** Testable `Given / When / Then` statements
   3. **Impact Map:** Exact files, routes, API endpoints, and DB tables touched
   4. **Risks & Rollback:** Any breaking change, migration risk, or rollback step
+- **Continuous Product Discovery & Auto-Dispatch:** Whenever a sprint item completes, the PM must proactively audit the product, identify the highest-value UX, reliability, or business improvement next (e.g., live previews, template bridge, Khmer UX polish, conversion/RSVP flow, performance), dispatch Frontend, Backend, and QA/QC immediately without pausing mid-sprint, and maintain a prioritized Next-Sprint Backlog in `docs/05-agent-worklog-and-troubleshooting.md`.
 - Never mark a release `GO` if any P0 or P1 defect remains open.
 
 ## 2. Frontend Developer Rules
