@@ -42,7 +42,7 @@
 
         <div class="flex flex-wrap items-center gap-2.5">
           <NuxtLink to="/" class="px-4 py-2.5 rounded-xl text-sm font-bold border border-slate-200 text-slate-700 hover:bg-slate-50">
-            Browse 3D Templates
+            Browse Templates
           </NuxtLink>
           <button
             type="button"
@@ -105,7 +105,7 @@
       <div v-if="activeTab === 'orders'">
         <div v-if="events.length === 0" class="bg-white rounded-3xl border border-slate-200 p-12 text-center">
           <h2 class="text-lg font-extrabold text-slate-900 mb-2">No Invitation Orders Yet</h2>
-          <p class="text-sm text-slate-500 mb-5">Pick a 3D template from the home page or create your first invitation order now.</p>
+          <p class="text-sm text-slate-500 mb-5">Pick a template from the gallery or create your first invitation order now.</p>
           <button
             type="button"
             class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800"
