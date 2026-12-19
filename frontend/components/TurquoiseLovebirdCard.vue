@@ -191,9 +191,9 @@
             </div>
 
             <!-- Uploaded Photos Gold-Taped Polaroid Scrapbook Gallery (Teabka Wedding Style, Click any photo to pop up!) -->
-            <div v-if="galleryImages && galleryImages.length" class="space-y-3">
+            <div v-if="effectiveGallery.length" class="space-y-3">
               <PolaroidScrapbookGallery
-                :images="galleryImages"
+                :images="effectiveGallery"
                 :moments="weddingDetails?.photoMoments || []"
                 title="កម្រងរូបភាពអនុស្សាវរីយ៍"
               />
@@ -268,8 +268,8 @@ const props = withDefaults(defineProps<{
   galleryImages?: string[]
   compact?: boolean
 }>(), {
-  eventTitle: 'ពិធីមង្គលការ សុខា & ដារ៉ា',
-  hostLine: 'Sokha & Dara',
+  eventTitle: 'ពិធីមង្គលការ វ៉ាន់ពិច & ហត្ថា',
+  hostLine: 'Vanpich & Hatha',
   weddingDetails: null,
   guestDisplayName: 'លោក សុខ ដារ៉ា',
   eventDate: '2026-12-27T17:00',
@@ -293,6 +293,17 @@ const goldDark = '#8d6310'
 const goldMuted = '#a47a22'
 
 const heroPhoto = computed(() => (props.galleryImages && props.galleryImages.length ? props.galleryImages[0] : ''))
+const effectiveGallery = computed(() => {
+  if (props.galleryImages && props.galleryImages.length) return props.galleryImages
+  return [
+    '/templates/ba-vanpich-hatha/ba-01.webp',
+    '/templates/ba-vanpich-hatha/ba-02.webp',
+    '/templates/ba-vanpich-hatha/ba-06.webp',
+    '/templates/ba-vanpich-hatha/ba-08.webp',
+    '/templates/ba-vanpich-hatha/ba-12.webp',
+    '/templates/ba-vanpich-hatha/ba-18.webp'
+  ]
+})
 
 const groomLabel = computed(() => {
   if (props.weddingDetails?.groomName) return props.weddingDetails.groomName

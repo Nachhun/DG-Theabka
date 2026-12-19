@@ -1210,8 +1210,8 @@ const props = withDefaults(defineProps<{
   bgMusicUrl?: string
   compact?: boolean
 }>(), {
-  eventTitle: 'ពិធីមង្គលការ សុខា & ដារ៉ា',
-  hostLine: 'Sokha & Dara',
+  eventTitle: 'ពិធីមង្គលការ វ៉ាន់ពិច & ហត្ថា',
+  hostLine: 'Vanpich & Hatha',
   weddingDetails: null,
   guestDisplayName: 'លោក សុខ ដារ៉ា',
   eventDate: '2026-12-27T17:00',
@@ -1397,25 +1397,22 @@ const burstParticles = computed(() => {
 
 const effectiveHeroImage = computed(() => {
   if (props.galleryImages && props.galleryImages.length) return props.galleryImages[0]
-  return props.config.thumbnailUrl || ''
+  return props.config.thumbnailUrl || '/templates/ba-vanpich-hatha/ba-01.webp'
 })
 
 const effectiveGalleryImages = computed(() => {
   if (props.galleryImages && props.galleryImages.length) return props.galleryImages
-  if (galleryStyle.value === 'orbit-3d') {
-    const base = [
-      props.config.thumbnailUrl || '/templates/royal-burgundy/assets/img/hero_couple.webp',
-      '/templates/royal-burgundy/assets/img/story_couple.webp',
-      '/templates/royal-burgundy/assets/img/closing_silhouette.webp',
-      '/templates/royal-burgundy/assets/img/story/estate_hero_thumb.webp',
-      '/templates/royal-burgundy/assets/img/story/estate_hug_thumb.webp',
-      '/templates/royal-burgundy/assets/img/story/estate_walk_thumb.webp',
-      '/templates/royal-burgundy/assets/img/story/park_giggle_thumb.webp',
-      '/templates/royal-burgundy/assets/img/story/summit_bay_thumb.webp'
-    ]
-    return Array.from(new Set(base.filter(Boolean)))
-  }
-  return []
+  const base = [
+    props.config.thumbnailUrl || '/templates/ba-vanpich-hatha/ba-01.webp',
+    '/templates/ba-vanpich-hatha/ba-02.webp',
+    '/templates/ba-vanpich-hatha/ba-06.webp',
+    '/templates/ba-vanpich-hatha/ba-08.webp',
+    '/templates/ba-vanpich-hatha/ba-12.webp',
+    '/templates/ba-vanpich-hatha/ba-18.webp',
+    '/templates/ba-vanpich-hatha/ba-24.webp',
+    '/templates/ba-vanpich-hatha/ba-30.webp'
+  ]
+  return Array.from(new Set(base.filter(Boolean))).slice(0, galleryStyle.value === 'orbit-3d' ? 8 : 6)
 })
 
 function triggerCoverOpen(delayMs = 1000) {
