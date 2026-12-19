@@ -619,85 +619,307 @@
     </div>
 
     <!-- =================================================================
-         FULL OPENED INVITATION CONTENT (THEMED TO MATCH EACH STYLE!)
+         FULL OPENED INVITATION CONTENT (5 DISTINCT ARCHITECTURAL LAYOUTS!)
          ================================================================= -->
     <div v-else class="relative z-20 max-w-xl mx-auto px-4 sm:px-6 py-8 space-y-6">
-      <!-- Top Hero Header (Distinct per theme!) -->
-      <section
-        class="relative rounded-3xl p-6 sm:p-8 text-center shadow-xl overflow-hidden"
-        :class="themeStyle === 'midnight-gala' ? 'p-[2px] neon-gold-ring' : 'border'"
-        :style="themeStyle === 'midnight-gala' ? {} : innerCardStyle"
-      >
-        <div :class="themeStyle === 'midnight-gala' ? 'rounded-[22px] p-6 sm:p-8 bg-[#0b1120] text-amber-50' : ''">
-          <KhmerOrnament v-if="config.ornamentStyle === 'khmer-gold' || isDarkTheme" kind="lotus" :color="goldAccent" :size="68" class="mx-auto mb-2" />
-          <div class="text-xs font-bold tracking-[0.14em] uppercase mb-2 kh-text" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
-            {{ config.coverBadgeText }}
+
+      <!-- ===============================================================
+           LAYOUT A: EDITORIAL CINEMA (Full-Bleed Edge-to-Edge Hero Photo)
+           Bohemian Sunset, Amalfi, Coastal, Ocean Curtain, Book-Flip
+           =============================================================== -->
+      <template v-if="innerLayout === 'editorial-cinema'">
+        <section class="relative -mx-4 sm:-mx-6 -mt-8 overflow-hidden shadow-2xl">
+          <div class="relative h-[430px] sm:h-[490px] w-full bg-slate-900">
+            <img
+              v-if="effectiveHeroImage"
+              :src="effectiveHeroImage"
+              :alt="hostLine"
+              class="w-full h-full object-cover object-center"
+            />
+            <div
+              class="absolute inset-0"
+              :style="{ background: `linear-gradient(180deg, rgba(0,0,0,0.18) 0%, rgba(0,0,0,0.08) 42%, ${config.colors.accent}E8 100%)` }"
+            />
+            <!-- Top Floating Badge -->
+            <div class="absolute top-6 inset-x-0 text-center px-4">
+              <span class="inline-block px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.24em] bg-white/20 backdrop-blur-md text-white border border-white/30">
+                {{ shortBadge }}
+              </span>
+            </div>
+            <!-- Bottom Editorial Typography Overlay -->
+            <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8 text-center text-white space-y-2">
+              <div class="text-xs uppercase tracking-[0.22em] text-amber-100/90 kh-text">{{ eventTitle }}</div>
+              <h1 class="text-4xl sm:text-5xl font-bold leading-tight drop-shadow-lg" :style="{ fontFamily: headingFontFamily }">
+                {{ hostLine }}
+              </h1>
+              <div class="pt-2">
+                <span class="inline-block px-4 py-1.5 rounded-full text-xs font-bold font-moulpali bg-white/20 backdrop-blur-md border border-white/35 text-white">
+                  ភ្ញៀវកិត្តិយស៖ {{ guestDisplayName }}
+                </span>
+              </div>
+            </div>
           </div>
 
-          <h1
-            class="text-3xl sm:text-4xl font-bold mb-1.5"
-            :class="isDarkTheme ? 'gold-calligraphy' : ''"
-            :style="{
-              fontFamily: headingFontFamily,
-              ...(isDarkTheme ? {} : { color: config.colors.accent })
-            }"
-          >
-            {{ hostLine }}
-          </h1>
-          <p class="text-sm font-semibold opacity-85 kh-text mb-5">{{ eventTitle }}</p>
-
-          <!-- Hero Photo Frame (Arched for Ivory/Pastel/Floral, Framed for Khmer, Full-Rounded for Modern) -->
+          <!-- 3-Column Editorial Magazine Date Strip (No Boxed Calendar!) -->
           <div
-            v-if="effectiveHeroImage"
-            class="mb-6 mx-auto overflow-hidden border-2 shadow-lg"
-            :class="[
-              effectiveCover === 'photo-arch' || effectiveCover === 'wax-seal' || themeStyle === 'ivory' || themeStyle === 'ivory-rose-gold'
-                ? 'rounded-t-full rounded-b-2xl max-w-[260px] h-72'
-                : 'rounded-2xl w-full h-56 sm:h-64'
-            ]"
-            :style="{ borderColor: `${goldAccent}70` }"
+            class="grid grid-cols-3 divide-x py-4 px-3 text-center border-b"
+            :style="{ backgroundColor: config.colors.surface, borderColor: `${goldAccent}35` }"
           >
-            <img :src="effectiveHeroImage" :alt="`${hostLine} hero photo`" class="w-full h-full object-cover" />
+            <div class="px-2">
+              <div class="text-[10px] uppercase tracking-widest opacity-65">Date</div>
+              <div class="text-2xl font-serif font-extrabold" :style="{ color: config.colors.accent }">
+                {{ calendarData?.highlightDay || '27' }}
+              </div>
+            </div>
+            <div class="px-2">
+              <div class="text-[10px] uppercase tracking-widest opacity-65">Month &amp; Year</div>
+              <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider mt-1" :style="{ color: config.colors.primary }">
+                {{ calendarData ? `${calendarData.monthLabel.slice(0, 3)} ${calendarData.year}` : 'DEC 2026' }}
+              </div>
+            </div>
+            <div class="px-2">
+              <div class="text-[10px] uppercase tracking-widest opacity-65">Venue</div>
+              <div class="text-xs font-bold truncate mt-1 kh-text" :style="{ color: config.colors.accent }">{{ venueName }}</div>
+            </div>
           </div>
 
-          <!-- Parents Block (មាតាបិតាទាំងសងខាង) -->
+          <!-- Editorial Intro Note & Parents -->
+          <div class="px-6 py-6 text-center space-y-4" :style="{ backgroundColor: config.colors.surface }">
+            <p class="text-sm leading-relaxed italic opacity-90 kh-text max-w-md mx-auto">
+              &ldquo;{{ greetingText }}&rdquo;
+            </p>
+            <div
+              v-if="weddingDetails && (weddingDetails.groomFather || weddingDetails.groomMother || weddingDetails.brideFather || weddingDetails.brideMother)"
+              class="grid grid-cols-2 gap-4 pt-3 border-t text-xs"
+              :style="{ borderColor: `${goldAccent}30` }"
+            >
+              <div>
+                <div class="font-bold font-moulpali text-[11px] mb-1" :style="{ color: config.colors.primary }">មាតាបិតាកូនកម្លោះ</div>
+                <div v-if="weddingDetails.groomFather" class="font-semibold kh-text">{{ weddingDetails.groomFather }}</div>
+                <div v-if="weddingDetails.groomMother" class="font-semibold kh-text">{{ weddingDetails.groomMother }}</div>
+              </div>
+              <div class="border-l pl-3" :style="{ borderColor: `${goldAccent}30` }">
+                <div class="font-bold font-moulpali text-[11px] mb-1" :style="{ color: config.colors.primary }">មាតាបិតាកូនក្រមុំ</div>
+                <div v-if="weddingDetails.brideFather" class="font-semibold kh-text">{{ weddingDetails.brideFather }}</div>
+                <div v-if="weddingDetails.brideMother" class="font-semibold kh-text">{{ weddingDetails.brideMother }}</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </template>
+
+      <!-- ===============================================================
+           LAYOUT B: SWISS / VOGUE MINIMALIST EDITORIAL (Zero Heavy Boxes!)
+           Minimalist Celebration, Ivory Classic, Nordic Clean
+           =============================================================== -->
+      <template v-else-if="innerLayout === 'swiss-minimal'">
+        <section class="space-y-6 pt-2">
+          <!-- Hairline Editorial Masthead -->
+          <div class="border-y py-5 text-center space-y-2" :style="{ borderColor: `${config.colors.accent}35` }">
+            <div class="text-[10px] font-bold uppercase tracking-[0.32em] opacity-70" :style="{ color: config.colors.primary }">
+              {{ config.coverBadgeText }}
+            </div>
+            <h1 class="text-4xl sm:text-5xl font-light tracking-[0.12em] uppercase" :style="{ fontFamily: headingFontFamily, color: config.colors.accent }">
+              {{ hostLine }}
+            </h1>
+            <div class="text-xs tracking-[0.16em] uppercase opacity-70 kh-text">{{ eventTitle }}</div>
+          </div>
+
+          <!-- Full-Width Uncropped Editorial Photo -->
+          <div v-if="effectiveHeroImage" class="w-full aspect-[16/11] overflow-hidden shadow-md">
+            <img :src="effectiveHeroImage" :alt="hostLine" class="w-full h-full object-cover" />
+          </div>
+
+          <!-- Swiss 2-Column Split: Giant Date Number Left | Guest Greeting Right -->
+          <div class="grid grid-cols-12 gap-4 items-center border-y py-5" :style="{ borderColor: `${config.colors.accent}25` }">
+            <div class="col-span-4 text-center border-r pr-3" :style="{ borderColor: `${config.colors.accent}25` }">
+              <div class="text-4xl sm:text-5xl font-serif font-light leading-none" :style="{ color: config.colors.accent }">
+                {{ calendarData?.highlightDay || '27' }}
+              </div>
+              <div class="text-[10px] font-bold uppercase tracking-[0.2em] mt-1 opacity-75">
+                {{ calendarData ? `${calendarData.monthLabel.slice(0, 3)} ${calendarData.year}` : 'DEC 2026' }}
+              </div>
+            </div>
+            <div class="col-span-8 text-left space-y-1.5 pl-1">
+              <div class="text-[10px] uppercase tracking-[0.18em] opacity-60">Cordially Inviting</div>
+              <div class="text-sm sm:text-base font-bold font-moulpali" :style="{ color: config.colors.accent }">
+                {{ guestDisplayName }}
+              </div>
+              <p class="text-xs leading-relaxed opacity-80 kh-text">{{ greetingText }}</p>
+            </div>
+          </div>
+
+          <!-- Parents Hairline Row -->
           <div
             v-if="weddingDetails && (weddingDetails.groomFather || weddingDetails.groomMother || weddingDetails.brideFather || weddingDetails.brideMother)"
-            class="grid grid-cols-2 gap-3 text-xs rounded-2xl p-4 mb-5 border text-center"
-            :style="subBlockStyle"
+            class="grid grid-cols-2 gap-4 text-center text-xs pb-4 border-b"
+            :style="{ borderColor: `${config.colors.accent}20` }"
           >
-            <div class="space-y-1">
-              <div class="font-bold font-moulpali text-[11px]" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
-                មាតាបិតាកូនកម្លោះ
-              </div>
+            <div>
+              <div class="text-[10px] font-moulpali uppercase tracking-wider opacity-70 mb-1">មាតាបិតាកូនកម្លោះ</div>
               <div v-if="weddingDetails.groomFather" class="font-semibold kh-text">{{ weddingDetails.groomFather }}</div>
               <div v-if="weddingDetails.groomMother" class="font-semibold kh-text">{{ weddingDetails.groomMother }}</div>
             </div>
-            <div class="space-y-1 border-l pl-2" :style="{ borderColor: `${goldAccent}35` }">
-              <div class="font-bold font-moulpali text-[11px]" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
-                មាតាបិតាកូនក្រមុំ
-              </div>
+            <div class="border-l pl-3" :style="{ borderColor: `${config.colors.accent}20` }">
+              <div class="text-[10px] font-moulpali uppercase tracking-wider opacity-70 mb-1">មាតាបិតាកូនក្រមុំ</div>
               <div v-if="weddingDetails.brideFather" class="font-semibold kh-text">{{ weddingDetails.brideFather }}</div>
               <div v-if="weddingDetails.brideMother" class="font-semibold kh-text">{{ weddingDetails.brideMother }}</div>
             </div>
           </div>
+        </section>
+      </template>
 
-          <div
-            class="inline-block rounded-xl px-4 py-2 text-sm font-bold font-moulpali mb-4 border"
-            :style="subBlockStyle"
-          >
-            ភ្ញៀវកិត្តិយស៖ {{ guestDisplayName }}
+      <!-- ===============================================================
+           LAYOUT C: FLORAL CATHEDRAL ARCH (Romantic Garden / Rose / Sakura)
+           =============================================================== -->
+      <template v-else-if="innerLayout === 'floral-cathedral'">
+        <section
+          class="relative rounded-[36px] p-6 sm:p-8 text-center shadow-xl border-2 overflow-hidden"
+          :style="{ backgroundColor: config.colors.surface, borderColor: `${config.colors.primary}45` }"
+        >
+          <!-- Botanical Leaf / Floral Corners -->
+          <KhmerOrnament kind="leaf-corner" :color="config.colors.primary" :size="68" class="pointer-events-none absolute top-0 left-0 opacity-75" />
+          <KhmerOrnament kind="leaf-corner" :color="config.colors.primary" :size="68" class="pointer-events-none absolute top-0 right-0 rotate-90 opacity-75" />
+
+          <div class="relative z-10 space-y-4">
+            <div class="text-[10px] font-bold uppercase tracking-[0.24em]" :style="{ color: config.colors.primary }">
+              {{ config.coverBadgeText }}
+            </div>
+
+            <!-- Cathedral Arch Photo + Overlapping Circular Gold Monogram Crest -->
+            <div v-if="effectiveHeroImage" class="relative mx-auto max-w-[235px] pb-5">
+              <div
+                class="w-full h-72 rounded-t-full rounded-b-2xl overflow-hidden border-[3px] p-1.5 shadow-xl bg-white"
+                :style="{ borderColor: config.colors.primary }"
+              >
+                <img :src="effectiveHeroImage" :alt="hostLine" class="w-full h-full object-cover rounded-t-full rounded-b-xl" />
+              </div>
+              <div
+                class="absolute left-1/2 -translate-x-1/2 bottom-0 w-12 h-12 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-xs font-serif font-extrabold text-white"
+                style="background: linear-gradient(135deg, #d4af37 0%, #9a6c0f 100%);"
+              >
+                {{ monogram }}
+              </div>
+            </div>
+
+            <h1 class="text-4xl font-bold pt-1" :style="{ fontFamily: headingFontFamily, color: config.colors.accent }">
+              {{ hostLine }}
+            </h1>
+            <p class="text-xs font-semibold opacity-75 kh-text">{{ eventTitle }}</p>
+
+            <!-- Soft Ribbon Guest Tag -->
+            <div
+              class="inline-flex items-center gap-2 px-5 py-2 rounded-full border text-sm font-bold font-moulpali shadow-xs"
+              :style="{ backgroundColor: `${config.colors.primary}14`, borderColor: `${config.colors.primary}45`, color: config.colors.accent }"
+            >
+              <span>&#10047;</span>
+              <span>{{ guestDisplayName }}</span>
+              <span>&#10047;</span>
+            </div>
+
+            <p class="text-xs sm:text-sm leading-relaxed opacity-85 kh-text max-w-sm mx-auto">{{ greetingText }}</p>
+
+            <div
+              v-if="weddingDetails && (weddingDetails.groomFather || weddingDetails.groomMother || weddingDetails.brideFather || weddingDetails.brideMother)"
+              class="grid grid-cols-2 gap-3 text-xs rounded-2xl p-3.5 border"
+              :style="subBlockStyle"
+            >
+              <div>
+                <div class="font-bold font-moulpali text-[11px]" :style="{ color: config.colors.primary }">មាតាបិតាកូនកម្លោះ</div>
+                <div v-if="weddingDetails.groomFather" class="font-semibold kh-text">{{ weddingDetails.groomFather }}</div>
+                <div v-if="weddingDetails.groomMother" class="font-semibold kh-text">{{ weddingDetails.groomMother }}</div>
+              </div>
+              <div class="border-l pl-2" :style="{ borderColor: `${config.colors.primary}30` }">
+                <div class="font-bold font-moulpali text-[11px]" :style="{ color: config.colors.primary }">មាតាបិតាកូនក្រមុំ</div>
+                <div v-if="weddingDetails.brideFather" class="font-semibold kh-text">{{ weddingDetails.brideFather }}</div>
+                <div v-if="weddingDetails.brideMother" class="font-semibold kh-text">{{ weddingDetails.brideMother }}</div>
+              </div>
+            </div>
           </div>
+        </section>
+      </template>
 
-          <p class="text-sm leading-relaxed opacity-90 kh-text">
-            {{ greetingText }}
-          </p>
-        </div>
-      </section>
+      <!-- ===============================================================
+           LAYOUT D & E: ROYAL PALACE KBACH SCROLL / MIDNIGHT VELVET GALA
+           =============================================================== -->
+      <template v-else>
+        <section
+          class="relative rounded-3xl p-6 sm:p-8 text-center shadow-xl overflow-hidden"
+          :class="themeStyle === 'midnight-gala' ? 'p-[2px] neon-gold-ring' : 'border-2'"
+          :style="themeStyle === 'midnight-gala' ? {} : innerCardStyle"
+        >
+          <div :class="themeStyle === 'midnight-gala' ? 'rounded-[22px] p-6 sm:p-8 bg-[#0b1120] text-amber-50' : 'relative'">
+            <!-- Ornate Corner Crests for Royal Palace -->
+            <template v-if="innerLayout === 'royal-palace'">
+              <KhmerOrnament kind="kbach-corner" :color="goldAccent" :size="44" class="pointer-events-none absolute -top-2 -left-2 opacity-80" />
+              <KhmerOrnament kind="kbach-corner" :color="goldAccent" :size="44" class="pointer-events-none absolute -top-2 -right-2 rotate-90 opacity-80" />
+            </template>
 
-      <!-- Signature teabka.com-Inspired Mini Calendar & Live Countdown -->
+            <KhmerOrnament kind="lotus" :color="goldAccent" :size="68" class="mx-auto mb-2" />
+            <div class="text-xs font-bold tracking-[0.14em] uppercase mb-2 kh-text" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
+              {{ config.coverBadgeText }}
+            </div>
+
+            <h1
+              class="text-3xl sm:text-4xl font-bold mb-1.5"
+              :class="isDarkTheme ? 'gold-calligraphy' : ''"
+              :style="{
+                fontFamily: headingFontFamily,
+                ...(isDarkTheme ? {} : { color: config.colors.accent })
+              }"
+            >
+              {{ hostLine }}
+            </h1>
+            <p class="text-sm font-semibold opacity-85 kh-text mb-5">{{ eventTitle }}</p>
+
+            <!-- Circular Royal Medallion Portrait -->
+            <div
+              v-if="effectiveHeroImage"
+              class="mb-6 mx-auto w-52 h-52 sm:w-56 sm:h-56 rounded-full overflow-hidden border-[3px] p-1.5 shadow-2xl"
+              :style="{ borderColor: goldAccent, background: 'rgba(212,175,55,0.12)' }"
+            >
+              <img :src="effectiveHeroImage" :alt="`${hostLine} portrait`" class="w-full h-full object-cover rounded-full" />
+            </div>
+
+            <!-- Parents Block (មាតាបិតាទាំងសងខាង) -->
+            <div
+              v-if="weddingDetails && (weddingDetails.groomFather || weddingDetails.groomMother || weddingDetails.brideFather || weddingDetails.brideMother)"
+              class="grid grid-cols-2 gap-3 text-xs rounded-2xl p-4 mb-5 border text-center"
+              :style="subBlockStyle"
+            >
+              <div class="space-y-1">
+                <div class="font-bold font-moulpali text-[11px]" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
+                  មាតាបិតាកូនកម្លោះ
+                </div>
+                <div v-if="weddingDetails.groomFather" class="font-semibold kh-text">{{ weddingDetails.groomFather }}</div>
+                <div v-if="weddingDetails.groomMother" class="font-semibold kh-text">{{ weddingDetails.groomMother }}</div>
+              </div>
+              <div class="space-y-1 border-l pl-2" :style="{ borderColor: `${goldAccent}35` }">
+                <div class="font-bold font-moulpali text-[11px]" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.primary }">
+                  មាតាបិតាកូនក្រមុំ
+                </div>
+                <div v-if="weddingDetails.brideFather" class="font-semibold kh-text">{{ weddingDetails.brideFather }}</div>
+                <div v-if="weddingDetails.brideMother" class="font-semibold kh-text">{{ weddingDetails.brideMother }}</div>
+              </div>
+            </div>
+
+            <div
+              class="inline-block rounded-xl px-4 py-2 text-sm font-bold font-moulpali mb-4 border"
+              :style="subBlockStyle"
+            >
+              ភ្ញៀវកិត្តិយស៖ {{ guestDisplayName }}
+            </div>
+
+            <p class="text-sm leading-relaxed opacity-90 kh-text">
+              {{ greetingText }}
+            </p>
+          </div>
+        </section>
+      </template>
+
+      <!-- Save The Date / Live Countdown (Adapted to Layout: Swiss Hairline vs Editorial Banner vs Wall Calendar) -->
       <section
-        v-if="config.sections.countdown"
+        v-if="config.sections.countdown && innerLayout !== 'swiss-minimal'"
         class="inv-reveal rounded-3xl p-6 shadow-xl border text-center space-y-4"
         :style="innerCardStyle"
       >
@@ -709,8 +931,8 @@
         </div>
         <div class="text-xs font-semibold opacity-80">{{ formattedDate }}</div>
 
-        <!-- Mini Monthly Wall Calendar Grid with Wedding Day Highlight -->
-        <div v-if="calendarData" class="max-w-[270px] mx-auto rounded-2xl p-3.5 border shadow-inner" :style="subBlockStyle">
+        <!-- Mini Monthly Wall Calendar Grid (shown on Floral Cathedral & Royal Palace, omitted on Editorial Cinema which has its 3-col strip) -->
+        <div v-if="calendarData && innerLayout !== 'editorial-cinema'" class="max-w-[270px] mx-auto rounded-2xl p-3.5 border shadow-inner" :style="subBlockStyle">
           <div class="text-xs font-extrabold uppercase tracking-widest mb-2" :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.accent }">
             {{ calendarData.monthLabel }} {{ calendarData.year }}
           </div>
@@ -723,7 +945,7 @@
               v-for="day in calendarData.daysInMonth"
               :key="day"
               class="h-7 w-7 mx-auto rounded-full flex items-center justify-center transition"
-              :class="day === calendarData.highlightDay ? 'font-extrabold shadow-md inv-date-glow text-slate-950' : 'opacity-80'"
+              :class="day === calendarData.highlightDay ? 'font-extrabold shadow-md inv-date-glow text-white' : 'opacity-80'"
               :style="day === calendarData.highlightDay ? { backgroundColor: goldAccent } : {}"
             >
               {{ day }}
@@ -991,6 +1213,20 @@ const props = withDefaults(defineProps<{
 const themeStyle = computed(() => props.config.themeStyle || 'ivory')
 const effectiveCover = computed(() => props.config.coverEffect || 'standard')
 const galleryStyle = computed(() => props.config.galleryStyle || (isDarkTheme.value ? 'ornate-frame' : 'polaroid-tape'))
+
+// 5 Genuinely Different Inner Page Layouts so templates don't look identical when opened!
+const innerLayout = computed<'editorial-cinema' | 'swiss-minimal' | 'floral-cathedral' | 'royal-palace' | 'midnight-velvet'>(() => {
+  const badge = (props.config.coverBadgeText || '').toLowerCase()
+  const style = (props.config.style || '').toLowerCase()
+  const ts = themeStyle.value.toLowerCase()
+  const cov = effectiveCover.value.toLowerCase()
+
+  if (ts === 'midnight-gala' || galleryStyle.value === 'orbit-3d') return 'midnight-velvet'
+  if (isDarkTheme.value || props.config.ornamentStyle === 'khmer-gold' || ts === 'crimson' || ts === 'wine' || ts === 'royal-emerald') return 'royal-palace'
+  if (badge.includes('minimal') || style === 'minimal' || ts === 'minimal-linen' || ts === 'nordic') return 'swiss-minimal'
+  if (badge.includes('bohemian') || badge.includes('sunset') || badge.includes('coastal') || badge.includes('amalfi') || badge.includes('cinema') || ts === 'ocean-curtain' || cov === 'curtain-ribbon' || cov === 'book-flip') return 'editorial-cinema'
+  return 'floral-cathedral'
+})
 
 // Detect dark background hex accurately so contrast is ALWAYS crisp
 const isDarkTheme = computed(() => {
