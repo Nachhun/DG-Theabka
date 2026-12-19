@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\InvitationTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -109,5 +110,74 @@ class DgInvitationApiTest extends TestCase
         $this->actingAs($host, 'sanctum')->postJson("/api/events/{$eventId}/guests/checkin", [
             'token' => $token,
         ])->assertOk()->assertJsonPath('already_checked_in', false);
+    }
+
+    public function test_user_profile_password_and_admin_management_security(): void
+    {
+        $admin = User::create([
+            'name' => 'Root Admin',
+            'email' => 'root@test.com',
+            'password' => 'admin1234',
+            'role' => 'admin',
+        ]);
+
+        // Register new host via API
+        $reg = $this->postJson('/api/auth/register', [
+            'name' => 'New Host',
+            'email' => 'newhost@test.com',
+            'phone' => '012999888',
+            'password' => 'pass1234',
+        ])->assertStatus(201);
+
+        $hostToken = $reg->json('token');
+        $hostId = $reg->json('user.id');
+
+        // Update profile
+        $this->withToken($hostToken)->putJson('/api/auth/me', [
+            'name' => 'Updated Host',
+            'phone' => '017111222',
+        ])->assertOk()->assertJsonPath('user.name', 'Updated Host');
+
+        // Wrong current password rejected (400)
+        $this->withToken($hostToken)->putJson('/api/auth/password', [
+            'currentPassword' => 'wrongpass',
+            'newPassword' => 'newpass999',
+        ])->assertStatus(400);
+
+        // Valid password change succeeds and works for login
+        $this->withToken($hostToken)->putJson('/api/auth/password', [
+            'currentPassword' => 'pass1234',
+            'newPassword' => 'newpass999',
+        ])->assertOk();
+
+        $this->postJson('/api/auth/login', [
+            'email' => 'newhost@test.com',
+            'password' => 'newpass999',
+        ])->assertOk();
+
+        // Draft templates hidden from public even with ?all=1, visible to Admin
+        InvitationTemplate::create([
+            'name' => 'Secret Draft Theme',
+            'slug' => 'secret-draft-theme',
+            'category' => 'Wedding',
+            'layout_key' => 'khmer-royal',
+            'ui_config' => ['colors' => ['primary' => '#000']],
+            'is_active' => false,
+        ]);
+
+        $this->getJson('/api/templates?all=1')
+            ->assertOk()
+            ->assertJsonCount(0, 'templates');
+
+        $this->actingAs($admin, 'sanctum')
+            ->getJson('/api/templates?all=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'templates');
+
+        // Admin DB Status, Backup & Self-Delete Guard
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/db-status')->assertOk();
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/backup')->assertOk();
+        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$admin->id}")->assertStatus(400);
+        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/users/{$hostId}")->assertOk();
     }
 }

@@ -116,6 +116,17 @@
         </div>
 
         <div v-else class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              Showing {{ filteredEvents.length }} of {{ events.length }} order(s)
+            </div>
+            <input
+              v-model="orderSearch"
+              type="text"
+              placeholder="Search order title, host, or venue..."
+              class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-64 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            />
+          </div>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
@@ -128,7 +139,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100 text-sm">
-                <tr v-for="ev in events" :key="ev.id" class="hover:bg-slate-50/60">
+                <tr v-for="ev in filteredEvents" :key="ev.id" class="hover:bg-slate-50/60">
                   <td class="px-5 py-4">
                     <div class="flex items-center gap-2">
                       <span class="text-[11px] font-mono text-slate-400">#{{ ev.id.slice(-6).toUpperCase() }}</span>
@@ -202,32 +213,61 @@
         </div>
       </div>
 
-      <!-- TAB 2: USER PROFILE SETTINGS -->
-      <div v-else class="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
-        <h2 class="text-lg font-extrabold text-slate-900 mb-1">Update My Profile</h2>
-        <p class="text-xs text-slate-500 mb-5">Changes are saved directly to your account &amp; XAMPP MySQL database.</p>
+      <!-- TAB 2: USER PROFILE & SECURITY SETTINGS -->
+      <div v-else class="grid md:grid-cols-2 gap-6 items-start">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">Update My Profile</h2>
+          <p class="text-xs text-slate-500 mb-5">Changes are saved directly to your Laravel MySQL account.</p>
 
-        <form class="space-y-4" @submit.prevent="saveProfile">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
-            <input v-model="profileForm.name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Email (Login ID)</label>
-            <input :value="user.email" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Phone / Telegram</label>
-            <input v-model="profileForm.phone" placeholder="012 345 678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
-          </div>
-          <button
-            type="submit"
-            :disabled="savingProfile"
-            class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50"
-          >
-            {{ savingProfile ? 'Saving...' : 'Save Profile' }}
-          </button>
-        </form>
+          <form class="space-y-4" @submit.prevent="saveProfile">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+              <input v-model="profileForm.name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Email (Login ID)</label>
+              <input :value="user.email" disabled class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm text-slate-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Phone / Telegram</label>
+              <input v-model="profileForm.phone" placeholder="012 345 678" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button
+              type="submit"
+              :disabled="savingProfile"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-50"
+            >
+              {{ savingProfile ? 'Saving...' : 'Save Profile' }}
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-lg font-extrabold text-slate-900 mb-1">Change Password</h2>
+          <p class="text-xs text-slate-500 mb-5">Keep your account secure with a strong password (min 6 characters).</p>
+
+          <form class="space-y-4" @submit.prevent="savePassword">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Current Password</label>
+              <input v-model="passwordForm.currentPassword" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">New Password</label>
+              <input v-model="passwordForm.newPassword" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Confirm New Password</label>
+              <input v-model="passwordForm.confirmPassword" type="password" required minlength="6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <button
+              type="submit"
+              :disabled="savingPassword"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
+            >
+              {{ savingPassword ? 'Updating...' : 'Update Password' }}
+            </button>
+          </form>
+        </div>
       </div>
 
       <!-- Create New Order / Event Modal -->
@@ -298,6 +338,7 @@ const { user, fetchUser } = useAuth()
 await fetchUser()
 
 const activeTab = ref<'orders' | 'profile'>('orders')
+const orderSearch = ref('')
 const events = ref<EventWithStats[]>([])
 const templates = ref<InvitationTemplate[]>([])
 const toast = ref('')
@@ -308,6 +349,24 @@ const profileForm = reactive({
   phone: user.value?.phone || ''
 })
 const savingProfile = ref(false)
+
+const passwordForm = reactive({
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+const savingPassword = ref(false)
+
+const filteredEvents = computed(() => {
+  const q = orderSearch.value.trim().toLowerCase()
+  if (!q) return events.value
+  return events.value.filter(ev =>
+    ev.title.toLowerCase().includes(q) ||
+    ev.hostLine.toLowerCase().includes(q) ||
+    ev.venueName.toLowerCase().includes(q) ||
+    ev.templateName.toLowerCase().includes(q)
+  )
+})
 
 const showCreateModal = ref(false)
 const creatingOrder = ref(false)
@@ -408,6 +467,33 @@ async function saveProfile() {
     errorMsg.value = err?.data?.statusMessage || 'Failed to update profile.'
   } finally {
     savingProfile.value = false
+  }
+}
+
+async function savePassword() {
+  toast.value = ''
+  errorMsg.value = ''
+  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+    errorMsg.value = 'New password and confirmation do not match.'
+    return
+  }
+  savingPassword.value = true
+  try {
+    await $fetch('/api/auth/password', {
+      method: 'PUT',
+      body: {
+        currentPassword: passwordForm.currentPassword,
+        newPassword: passwordForm.newPassword
+      }
+    })
+    passwordForm.currentPassword = ''
+    passwordForm.newPassword = ''
+    passwordForm.confirmPassword = ''
+    toast.value = 'Password updated successfully.'
+  } catch (err: any) {
+    errorMsg.value = err?.data?.statusMessage || err?.data?.message || 'Failed to update password.'
+  } finally {
+    savingPassword.value = false
   }
 }
 
