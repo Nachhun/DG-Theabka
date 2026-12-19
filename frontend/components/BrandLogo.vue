@@ -1,5 +1,5 @@
 <template>
-  <div class="inline-flex items-center gap-2.5 select-none">
+  <div class="inline-flex items-center gap-2.5 select-none shrink-0 whitespace-nowrap">
     <!-- Royal Velvet & Gold Crest Icon -->
     <img
       src="/brand/dg-theabka-mark.svg"
@@ -9,7 +9,7 @@
     />
 
     <!-- Wordmark & Khmer Sub-Brand -->
-    <div v-if="variant === 'full'" class="leading-tight">
+    <div v-if="variant === 'full'" class="leading-tight whitespace-nowrap">
       <div
         class="font-serif font-extrabold tracking-tight"
         :class="size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-base' : 'text-lg'"
@@ -17,13 +17,13 @@
         <span class="dg-brand-gold">DG</span><span class="text-[#20998b]">.</span><span class="dg-brand-gold">Theabka</span>
       </div>
       <div
-        class="font-bold tracking-[0.14em] uppercase kh-text"
+        class="font-bold tracking-[0.1em] uppercase kh-text"
         :class="[
-          size === 'lg' ? 'text-[11px]' : 'text-[9.5px]',
+          size === 'lg' ? 'text-[11px]' : 'text-[9px]',
           dark ? 'text-amber-200/80' : 'text-[#20998b]'
         ]"
       >
-        ធៀបការឌីជីថល &bull; DIGITAL INVITATION
+        ធៀបការឌីជីថល <span class="hidden xl:inline">&bull; DIGITAL INVITATION</span>
       </div>
     </div>
   </div>

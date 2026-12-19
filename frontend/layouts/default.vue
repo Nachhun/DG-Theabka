@@ -6,10 +6,10 @@
           <BrandLogo size="md" />
         </NuxtLink>
 
-        <nav class="hidden md:flex items-center gap-1">
+        <nav class="hidden md:flex items-center gap-1 shrink-0">
           <NuxtLink
             to="/"
-            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap"
             exact-active-class="bg-blue-50 text-blue-700"
           >
             Templates
@@ -17,7 +17,7 @@
           <NuxtLink
             v-if="user"
             to="/me"
-            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 whitespace-nowrap"
             active-class="bg-blue-50 text-blue-700"
           >
             Me
@@ -25,7 +25,7 @@
           <NuxtLink
             v-if="user?.role === 'admin'"
             to="/admin/templates"
-            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-amber-700 hover:bg-amber-50"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-amber-700 hover:bg-amber-50 whitespace-nowrap"
             active-class="bg-amber-50 text-amber-800"
           >
             Admin Templates
@@ -33,32 +33,32 @@
           <NuxtLink
             v-if="user?.role === 'admin'"
             to="/admin/orders"
-            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-amber-700 hover:bg-amber-50"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-amber-700 hover:bg-amber-50 whitespace-nowrap"
             active-class="bg-amber-50 text-amber-800"
           >
-            KHQR Orders
+            KHQR &amp; Pricing
           </NuxtLink>
           <NuxtLink
             v-if="user?.role === 'admin'"
             to="/admin/users"
-            class="px-3.5 py-2 rounded-lg text-sm font-semibold text-amber-700 hover:bg-amber-50"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-amber-700 hover:bg-amber-50 whitespace-nowrap"
             active-class="bg-amber-50 text-amber-800"
           >
-            Users &amp; MySQL
+            Users
           </NuxtLink>
         </nav>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <template v-if="user">
             <span
-              class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
+              class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap"
               :class="user.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'"
             >
               {{ user.role.toUpperCase() }} &bull; {{ user.name }}
             </span>
             <button
               type="button"
-              class="hidden md:inline-block px-3.5 py-2 rounded-lg text-sm font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100"
+              class="hidden md:inline-block px-3 py-2 rounded-lg text-[13px] font-semibold border border-slate-200 text-slate-700 hover:bg-slate-100 whitespace-nowrap"
               @click="logout"
             >
               Logout
