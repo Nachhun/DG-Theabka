@@ -326,70 +326,89 @@
     </div>
 
     <!-- =================================================================
-         3B. COVER: 3D ENVELOPE FLAP (coverEffect === 'envelope-flap')
+         3B. COVER: LUXURY 3D ENVELOPE FLAP (coverEffect === 'envelope-flap')
          ================================================================= -->
     <div
       v-else-if="config.sections.envelopeIntro && !opened && effectiveCover === 'envelope-flap'"
-      class="relative flex items-center justify-center p-6 overflow-hidden envelope-stage select-none cursor-pointer"
+      class="relative flex items-center justify-center p-5 sm:p-6 overflow-hidden envelope-stage select-none cursor-pointer"
       :class="compact ? 'min-h-[580px]' : 'min-h-screen'"
-      :style="coverCanvasStyle"
+      :style="{
+        background: `radial-gradient(circle at 50% 35%, ${config.colors.surface} 0%, ${config.colors.primary}18 60%, ${config.colors.accent}22 100%)`
+      }"
       @click="triggerCoverOpen(1150)"
     >
-      <div class="relative w-full max-w-xs sm:max-w-sm pt-20">
-        <!-- Rising Letter Card Inside Envelope -->
+      <!-- Subtle Gold Corner Ornaments -->
+      <div class="pointer-events-none">
+        <KhmerOrnament kind="kbach-corner" color="#c99726" :size="48" class="absolute top-3 left-3 opacity-55" />
+        <KhmerOrnament kind="kbach-corner" color="#c99726" :size="48" class="absolute top-3 right-3 rotate-90 opacity-55" />
+        <KhmerOrnament kind="kbach-corner" color="#c99726" :size="48" class="absolute bottom-3 left-3 -rotate-90 opacity-55" />
+        <KhmerOrnament kind="kbach-corner" color="#c99726" :size="48" class="absolute bottom-3 right-3 rotate-180 opacity-55" />
+      </div>
+
+      <div class="relative w-full max-w-xs sm:max-w-sm pt-36">
+        <!-- Rising Luxury Letter Card Inside Envelope (Fully Visible Above Flap, Zero Clipped Text) -->
         <div
-          class="envelope-letter absolute inset-x-4 top-8 rounded-2xl border-2 p-5 text-center shadow-xl z-10"
-          :class="doorOpening ? 'letter-rise' : 'opacity-90'"
+          class="envelope-letter absolute inset-x-3 top-0 rounded-t-2xl rounded-b-xl border-2 px-5 pt-5 pb-14 text-center shadow-xl z-10"
+          :class="doorOpening ? 'letter-rise' : ''"
           :style="{
-            backgroundColor: config.colors.surface,
-            borderColor: goldAccent,
-            color: config.colors.text
+            backgroundColor: '#fffdf9',
+            borderColor: '#d4af37',
+            color: '#8d6310'
           }"
         >
-          <div class="text-[10px] font-bold uppercase tracking-[0.18em] mb-1" :style="{ color: config.colors.primary }">
+          <div class="text-[10px] font-bold uppercase tracking-[0.2em] mb-1" :style="{ color: config.colors.primary }">
             {{ shortBadge }}
           </div>
-          <div class="text-xl font-bold mb-1" :style="{ color: config.colors.accent, fontFamily: headingFontFamily }">
+          <div
+            class="text-2xl sm:text-3xl font-bold leading-snug mb-1"
+            style="background: linear-gradient(135deg, #9a6c0f 0%, #c99726 50%, #8f620d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;"
+            :style="{ fontFamily: headingFontFamily }"
+          >
             {{ hostLine }}
           </div>
-          <div class="text-[11px] font-bold kh-text opacity-80">{{ guestDisplayName }}</div>
+          <div class="text-[11px] font-semibold tracking-wider uppercase opacity-85 kh-text" style="color: #9a6c0f;">
+            {{ formattedDateShort }}
+          </div>
         </div>
 
-        <!-- Envelope Body -->
+        <!-- Satin Luxury Envelope Body -->
         <div
-          class="relative h-64 rounded-b-2xl rounded-t-md shadow-2xl border-2 overflow-visible z-20 flex flex-col items-center justify-end pb-6"
+          class="relative h-64 rounded-b-2xl rounded-t-md shadow-2xl border-2 overflow-visible z-20 flex flex-col items-center justify-end pb-6 px-4"
           :style="{
-            background: `linear-gradient(160deg, ${config.colors.accent} 0%, ${config.colors.background} 100%)`,
-            borderColor: goldAccent
+            background: `linear-gradient(160deg, ${config.colors.accent} 0%, ${config.colors.primary} 100%)`,
+            borderColor: '#e5c158'
           }"
         >
+          <!-- Inner Gold Stitch Accent -->
+          <div class="pointer-events-none absolute inset-2 rounded-b-xl border border-amber-200/35" />
+
           <!-- Triangular Animated Top Flap -->
           <div
             class="envelope-flap absolute top-0 inset-x-0 h-24 z-30 pointer-events-none"
             :class="{ 'flap-open': doorOpening }"
           >
             <svg viewBox="0 0 320 96" preserveAspectRatio="none" class="w-full h-full drop-shadow-md">
-              <polygon points="0,0 320,0 160,92" :fill="config.colors.accent" :stroke="goldAccent" stroke-width="2" />
+              <polygon points="0,0 320,0 160,90" :fill="config.colors.accent" stroke="#e5c158" stroke-width="2" />
             </svg>
-            <!-- Wax Seal on Flap Tip -->
+            <!-- Metallic Royal Gold Wax Seal with Couple Monogram -->
             <div
-              class="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 w-11 h-11 rounded-full border-2 border-amber-100 flex items-center justify-center text-xs font-extrabold text-slate-950 shadow-xl wax-seal-breathe"
-              :style="{ backgroundColor: goldAccent }"
+              class="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 w-12 h-12 rounded-full border-2 border-amber-100 flex items-center justify-center text-xs font-serif font-extrabold text-amber-50 shadow-xl wax-seal-breathe"
+              style="background: radial-gradient(circle at 35% 30%, #f6d365 0%, #c99726 58%, #8f620d 100%);"
             >
-              &#10022;
+              {{ monogram }}
             </div>
           </div>
 
-          <div class="text-[10px] uppercase tracking-[0.2em] text-amber-200/90 font-bold mb-1 kh-text">
-            សូមគោរពអញ្ជើញ
+          <div class="text-[10px] uppercase tracking-[0.2em] text-amber-100 font-bold mb-1 kh-text">
+            សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
           </div>
-          <div class="text-sm font-bold font-moulpali text-white mb-3 px-3 truncate max-w-full">
+          <div class="text-base font-bold font-moulpali text-white mb-3.5 px-3 truncate max-w-full drop-shadow-sm">
             {{ guestDisplayName }}
           </div>
           <button
             type="button"
-            class="inv-open-pulse px-6 py-2 rounded-full text-xs font-bold text-slate-950 shadow-lg kh-text"
-            :style="{ backgroundColor: goldAccent }"
+            class="inv-open-pulse px-7 py-2.5 rounded-full text-xs font-bold text-white border border-amber-200/80 shadow-xl kh-text transition hover:brightness-110"
+            style="background: linear-gradient(135deg, #d4af37 0%, #9a6c0f 100%);"
             @click.stop="triggerCoverOpen(1150)"
           >
             {{ shortBtnLabel(config.ctaButtonText) || 'បើកស្រោមសំបុត្រ' }}
@@ -792,6 +811,19 @@
           title="កម្រងរូបភាពអនុស្សាវរីយ៍ 3D"
           :accent-color="goldAccent"
           :compact="compact"
+        />
+      </section>
+
+      <section
+        v-else-if="effectiveGalleryImages.length && galleryStyle === 'polaroid-tape'"
+        class="inv-reveal rounded-3xl p-5 shadow-xl border"
+        :style="innerCardStyle"
+      >
+        <PolaroidScrapbookGallery
+          :images="effectiveGalleryImages"
+          :moments="weddingDetails?.photoMoments || []"
+          title="កម្រងរូបភាពអនុស្សាវរីយ៍"
+          :dark-mode="isDarkTheme"
         />
       </section>
 
