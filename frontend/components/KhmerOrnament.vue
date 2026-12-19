@@ -1,22 +1,54 @@
 <template>
-  <!-- Sacred Golden Khmer Lotus Crest -->
+  <!-- Luxury Royal Wedding Crest (Intertwined Gold Rings, Diamond Crown & Khmer Filigree Wreath) -->
   <svg
     v-if="kind === 'lotus'"
     :width="size"
-    :height="Math.round(size * 0.62)"
-    viewBox="0 0 120 74"
+    :height="Math.round(size * 0.72)"
+    viewBox="0 0 140 100"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
   >
-    <path d="M60 6C53 20 49 34 60 54C71 34 67 20 60 6Z" :fill="color" fill-opacity="0.95" />
-    <path d="M60 54C46 48 36 33 40 16C48 22 55 34 60 54Z" :fill="color" fill-opacity="0.82" />
-    <path d="M60 54C74 48 84 33 80 16C72 22 65 34 60 54Z" :fill="color" fill-opacity="0.82" />
-    <path d="M60 55C40 53 23 42 18 28C30 30 46 39 60 55Z" :fill="color" fill-opacity="0.65" />
-    <path d="M60 55C80 53 97 42 102 28C90 30 74 39 60 55Z" :fill="color" fill-opacity="0.65" />
-    <path d="M22 60C40 65 80 65 98 60" :stroke="color" stroke-width="1.8" stroke-linecap="round" />
-    <circle cx="60" cy="66" r="2.6" :fill="color" />
-    <path d="M40 66H52M68 66H80" :stroke="color" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.7" />
+    <defs>
+      <linearGradient :id="gradId" x1="15" y1="8" x2="125" y2="92" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#FFF7D6" />
+        <stop offset="45%" :stop-color="color" />
+        <stop offset="100%" stop-color="#9A6B16" />
+      </linearGradient>
+    </defs>
+
+    <!-- Royal Top Diamond Star & Crown Arch -->
+    <path d="M70 6L74.5 16L84 19.5L74.5 23L70 33L65.5 23L56 19.5L65.5 16L70 6Z" :fill="`url(#${gradId})`" />
+    <path d="M44 26C52 18 60 15 70 15C80 15 88 18 96 26" :stroke="`url(#${gradId})`" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85" />
+    <circle cx="42" cy="27" r="2" :fill="`url(#${gradId})`" />
+    <circle cx="98" cy="27" r="2" :fill="`url(#${gradId})`" />
+
+    <!-- Intertwined Wedding Rings -->
+    <circle cx="58" cy="54" r="19" :stroke="`url(#${gradId})`" stroke-width="3.2" />
+    <circle cx="58" cy="54" r="15.5" :stroke="`url(#${gradId})`" stroke-width="0.9" stroke-opacity="0.55" />
+    <circle cx="82" cy="54" r="19" :stroke="`url(#${gradId})`" stroke-width="3.2" />
+    <circle cx="82" cy="54" r="15.5" :stroke="`url(#${gradId})`" stroke-width="0.9" stroke-opacity="0.55" />
+
+    <!-- Petite Heart Highlight at Ring Intersection -->
+    <path d="M70 59.5C70 59.5 64.5 55.8 64.5 52.3C64.5 50.4 66 49 67.8 49C68.9 49 69.6 49.6 70 50.4C70.4 49.6 71.1 49 72.2 49C74 49 75.5 50.4 75.5 52.3C75.5 55.8 70 59.5 70 59.5Z" :fill="`url(#${gradId})`" />
+
+    <!-- Left Royal Botanical / Kbach Wreath Wing -->
+    <path d="M36 74C22 66 15 50 20 34C22 27 26 23 30 20" :stroke="`url(#${gradId})`" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M21 56C13 53 10 46 13 40C19 43 22 49 21 56Z" :fill="`url(#${gradId})`" fill-opacity="0.85" />
+    <path d="M26 67C18 67 13 62 15 56C22 57 26 61 26 67Z" :fill="`url(#${gradId})`" fill-opacity="0.72" />
+    <path d="M22 42C16 37 16 30 21 26C25 31 26 37 22 42Z" :fill="`url(#${gradId})`" fill-opacity="0.8" />
+
+    <!-- Right Royal Botanical / Kbach Wreath Wing -->
+    <path d="M104 74C118 66 125 50 120 34C118 27 114 23 110 20" :stroke="`url(#${gradId})`" stroke-width="1.6" stroke-linecap="round" />
+    <path d="M119 56C127 53 130 46 127 40C121 43 118 49 119 56Z" :fill="`url(#${gradId})`" fill-opacity="0.85" />
+    <path d="M114 67C122 67 127 62 125 56C118 57 114 61 114 67Z" :fill="`url(#${gradId})`" fill-opacity="0.72" />
+    <path d="M118 42C124 37 124 30 119 26C115 31 114 37 118 42Z" :fill="`url(#${gradId})`" fill-opacity="0.8" />
+
+    <!-- Bottom Royal Flourish & Diamond -->
+    <path d="M34 83C50 91 90 91 106 83" :stroke="`url(#${gradId})`" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.85" />
+    <path d="M70 84L74 89L70 94L66 89L70 84Z" :fill="`url(#${gradId})`" />
+    <circle cx="56" cy="89" r="1.7" :fill="`url(#${gradId})`" fill-opacity="0.8" />
+    <circle cx="84" cy="89" r="1.7" :fill="`url(#${gradId})`" fill-opacity="0.8" />
   </svg>
 
   <!-- Khmer Kbach Corner Flourish -->
@@ -73,7 +105,7 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   kind?: 'lotus' | 'kbach-corner' | 'leaf-corner' | 'divider'
   color?: string
   size?: number
@@ -82,4 +114,6 @@ withDefaults(defineProps<{
   color: '#D4AF37',
   size: 72
 })
+
+const gradId = computed(() => `wedding-crest-${(props.color || 'gold').replace(/[^a-zA-Z0-9]/g, '')}`)
 </script>

@@ -132,15 +132,21 @@
           :class="doorOpening ? 'opacity-0 scale-110 pointer-events-none' : 'opacity-100 scale-100'"
         >
           <div
-            class="w-28 h-28 sm:w-32 sm:h-32 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 mb-5 wax-seal-breathe"
+            class="w-32 h-32 sm:w-36 sm:h-36 rounded-full flex flex-col items-center justify-center shadow-2xl border-[3px] mb-5 wax-seal-breathe"
             :style="{
-              backgroundColor: config.colors.surface,
-              borderColor: goldAccent,
-              color: config.colors.accent
+              background: isDarkTheme
+                ? `radial-gradient(circle at 50% 35%, ${config.colors.accent} 0%, ${config.colors.background} 100%)`
+                : config.colors.surface,
+              borderColor: goldAccent
             }"
           >
-            <KhmerOrnament kind="lotus" :color="goldAccent" :size="54" />
-            <span class="text-[11px] font-moul mt-1" :style="{ color: config.colors.accent }">បើកទ្វារ</span>
+            <KhmerOrnament kind="lotus" :color="goldAccent" :size="76" />
+            <span
+              class="text-[11px] font-moul mt-1"
+              :style="{ color: isDarkTheme ? '#FDE68A' : config.colors.accent }"
+            >
+              បើកទ្វារ
+            </span>
           </div>
 
           <div
