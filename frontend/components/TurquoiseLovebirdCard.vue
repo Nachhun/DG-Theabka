@@ -179,22 +179,15 @@
               </div>
             </div>
 
-            <!-- Uploaded Photos Gallery -->
+            <!-- Uploaded Photos 3D Flying Orbit Gallery (Click any photo to pop up!) -->
             <div v-if="galleryImages && galleryImages.length" class="space-y-3">
-              <div class="font-moul text-sm" :style="{ color: tealDark }">កម្រងរូបភាពអនុស្សាវរីយ៍</div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div
-                  v-for="(img, i) in galleryImages"
-                  :key="i"
-                  class="rounded-xl overflow-hidden border bg-white"
-                  :style="{ borderColor: teal }"
-                >
-                  <img :src="img" :alt="weddingDetails?.photoMoments?.[i]?.title || `Moment ${i + 1}`" loading="lazy" class="w-full h-36 object-cover" />
-                  <div v-if="weddingDetails?.photoMoments?.[i]?.title" class="p-1.5 text-[11px] font-bold kh-text truncate">
-                    {{ weddingDetails.photoMoments[i].title }}
-                  </div>
-                </div>
-              </div>
+              <PhotoOrbit3D
+                :images="galleryImages"
+                :moments="weddingDetails?.photoMoments || []"
+                title="កម្រងរូបភាពអនុស្សាវរីយ៍ 3D"
+                :accent-color="teal"
+                :compact="compact"
+              />
             </div>
 
             <!-- KHQR Digital Gift -->
