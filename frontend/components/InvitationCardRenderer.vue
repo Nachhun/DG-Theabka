@@ -326,7 +326,7 @@
     </div>
 
     <!-- =================================================================
-         3B. COVER: LUXURY 3D ENVELOPE FLAP (coverEffect === 'envelope-flap')
+         3B. COVER: LUXURY 3D ENVELOPE FLAP (Couple Photo Rises Out on Open!)
          ================================================================= -->
     <div
       v-else-if="config.sections.envelopeIntro && !opened && effectiveCover === 'envelope-flap'"
@@ -335,7 +335,7 @@
       :style="{
         background: `radial-gradient(circle at 50% 35%, ${config.colors.surface} 0%, ${config.colors.primary}18 60%, ${config.colors.accent}22 100%)`
       }"
-      @click="triggerCoverOpen(1150)"
+      @click="triggerCoverOpen(1450)"
     >
       <!-- Subtle Gold Corner Ornaments -->
       <div class="pointer-events-none">
@@ -345,71 +345,90 @@
         <KhmerOrnament kind="kbach-corner" color="#c99726" :size="48" class="absolute bottom-3 right-3 rotate-180 opacity-55" />
       </div>
 
-      <div class="relative w-full max-w-xs sm:max-w-sm pt-36">
-        <!-- Rising Luxury Letter Card Inside Envelope (Fully Visible Above Flap, Zero Clipped Text) -->
+      <div class="relative w-full max-w-xs sm:max-w-sm pt-44 pb-4">
+        <!-- Envelope Back Wall (sits behind the rising photo card) -->
         <div
-          class="envelope-letter absolute inset-x-3 top-0 rounded-t-2xl rounded-b-xl border-2 px-5 pt-5 pb-14 text-center shadow-xl z-10"
-          :class="doorOpening ? 'letter-rise' : ''"
+          class="absolute inset-x-0 bottom-4 h-64 rounded-b-2xl rounded-t-md z-0"
+          :style="{ background: config.colors.accent }"
+        />
+
+        <!-- Rising Couple Photo Invitation Card (tucked inside envelope, glides UP & OUT when opened!) -->
+        <div
+          class="env-photo-letter absolute inset-x-3 bottom-8 rounded-2xl border-2 p-3.5 text-center shadow-2xl"
+          :class="doorOpening ? 'env-photo-letter-out z-30' : 'env-photo-letter-in z-10'"
           :style="{
             backgroundColor: '#fffdf9',
             borderColor: '#d4af37',
             color: '#8d6310'
           }"
         >
-          <div class="text-[10px] font-bold uppercase tracking-[0.2em] mb-1" :style="{ color: config.colors.primary }">
+          <!-- Couple Hero Portrait Image Rising Out of the Envelope -->
+          <div
+            v-if="effectiveHeroImage"
+            class="mx-auto w-36 h-40 sm:w-40 sm:h-44 rounded-t-full rounded-b-xl overflow-hidden border-2 p-1 bg-white shadow-md mb-2"
+            style="border-color: #d4af37;"
+          >
+            <img :src="effectiveHeroImage" :alt="hostLine" class="w-full h-full object-cover object-top rounded-t-full rounded-b-lg" />
+          </div>
+          <div class="text-[9px] font-bold uppercase tracking-[0.2em]" :style="{ color: config.colors.primary }">
             {{ shortBadge }}
           </div>
           <div
-            class="text-2xl sm:text-3xl font-bold leading-snug mb-1"
+            class="text-xl sm:text-2xl font-bold leading-snug"
             style="background: linear-gradient(135deg, #9a6c0f 0%, #c99726 50%, #8f620d 100%); -webkit-background-clip: text; background-clip: text; color: transparent;"
             :style="{ fontFamily: headingFontFamily }"
           >
             {{ hostLine }}
           </div>
-          <div class="text-[11px] font-semibold tracking-wider uppercase opacity-85 kh-text" style="color: #9a6c0f;">
+          <div class="text-[10px] font-semibold tracking-wider uppercase opacity-85 kh-text" style="color: #9a6c0f;">
             {{ formattedDateShort }}
           </div>
         </div>
 
-        <!-- Satin Luxury Envelope Body -->
+        <!-- Triangular Animated Top Flap (flips open upward behind rising card!) -->
         <div
-          class="relative h-64 rounded-b-2xl rounded-t-md shadow-2xl border-2 overflow-visible z-20 flex flex-col items-center justify-end pb-6 px-4"
+          class="env-top-flap absolute inset-x-0 bottom-[272px] translate-y-full h-24 pointer-events-none"
+          :class="doorOpening ? 'env-top-flap-open z-10' : 'z-30'"
+        >
+          <svg viewBox="0 0 320 96" preserveAspectRatio="none" class="w-full h-full drop-shadow-md">
+            <polygon points="0,0 320,0 160,90" :fill="config.colors.accent" stroke="#e5c158" stroke-width="2" />
+          </svg>
+          <!-- Metallic Royal Gold Wax Seal (fades cleanly as flap opens, never mirrors!) -->
+          <div
+            class="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 w-12 h-12 rounded-full border-2 border-amber-100 flex items-center justify-center text-xs font-serif font-extrabold text-amber-50 shadow-xl transition-opacity duration-200 wax-seal-breathe"
+            :class="doorOpening ? 'opacity-0' : 'opacity-100'"
+            style="background: radial-gradient(circle at 35% 30%, #f6d365 0%, #c99726 58%, #8f620d 100%);"
+          >
+            {{ monogram }}
+          </div>
+        </div>
+
+        <!-- Front Satin Envelope Pocket (sits in front of tucked card, behind fully risen card) -->
+        <div
+          class="relative h-64 rounded-b-2xl rounded-t-md shadow-2xl border-2 overflow-hidden z-20 flex flex-col items-center justify-end pb-6 px-4"
           :style="{
             background: `linear-gradient(160deg, ${config.colors.accent} 0%, ${config.colors.primary} 100%)`,
             borderColor: '#e5c158'
           }"
         >
+          <!-- Decorative Envelope Pocket V-Fold Highlight -->
+          <svg viewBox="0 0 320 120" preserveAspectRatio="none" class="pointer-events-none absolute top-0 inset-x-0 w-full h-28 opacity-25">
+            <polygon points="0,0 160,92 320,0 320,120 0,120" fill="#ffffff" />
+          </svg>
           <!-- Inner Gold Stitch Accent -->
           <div class="pointer-events-none absolute inset-2 rounded-b-xl border border-amber-200/35" />
 
-          <!-- Triangular Animated Top Flap -->
-          <div
-            class="envelope-flap absolute top-0 inset-x-0 h-24 z-30 pointer-events-none"
-            :class="{ 'flap-open': doorOpening }"
-          >
-            <svg viewBox="0 0 320 96" preserveAspectRatio="none" class="w-full h-full drop-shadow-md">
-              <polygon points="0,0 320,0 160,90" :fill="config.colors.accent" stroke="#e5c158" stroke-width="2" />
-            </svg>
-            <!-- Metallic Royal Gold Wax Seal with Couple Monogram -->
-            <div
-              class="absolute left-1/2 -translate-x-1/2 bottom-0 translate-y-1/2 w-12 h-12 rounded-full border-2 border-amber-100 flex items-center justify-center text-xs font-serif font-extrabold text-amber-50 shadow-xl wax-seal-breathe"
-              style="background: radial-gradient(circle at 35% 30%, #f6d365 0%, #c99726 58%, #8f620d 100%);"
-            >
-              {{ monogram }}
-            </div>
-          </div>
-
-          <div class="text-[10px] uppercase tracking-[0.2em] text-amber-100 font-bold mb-1 kh-text">
+          <div class="relative z-10 text-[10px] uppercase tracking-[0.2em] text-amber-100 font-bold mb-1 kh-text">
             សូមគោរពអញ្ជើញ &bull; CORDIALLY INVITING
           </div>
-          <div class="text-base font-bold font-moulpali text-white mb-3.5 px-3 truncate max-w-full drop-shadow-sm">
+          <div class="relative z-10 text-base font-bold font-moulpali text-white mb-3.5 px-3 truncate max-w-full drop-shadow-sm">
             {{ guestDisplayName }}
           </div>
           <button
             type="button"
-            class="inv-open-pulse px-7 py-2.5 rounded-full text-xs font-bold text-white border border-amber-200/80 shadow-xl kh-text transition hover:brightness-110"
+            class="relative z-10 inv-open-pulse px-7 py-2.5 rounded-full text-xs font-bold text-white border border-amber-200/80 shadow-xl kh-text transition hover:brightness-110"
             style="background: linear-gradient(135deg, #d4af37 0%, #9a6c0f 100%);"
-            @click.stop="triggerCoverOpen(1150)"
+            @click.stop="triggerCoverOpen(1450)"
           >
             {{ shortBtnLabel(config.ctaButtonText) || 'បើកស្រោមសំបុត្រ' }}
           </button>
@@ -1564,5 +1583,30 @@ const countdown = computed(() => {
 .book-cover-flipped {
   transform: rotateY(-135deg);
   opacity: 0.25;
+}
+
+.env-top-flap {
+  transform-origin: top center;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.env-top-flap-open {
+  transform: translateY(100%) rotateX(175deg);
+}
+
+.env-photo-letter {
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.22s, opacity 0.35s ease 0.12s;
+  will-change: transform, opacity;
+}
+
+.env-photo-letter-in {
+  transform: translateY(20px) scale(0.92);
+  opacity: 0;
+}
+
+.env-photo-letter-out {
+  transform: translateY(-195px) scale(1.04);
+  opacity: 1;
 }
 </style>
