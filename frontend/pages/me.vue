@@ -286,15 +286,15 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- KHQR Checkout Modal -->
-      <KhqrCheckoutModal
-        :open="checkoutOpen"
-        :event-item="checkoutEvent"
-        @close="checkoutOpen = false"
-        @submitted="onPaymentSubmitted"
-      />
+        <!-- KHQR Checkout Modal -->
+        <KhqrCheckoutModal
+          :open="checkoutOpen"
+          :event-item="checkoutEvent"
+          @close="checkoutOpen = false"
+          @submitted="onPaymentSubmitted"
+        />
+      </div>
 
       <!-- TAB 2: USER PROFILE & SECURITY SETTINGS -->
       <div v-else class="grid md:grid-cols-2 gap-6 items-start">
