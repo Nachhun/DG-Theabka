@@ -103,20 +103,23 @@
                     :style="{ background: `linear-gradient(180deg, ${tpl.uiConfig.colors.background}35 0%, ${tpl.uiConfig.colors.background}E6 100%)` }"
                   />
                   <div class="relative z-10">
-                    <div class="text-[9px] font-extrabold uppercase tracking-[0.16em] mb-1 text-amber-200">
-                      {{ tpl.uiConfig.coverBadgeText }}
+                    <div class="text-[9px] font-bold uppercase tracking-[0.14em] mb-1 text-amber-200 font-moulpali truncate">
+                      {{ shortCardLabel(tpl.uiConfig.coverBadgeText) }}
                     </div>
-                    <div class="text-lg font-bold text-white mb-2" style="font-family: 'Playfair Display', serif;">
+                    <div
+                      class="text-lg font-bold text-white mb-2 truncate"
+                      :style="{ fontFamily: `'${tpl.uiConfig.fonts.heading}', 'Moulpali', 'Playfair Display', serif` }"
+                    >
                       Sokha &amp; Dara
                     </div>
                     <div class="rounded-lg px-2 py-1.5 mb-2 text-[10px] font-bold kh-text border border-amber-300/50 bg-black/35 backdrop-blur-sm">
                       សូមគោរពអញ្ជើញ<br>លោក សុខ ដារ៉ា
                     </div>
                     <div
-                      class="py-1.5 px-3 rounded-full text-[10px] font-bold text-slate-950 shadow-sm truncate"
+                      class="py-1.5 px-3 rounded-full text-[10px] font-bold text-slate-950 shadow-sm truncate kh-text"
                       :style="{ backgroundColor: tpl.uiConfig.colors.primary }"
                     >
-                      {{ tpl.uiConfig.ctaButtonText }}
+                      {{ shortCardLabel(tpl.uiConfig.ctaButtonText) }}
                     </div>
                   </div>
                 </div>
@@ -162,9 +165,9 @@
               <!-- Hover Preview Badge -->
               <div
                 class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full backdrop-blur text-[11px] font-bold shadow-sm opacity-95 group-hover:opacity-100"
-                :class="tpl.uiConfig.coverEffect === '3d-door' ? 'bg-amber-400 text-slate-950' : 'bg-white/90 text-slate-800'"
+                :class="tpl.uiConfig.coverEffect === '3d-door' ? 'bg-amber-400 text-slate-950' : (tpl.uiConfig.coverEffect === 'curtain-ribbon' ? 'bg-sky-600 text-white' : (tpl.uiConfig.coverEffect === 'book-flip' ? 'bg-indigo-700 text-white' : 'bg-white/90 text-slate-800'))"
               >
-                {{ tpl.uiConfig.coverEffect === '3d-door' ? '3D Door Animation' : '3D Preview' }}
+                {{ coverBadgeLabel(tpl.uiConfig.coverEffect) }}
               </div>
             </div>
 
@@ -282,6 +285,15 @@ const previewTemplate = ref<InvitationTemplate | null>(null)
 function shortCardLabel(text: string): string {
   if (!text) return ''
   return text.split('•')[0]?.trim() || text
+}
+
+function coverBadgeLabel(effect?: string): string {
+  if (effect === '3d-door') return '3D Door Reveal'
+  if (effect === 'curtain-ribbon') return 'Silk Curtain'
+  if (effect === 'book-flip') return '3D Book Flip'
+  if (effect === 'wax-seal') return 'Wax Seal Arch'
+  if (effect === 'photo-arch') return 'Photo Arch'
+  return 'Royal Silk'
 }
 
 const categories = computed(() => {

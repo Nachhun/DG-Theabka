@@ -163,16 +163,39 @@
             </div>
 
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Ornament &amp; Cover Effect</label>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Theme Style &amp; Opening Animation</label>
               <div class="grid grid-cols-2 gap-2">
-                <select v-model="form.uiConfig.ornamentStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option value="khmer-gold">Khmer Gold (✦ ♦ ✦)</option>
-                  <option value="minimal-line">Minimal Editorial Line</option>
-                  <option value="floral-blush">Romantic Floral (✿ ❀ ✿)</option>
+                <select v-model="form.uiConfig.themeStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="crimson">Khmer Crimson Silk</option>
+                  <option value="wine">Royal Wine Velvet</option>
+                  <option value="royal-emerald">Angkor Emerald Gold</option>
+                  <option value="ivory">Royal Ivory Gold</option>
+                  <option value="ivory-rose-gold">Ivory Rose-Gold</option>
+                  <option value="leaf">Botanical Garden Leaf</option>
+                  <option value="pastel">Soft Pastel Silk</option>
+                  <option value="ocean-curtain-ribbon">Ocean Curtain Azure</option>
+                  <option value="midnight-gala">Midnight Gold Gala</option>
                 </select>
                 <select v-model="form.uiConfig.coverEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
-                  <option value="standard">Standard Cover</option>
-                  <option value="3d-door">3D Animated Door Reveal</option>
+                  <option value="standard">Royal Silk Cover</option>
+                  <option value="3d-door">3D Double Palace Doors</option>
+                  <option value="curtain-ribbon">Silk Curtain &amp; Ribbon</option>
+                  <option value="book-flip">3D Book-Flip Folio</option>
+                  <option value="wax-seal">Wax Seal Photo Arch</option>
+                  <option value="photo-arch">Tall Photo Arch</option>
+                </select>
+                <select v-model="form.uiConfig.galleryStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="ornate-frame">Gallery: Ornate Gold Frame</option>
+                  <option value="polaroid-tape">Gallery: Polaroid Washi Tape</option>
+                  <option value="masonry-arch">Gallery: Arched Portraits</option>
+                  <option value="editorial-grid">Gallery: Editorial Grid</option>
+                </select>
+                <select v-model="form.uiConfig.particleEffect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="gold-petals">Effect: Gold Petals (❖)</option>
+                  <option value="hearts">Effect: Floating Hearts (♥)</option>
+                  <option value="sakura">Effect: Sakura Petals (✿)</option>
+                  <option value="sparkles">Effect: Gold Sparkles (✦)</option>
+                  <option value="none">Effect: None</option>
                 </select>
               </div>
             </div>
@@ -263,7 +286,12 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Heading Font</label>
                 <select v-model="form.uiConfig.fonts.heading" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option>Moul</option>
+                  <option>Moulpali</option>
                   <option>Noto Serif Khmer</option>
+                  <option>Great Vibes</option>
+                  <option>Alex Brush</option>
+                  <option>Cormorant Garamond</option>
                   <option>Playfair Display</option>
                   <option>Plus Jakarta Sans</option>
                 </select>
@@ -271,6 +299,8 @@
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Body Font</label>
                 <select v-model="form.uiConfig.fonts.body" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option>Kantumruy Pro</option>
+                  <option>Battambang</option>
                   <option>Noto Sans Khmer</option>
                   <option>Plus Jakarta Sans</option>
                 </select>
@@ -370,7 +400,10 @@ function defaultUiConfig(): TemplateUiConfig {
       body: 'Noto Sans Khmer'
     },
     ornamentStyle: 'khmer-gold',
+    themeStyle: 'crimson',
     coverEffect: 'standard',
+    galleryStyle: 'ornate-frame',
+    particleEffect: 'gold-petals',
     coverBadgeText: 'សិរីមង្គលអាពាហ៍ពិពាហ៍ • WEDDING INVITATION',
     ctaButtonText: 'បើកធៀបអញ្ជើញ • Open Invitation',
     customHtmlUrl: '',
@@ -428,7 +461,10 @@ function selectTemplate(tpl: TemplateWithUsage) {
   if (cloned.sections.khqrGift === undefined) cloned.sections.khqrGift = true
   cloned.customHtmlUrl = cloned.customHtmlUrl || ''
   cloned.thumbnailUrl = cloned.thumbnailUrl || ''
+  cloned.themeStyle = cloned.themeStyle || 'ivory'
   cloned.coverEffect = cloned.coverEffect || 'standard'
+  cloned.galleryStyle = cloned.galleryStyle || 'ornate-frame'
+  cloned.particleEffect = cloned.particleEffect || 'gold-petals'
   form.uiConfig = cloned
 }
 

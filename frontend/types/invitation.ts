@@ -22,9 +22,12 @@ export interface TemplateUiConfig {
     body: string
   }
   ornamentStyle: 'khmer-gold' | 'minimal-line' | 'floral-blush'
+  themeStyle?: 'crimson' | 'wine' | 'ivory' | 'ivory-rose-gold' | 'leaf' | 'pastel' | 'ocean-curtain-ribbon' | 'midnight-gala' | 'royal-emerald'
   coverBadgeText: string
   ctaButtonText: string
-  coverEffect?: 'standard' | '3d-door'
+  coverEffect?: 'standard' | '3d-door' | 'curtain-ribbon' | 'book-flip' | 'wax-seal' | 'photo-arch'
+  galleryStyle?: 'ornate-frame' | 'polaroid-tape' | 'editorial-grid' | 'masonry-arch'
+  particleEffect?: 'gold-petals' | 'hearts' | 'sakura' | 'sparkles' | 'none'
   doorStyle?: 'royal-gold' | 'angkor-palace' | 'floral-ivory' | 'emerald-velvet' | 'burgundy-silk'
   customHtmlUrl?: string
   thumbnailUrl?: string

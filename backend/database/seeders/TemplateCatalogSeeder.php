@@ -114,9 +114,19 @@ class TemplateCatalogSeeder extends Seeder
 
         $coverIndex = 0;
 
-        foreach ($khmerTemplates as $t) {
+        $khmerThemeStyles = ['crimson', 'ivory', 'royal-emerald', 'wine', 'ivory-rose-gold', 'ivory', 'wine', 'pastel', 'crimson', 'ivory', 'midnight-gala', 'ivory', 'ivory', 'wine', 'midnight-gala', 'ivory-rose-gold', 'ivory', 'ivory-rose-gold', 'wine', 'royal-emerald'];
+        $khmerCovers = ['standard', 'wax-seal', 'book-flip', 'standard', 'photo-arch', 'wax-seal', 'book-flip', 'curtain-ribbon', 'standard', 'photo-arch', 'book-flip', 'wax-seal', 'standard', 'book-flip', 'curtain-ribbon', 'wax-seal', 'photo-arch', 'photo-arch', 'book-flip', 'standard'];
+        $khmerGalleries = ['ornate-frame', 'masonry-arch', 'ornate-frame', 'ornate-frame', 'masonry-arch', 'polaroid-tape', 'ornate-frame', 'editorial-grid', 'ornate-frame', 'masonry-arch', 'ornate-frame', 'polaroid-tape', 'masonry-arch', 'ornate-frame', 'editorial-grid', 'polaroid-tape', 'editorial-grid', 'masonry-arch', 'ornate-frame', 'ornate-frame'];
+        $khmerParticles = ['gold-petals', 'gold-petals', 'sparkles', 'gold-petals', 'hearts', 'gold-petals', 'sparkles', 'sparkles', 'gold-petals', 'gold-petals', 'sparkles', 'hearts', 'gold-petals', 'gold-petals', 'sparkles', 'sakura', 'gold-petals', 'sakura', 'sparkles', 'gold-petals'];
+
+        foreach ($khmerTemplates as $i => $t) {
             [$slug, $name, $desc, $bg, $surface, $primary, $accent, $text, $badge, $cta, $customHtml, $customThumb] = $t;
             $thumb = $customThumb ?: $pickCover($coverIndex++);
+            $themeStyle = $khmerThemeStyles[$i % count($khmerThemeStyles)];
+            $coverEffect = $khmerCovers[$i % count($khmerCovers)];
+            $galleryStyle = $khmerGalleries[$i % count($khmerGalleries)];
+            $particle = $khmerParticles[$i % count($khmerParticles)];
+            $headingFont = in_array($i, [0, 3, 8, 13, 14, 18], true) ? 'Moul' : 'Moulpali';
             InvitationTemplate::updateOrCreate(
                 ['slug' => $slug],
                 [
@@ -126,9 +136,12 @@ class TemplateCatalogSeeder extends Seeder
                     'description' => $desc,
                     'ui_config' => [
                         'colors' => ['background' => $bg, 'surface' => $surface, 'primary' => $primary, 'accent' => $accent, 'text' => $text],
-                        'fonts' => ['heading' => 'Noto Serif Khmer', 'body' => 'Noto Sans Khmer'],
+                        'fonts' => ['heading' => $headingFont, 'body' => 'Kantumruy Pro'],
                         'ornamentStyle' => 'khmer-gold',
-                        'coverEffect' => 'standard',
+                        'themeStyle' => $themeStyle,
+                        'coverEffect' => $coverEffect,
+                        'galleryStyle' => $galleryStyle,
+                        'particleEffect' => $particle,
                         'coverBadgeText' => $badge,
                         'ctaButtonText' => $cta,
                         'customHtmlUrl' => $customHtml,
@@ -140,7 +153,13 @@ class TemplateCatalogSeeder extends Seeder
             );
         }
 
-        foreach ($globalTemplates as $t) {
+        $globalThemeStyles = ['ivory', 'ivory-rose-gold', 'ivory', 'leaf', 'ocean-curtain-ribbon', 'pastel', 'midnight-gala', 'wine', 'leaf', 'ivory-rose-gold', 'pastel', 'ivory-rose-gold', 'pastel', 'midnight-gala', 'wine', 'ivory', 'ivory-rose-gold', 'ocean-curtain-ribbon', 'midnight-gala', 'midnight-gala'];
+        $globalCovers = ['photo-arch', 'wax-seal', 'book-flip', 'photo-arch', 'curtain-ribbon', 'wax-seal', 'book-flip', 'book-flip', 'photo-arch', 'wax-seal', 'standard', 'photo-arch', 'curtain-ribbon', 'book-flip', 'wax-seal', 'photo-arch', 'wax-seal', 'curtain-ribbon', 'book-flip', 'standard'];
+        $globalGalleries = ['editorial-grid', 'polaroid-tape', 'masonry-arch', 'polaroid-tape', 'editorial-grid', 'polaroid-tape', 'editorial-grid', 'ornate-frame', 'polaroid-tape', 'masonry-arch', 'editorial-grid', 'polaroid-tape', 'masonry-arch', 'editorial-grid', 'polaroid-tape', 'masonry-arch', 'polaroid-tape', 'editorial-grid', 'editorial-grid', 'editorial-grid'];
+        $globalParticles = ['sparkles', 'hearts', 'sparkles', 'none', 'sparkles', 'sakura', 'sparkles', 'gold-petals', 'none', 'hearts', 'none', 'hearts', 'sakura', 'sparkles', 'gold-petals', 'sparkles', 'hearts', 'sparkles', 'sparkles', 'sparkles'];
+        $globalFonts = ['Cormorant Garamond', 'Great Vibes', 'Alex Brush', 'Cormorant Garamond', 'Great Vibes', 'Alex Brush', 'Playfair Display', 'Playfair Display', 'Cormorant Garamond', 'Great Vibes', 'Plus Jakarta Sans', 'Cormorant Garamond', 'Alex Brush', 'Playfair Display', 'Great Vibes', 'Cormorant Garamond', 'Great Vibes', 'Playfair Display', 'Playfair Display', 'Plus Jakarta Sans'];
+
+        foreach ($globalTemplates as $i => $t) {
             [$slug, $name, $desc, $bg, $surface, $primary, $accent, $text, $badge, $cta, $layoutKey, $ornament] = $t;
             $thumb = $pickCover($coverIndex++);
             InvitationTemplate::updateOrCreate(
@@ -152,9 +171,12 @@ class TemplateCatalogSeeder extends Seeder
                     'description' => $desc,
                     'ui_config' => [
                         'colors' => ['background' => $bg, 'surface' => $surface, 'primary' => $primary, 'accent' => $accent, 'text' => $text],
-                        'fonts' => ['heading' => 'Playfair Display', 'body' => 'Plus Jakarta Sans'],
+                        'fonts' => ['heading' => $globalFonts[$i % count($globalFonts)], 'body' => 'Kantumruy Pro'],
                         'ornamentStyle' => $ornament,
-                        'coverEffect' => 'standard',
+                        'themeStyle' => $globalThemeStyles[$i % count($globalThemeStyles)],
+                        'coverEffect' => $globalCovers[$i % count($globalCovers)],
+                        'galleryStyle' => $globalGalleries[$i % count($globalGalleries)],
+                        'particleEffect' => $globalParticles[$i % count($globalParticles)],
                         'coverBadgeText' => $badge,
                         'ctaButtonText' => $cta,
                         'customHtmlUrl' => '',
@@ -166,7 +188,15 @@ class TemplateCatalogSeeder extends Seeder
             );
         }
 
-        foreach ($doorTemplates as $t) {
+        $doorThemeMap = [
+            'angkor-palace' => 'crimson',
+            'royal-gold' => 'wine',
+            'burgundy-silk' => 'crimson',
+            'emerald-velvet' => 'royal-emerald',
+            'floral-ivory' => 'ivory-rose-gold',
+        ];
+
+        foreach ($doorTemplates as $i => $t) {
             [$slug, $name, $desc, $bg, $surface, $primary, $accent, $text, $badge, $cta, $doorStyle] = $t;
             $thumb = $pickCover($coverIndex++);
             InvitationTemplate::updateOrCreate(
@@ -178,9 +208,12 @@ class TemplateCatalogSeeder extends Seeder
                     'description' => $desc,
                     'ui_config' => [
                         'colors' => ['background' => $bg, 'surface' => $surface, 'primary' => $primary, 'accent' => $accent, 'text' => $text],
-                        'fonts' => ['heading' => 'Noto Serif Khmer', 'body' => 'Noto Sans Khmer'],
+                        'fonts' => ['heading' => 'Moul', 'body' => 'Kantumruy Pro'],
                         'ornamentStyle' => 'khmer-gold',
+                        'themeStyle' => $doorThemeMap[$doorStyle] ?? 'crimson',
                         'coverEffect' => '3d-door',
+                        'galleryStyle' => $i % 2 === 0 ? 'ornate-frame' : 'masonry-arch',
+                        'particleEffect' => $i % 3 === 0 ? 'gold-petals' : 'sparkles',
                         'doorStyle' => $doorStyle,
                         'coverBadgeText' => $badge,
                         'ctaButtonText' => $cta,
