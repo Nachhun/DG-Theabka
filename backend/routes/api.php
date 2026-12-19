@@ -1,0 +1,80 @@
+<?php
+
+use App\Http\Controllers\Api\AdminController;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\EventController;
+use App\Http\Controllers\Api\GuestController;
+use App\Http\Controllers\Api\PublicInvitationController;
+use App\Http\Controllers\Api\TemplateController;
+use App\Http\Controllers\Api\UploadController;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+
+// Public Health Check
+Route::get('/health', function () {
+    try {
+        DB::connection()->getPdo();
+        $dbConnected = true;
+    } catch (Throwable) {
+        $dbConnected = false;
+    }
+
+    return response()->json([
+        'status' => 'ok',
+        'service' => 'dg-invitation-laravel-api',
+        'database' => [
+            'engine' => config('database.default'),
+            'connected' => $dbConnected,
+            'name' => config('database.connections.mysql.database'),
+        ],
+    ]);
+});
+
+// Auth (Rate Limited)
+Route::middleware('throttle:15,1')->group(function () {
+    Route::post('/auth/register', [AuthController::class, 'register']);
+    Route::post('/auth/login', [AuthController::class, 'login']);
+});
+Route::get('/auth/me', [AuthController::class, 'me']);
+Route::post('/auth/logout', [AuthController::class, 'logout']);
+
+// Public Templates & Personalized Invitations
+Route::get('/templates', [TemplateController::class, 'index']);
+Route::get('/invite/{slug}', [PublicInvitationController::class, 'show']);
+Route::post('/invite/{slug}/rsvp', [PublicInvitationController::class, 'submitRsvp'])
+    ->middleware('throttle:20,1');
+
+// Authenticated User / Host Routes
+Route::middleware('auth:sanctum')->group(function () {
+    Route::put('/auth/me', [AuthController::class, 'updateProfile']);
+    Route::put('/auth/password', [AuthController::class, 'updatePassword']);
+    Route::post('/upload', [UploadController::class, 'store'])->middleware('throttle:20,1');
+
+    // Host Events CRUD
+    Route::get('/events', [EventController::class, 'index']);
+    Route::post('/events', [EventController::class, 'store']);
+    Route::get('/events/{event}', [EventController::class, 'show']);
+    Route::put('/events/{event}', [EventController::class, 'update']);
+    Route::delete('/events/{event}', [EventController::class, 'destroy']);
+
+    // Host Guest (Invitationer) CRUD + Bulk CSV + Event-Day Check-In
+    Route::post('/events/{event}/guests', [GuestController::class, 'store']);
+    Route::post('/events/{event}/guests/bulk', [GuestController::class, 'bulkImport']);
+    Route::post('/events/{event}/guests/checkin', [GuestController::class, 'checkIn']);
+    Route::put('/events/{event}/guests/{guest}', [GuestController::class, 'update']);
+    Route::delete('/events/{event}/guests/{guest}', [GuestController::class, 'destroy']);
+
+    // Admin-Only Routes (RBAC Protected)
+    Route::middleware('admin')->group(function () {
+        Route::post('/templates', [TemplateController::class, 'store']);
+        Route::put('/templates/{template}', [TemplateController::class, 'update']);
+        Route::delete('/templates/{template}', [TemplateController::class, 'destroy']);
+
+        Route::get('/admin/stats', [AdminController::class, 'stats']);
+        Route::get('/admin/db-status', [AdminController::class, 'dbStatus']);
+        Route::get('/admin/users', [AdminController::class, 'users']);
+        Route::put('/admin/users/{user}', [AdminController::class, 'updateUserRole']);
+        Route::delete('/admin/users/{user}', [AdminController::class, 'deleteUser']);
+        Route::get('/admin/backup', [AdminController::class, 'backup']);
+    });
+});

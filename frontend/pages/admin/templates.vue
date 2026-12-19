@@ -2,9 +2,9 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
     <div v-if="!user || user.role !== 'admin'" class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
       <h2 class="text-lg font-bold text-amber-900 mb-2">Admin Access Required</h2>
-      <p class="text-sm text-amber-800 mb-4">Please sign in with an Admin account (<code>admin@dg.com</code> / <code>admin123</code>) to CRUD Invitation UI Templates.</p>
-      <NuxtLink to="/login" class="inline-block px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-600 text-white hover:bg-amber-700">
-        Go to Sign In
+      <p class="text-sm text-amber-800 mb-4">Please sign in through the restricted Administrator Portal to manage Invitation UI Templates.</p>
+      <NuxtLink to="/admin/login" class="inline-block px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-600 text-white hover:bg-amber-700">
+        Go to Admin Sign In
       </NuxtLink>
     </div>
 

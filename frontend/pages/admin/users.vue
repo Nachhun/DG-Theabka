@@ -2,8 +2,8 @@
   <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
     <div v-if="!user || user.role !== 'admin'" class="bg-amber-50 border border-amber-200 rounded-2xl p-6 text-center">
       <h2 class="text-lg font-bold text-amber-900 mb-2">Admin Access Required</h2>
-      <p class="text-sm text-amber-800 mb-4">Sign in as Admin (<code>admin@dg.com</code> / <code>admin123</code>) to manage users and view XAMPP MySQL status.</p>
-      <NuxtLink to="/login" class="inline-block px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-600 text-white">Go to Sign In</NuxtLink>
+      <p class="text-sm text-amber-800 mb-4">Please sign in through the restricted Administrator Portal to manage users and database status.</p>
+      <NuxtLink to="/admin/login" class="inline-block px-5 py-2.5 rounded-xl font-bold text-sm bg-amber-600 text-white">Go to Admin Sign In</NuxtLink>
     </div>
 
     <template v-else>
@@ -38,13 +38,21 @@
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
-            @click="loadAll"
-          >
-            Refresh Status
-          </button>
+          <div class="flex items-center gap-2">
+            <a
+              href="/api/admin/backup"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+            >
+              Download DB Backup (.json)
+            </a>
+            <button
+              type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200"
+              @click="loadAll"
+            >
+              Refresh Status
+            </button>
+          </div>
         </div>
 
         <div v-if="dbStatus?.connected && dbStatus.tables" class="grid grid-cols-2 sm:grid-cols-5 gap-3">
