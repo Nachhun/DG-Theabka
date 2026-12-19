@@ -826,8 +826,8 @@
                   </p>
                 </div>
                 <label class="px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shrink-0">
-                  {{ uploadingMedia ? 'Uploading...' : '+ Upload Photos' }}
-                  <input type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" @change="onUploadGallery" />
+                  {{ uploadingMedia ? (galleryUploadProgress || 'Uploading...') : '+ Upload Photos' }}
+                  <input type="file" accept="image/*" multiple class="hidden" @change="onUploadGallery" />
                 </label>
               </div>
               <div v-if="editForm.galleryImages.length" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
@@ -1385,19 +1385,32 @@ async function onUploadKhqr(e: Event) {
   input.value = ''
 }
 
+const galleryUploadProgress = ref('')
+const { uploadMultipleImages } = useImageUpload()
+
 async function onUploadGallery(e: Event) {
   const input = e.target as HTMLInputElement
   const files = Array.from(input.files || [])
   if (!files.length) return
-  for (const file of files) {
-    const url = await uploadMediaFile(file)
-    if (url) {
+  uploadingMedia.value = true
+  galleryUploadProgress.value = `Uploading 1 / ${files.length}...`
+  try {
+    const { urls, failedCount, lastError } = await uploadMultipleImages(files, (curr, total) => {
+      galleryUploadProgress.value = `Uploading ${curr} / ${total}...`
+    })
+    for (const url of urls) {
       const nextNum = editForm.galleryImages.length + 1
       editForm.galleryImages.push(url)
       editForm.weddingDetails.photoMoments.push({ title: `Moment ${nextNum}`, caption: '' })
     }
+    if (failedCount > 0) {
+      formError.value = `Uploaded ${urls.length} of ${files.length} photos (${failedCount} failed: ${lastError}).`
+    }
+  } finally {
+    uploadingMedia.value = false
+    galleryUploadProgress.value = ''
+    input.value = ''
   }
-  input.value = ''
 }
 
 function getGallerySlotLabel(idx: number, total: number) {

@@ -50,7 +50,7 @@ Route::post('/invite/{slug}/rsvp', [PublicInvitationController::class, 'submitRs
 Route::middleware('auth:sanctum')->group(function () {
     Route::put('/auth/me', [AuthController::class, 'updateProfile']);
     Route::put('/auth/password', [AuthController::class, 'updatePassword']);
-    Route::post('/upload', [UploadController::class, 'store'])->middleware('throttle:20,1');
+    Route::post('/upload', [UploadController::class, 'store'])->middleware('throttle:60,1');
 
     // Host Events CRUD
     Route::get('/events', [EventController::class, 'index']);

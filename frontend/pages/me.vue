@@ -494,10 +494,10 @@
                   </p>
                 </div>
                 <label class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800 cursor-pointer shadow-sm">
-                  {{ uploadingMemory ? 'Uploading...' : '+ Upload & Replace Photos' }}
+                  {{ uploadingMemory ? `Uploading ${uploadProgressText}...` : '+ Upload & Replace Photos' }}
                   <input
                     type="file"
-                    accept="image/png,image/jpeg,image/webp"
+                    accept="image/*"
                     multiple
                     class="hidden"
                     @change="onUploadMemoryPhotos"
@@ -665,6 +665,8 @@ const showCreateModal = ref(false)
 const showOrderPreview = ref(false)
 const creatingOrder = ref(false)
 const uploadingMemory = ref(false)
+const uploadProgressText = ref('')
+const { uploadMultipleImages } = useImageUpload()
 const paymentOrders = ref<any[]>([])
 const checkoutOpen = ref(false)
 const checkoutEvent = ref<{ id: string | number; title: string; slug: string } | null>(null)
@@ -789,25 +791,23 @@ async function onUploadMemoryPhotos(e: Event) {
   const files = Array.from(input.files || [])
   if (!files.length) return
   uploadingMemory.value = true
+  uploadProgressText.value = `1 / ${files.length}`
   errorMsg.value = ''
   try {
-    for (const file of files) {
-      const fd = new FormData()
-      fd.append('file', file)
-      const res = await $fetch<{ url: string }>('/api/upload', {
-        method: 'POST',
-        body: fd
-      })
-      if (res?.url) {
-        const nextNum = orderForm.galleryImages.length + 1
-        orderForm.galleryImages.push(res.url)
-        orderForm.weddingDetails.photoMoments.push({ title: `Moment ${nextNum}`, caption: '' })
-      }
+    const { urls, failedCount, lastError } = await uploadMultipleImages(files, (curr, total) => {
+      uploadProgressText.value = `${curr} / ${total}`
+    })
+    for (const url of urls) {
+      const nextNum = orderForm.galleryImages.length + 1
+      orderForm.galleryImages.push(url)
+      orderForm.weddingDetails.photoMoments.push({ title: `Moment ${nextNum}`, caption: '' })
     }
-  } catch (err: any) {
-    errorMsg.value = err?.data?.statusMessage || err?.data?.message || 'Photo upload failed.'
+    if (failedCount > 0) {
+      errorMsg.value = `Uploaded ${urls.length} of ${files.length} photos (${failedCount} failed: ${lastError}).`
+    }
   } finally {
     uploadingMemory.value = false
+    uploadProgressText.value = ''
     input.value = ''
   }
 }

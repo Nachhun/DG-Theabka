@@ -12,7 +12,7 @@ class UploadController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'file' => ['required', 'file', 'max:8192', 'mimes:png,jpg,jpeg,webp,mp3'],
+            'file' => ['required', 'file', 'max:15360', 'mimes:png,jpg,jpeg,webp,gif,heic,heif,mp3'],
         ]);
 
         $file = $request->file('file');
