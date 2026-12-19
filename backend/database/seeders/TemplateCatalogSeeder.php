@@ -226,7 +226,7 @@ class TemplateCatalogSeeder extends Seeder
                         'ornamentStyle' => 'khmer-gold',
                         'themeStyle' => $doorThemeMap[$doorStyle] ?? 'crimson',
                         'coverEffect' => '3d-door',
-                        'galleryStyle' => $i % 2 === 0 ? 'ornate-frame' : 'masonry-arch',
+                        'galleryStyle' => $i % 2 === 0 ? 'orbit-3d' : 'masonry-arch',
                         'particleEffect' => $i % 3 === 0 ? 'gold-petals' : 'sparkles',
                         'doorStyle' => $doorStyle,
                         'coverBadgeText' => $badge,
@@ -239,6 +239,33 @@ class TemplateCatalogSeeder extends Seeder
                 ]
             );
         }
+
+        // Flagship 3D Golden Orbit Memory Suite (Dark Gold Bokeh + Center Portrait + 3D Orbiting Photo Ring)
+        InvitationTemplate::updateOrCreate(
+            ['slug' => '3d-golden-orbit-memory-suite'],
+            [
+                'name' => '3D Golden Orbit Memory Suite',
+                'category' => '3D Door Reveal',
+                'layout_key' => 'khmer-royal',
+                'description' => 'Cinematic dark-gold bokeh wedding suite featuring 3D double palace doors and an interactive 3D orbiting photo ring around your featured couple portrait.',
+                'ui_config' => [
+                    'colors' => ['background' => '#120D08', 'surface' => '#1E160E', 'primary' => '#D4AF37', 'accent' => '#3B2814', 'text' => '#FDF3D6'],
+                    'fonts' => ['heading' => 'Moul', 'body' => 'Kantumruy Pro'],
+                    'ornamentStyle' => 'khmer-gold',
+                    'themeStyle' => 'midnight-gala',
+                    'coverEffect' => '3d-door',
+                    'galleryStyle' => 'orbit-3d',
+                    'particleEffect' => 'gold-petals',
+                    'doorStyle' => 'royal-gold',
+                    'coverBadgeText' => 'កម្រងរូបភាព 3D ដ៏ប្រណីត • 3D ORBIT SUITE',
+                    'ctaButtonText' => 'បើកទ្វារធៀប 3D • Open 3D Orbit',
+                    'customHtmlUrl' => '',
+                    'thumbnailUrl' => '/templates/royal-burgundy/assets/img/hero_couple.webp',
+                    'sections' => $sections,
+                ],
+                'is_active' => true,
+            ]
+        );
 
         // Cloned Full HTML Suite: Ly Meng & Sokhak (3D Sliding Doors + Heart-Clip Gallery + Bilingual Khmer/EN)
         InvitationTemplate::updateOrCreate(

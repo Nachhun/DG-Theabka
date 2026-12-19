@@ -186,6 +186,7 @@
                   <option value="photo-arch">Tall Photo Arch</option>
                 </select>
                 <select v-model="form.uiConfig.galleryStyle" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                  <option value="orbit-3d">Gallery: 3D Orbiting Photo Ring</option>
                   <option value="ornate-frame">Gallery: Ornate Gold Frame</option>
                   <option value="polaroid-tape">Gallery: Polaroid Washi Tape</option>
                   <option value="masonry-arch">Gallery: Arched Portraits</option>

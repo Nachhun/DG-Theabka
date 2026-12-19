@@ -26,7 +26,7 @@ export interface TemplateUiConfig {
   coverBadgeText: string
   ctaButtonText: string
   coverEffect?: 'standard' | '3d-door' | 'curtain-ribbon' | 'book-flip' | 'wax-seal' | 'photo-arch' | 'envelope-flap'
-  galleryStyle?: 'ornate-frame' | 'polaroid-tape' | 'editorial-grid' | 'masonry-arch'
+  galleryStyle?: 'ornate-frame' | 'polaroid-tape' | 'editorial-grid' | 'masonry-arch' | 'orbit-3d'
   particleEffect?: 'gold-petals' | 'hearts' | 'sakura' | 'sparkles' | 'none'
   doorStyle?: 'royal-gold' | 'angkor-palace' | 'floral-ivory' | 'emerald-velvet' | 'burgundy-silk'
   customHtmlUrl?: string

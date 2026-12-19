@@ -1,0 +1,260 @@
+<template>
+  <div
+    class="orbit-wrapper relative w-full overflow-hidden rounded-3xl border select-none py-8 px-3 sm:py-10"
+    :style="{
+      borderColor: `${accentColor}55`,
+      background: 'radial-gradient(ellipse at 50% 45%, #2b2113 0%, #140f09 55%, #090705 100%)'
+    }"
+  >
+    <!-- Glowing Golden Bokeh & Dust Particles (Deterministic for SSR safety) -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+      <span
+        v-for="dot in bokehDots"
+        :key="dot.id"
+        class="absolute rounded-full orbit-bokeh"
+        :style="{
+          left: dot.left,
+          top: dot.top,
+          width: dot.size,
+          height: dot.size,
+          opacity: dot.opacity,
+          background: 'radial-gradient(circle, rgba(255,224,140,0.95) 0%, rgba(212,175,55,0.2) 60%, transparent 100%)',
+          animationDelay: dot.delay
+        }"
+      />
+      <!-- Sweeping Golden Orbital Light Trails (SVG) -->
+      <svg viewBox="0 0 600 380" class="absolute inset-0 w-full h-full opacity-55" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="orbitGoldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#D4AF37" stop-opacity="0" />
+            <stop offset="30%" stop-color="#FDE68A" stop-opacity="0.7" />
+            <stop offset="70%" stop-color="#D4AF37" stop-opacity="0.55" />
+            <stop offset="100%" stop-color="#D4AF37" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <ellipse cx="300" cy="195" rx="265" ry="96" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="1.6" transform="rotate(-6 300 195)" />
+        <ellipse cx="300" cy="202" rx="235" ry="82" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="1" stroke-opacity="0.65" transform="rotate(4 300 202)" />
+        <ellipse cx="300" cy="188" rx="285" ry="118" fill="none" stroke="url(#orbitGoldGrad)" stroke-width="0.9" stroke-opacity="0.4" transform="rotate(-11 300 188)" />
+      </svg>
+    </div>
+
+    <!-- Optional Section Heading -->
+    <div v-if="title" class="relative z-20 text-center mb-3">
+      <div class="text-[10px] font-bold uppercase tracking-[0.22em] text-amber-300/80 mb-0.5">
+        3D MEMORY GALLERY
+      </div>
+      <h2 class="text-lg font-bold font-moulpali text-amber-100">{{ title }}</h2>
+    </div>
+
+    <!-- 3D Perspective Stage -->
+    <div
+      class="orbit-stage relative mx-auto flex items-center justify-center"
+      :class="compact ? 'h-[310px]' : 'h-[360px] sm:h-[420px]'"
+      @mouseenter="isHovered = true"
+      @mouseleave="isHovered = false"
+    >
+      <!-- Center Featured White-Bordered Hero Portrait -->
+      <div
+        class="orbit-center-frame relative z-20 bg-white p-1.5 sm:p-2 shadow-2xl transition-all duration-500"
+        :class="compact ? 'w-[146px] h-[205px]' : 'w-[170px] h-[238px] sm:w-[205px] h-[285px]'"
+      >
+        <img
+          :src="displayPhotos[activeIndex]?.src"
+          :alt="displayPhotos[activeIndex]?.title || 'Featured Couple Memory'"
+          class="w-full h-full object-cover block"
+        />
+        <div
+          v-if="displayPhotos[activeIndex]?.title"
+          class="absolute inset-x-1.5 bottom-1.5 bg-black/55 backdrop-blur-sm text-amber-100 text-[10px] font-bold px-2 py-1 text-center truncate kh-text"
+        >
+          {{ displayPhotos[activeIndex].title }}
+        </div>
+      </div>
+
+      <!-- 3D Rotating Ring of Orbiting White-Bordered Photos -->
+      <div
+        class="orbit-ring absolute inset-0 flex items-center justify-center pointer-events-none"
+        :class="{ 'orbit-paused': paused || isHovered }"
+      >
+        <button
+          v-for="(item, idx) in ringPhotos"
+          :key="`${item.src}-${idx}`"
+          type="button"
+          class="orbit-card pointer-events-auto absolute bg-white p-1 shadow-xl cursor-pointer transition-transform duration-300 hover:brightness-110 focus:outline-none"
+          :class="compact ? 'w-[76px] h-[60px]' : 'w-[88px] h-[68px] sm:w-[106px] sm:h-[80px]'"
+          :style="getOrbitCardStyle(idx, ringPhotos.length)"
+          :title="item.title || `View Moment ${idx + 1}`"
+          @click="selectPhoto(item.originalIndex)"
+        >
+          <img
+            :src="item.src"
+            :alt="item.title || `Memory ${idx + 1}`"
+            loading="lazy"
+            class="w-full h-full object-cover block"
+          />
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Caption & Spin Controls -->
+    <div class="relative z-20 mt-2 flex flex-wrap items-center justify-between gap-2 px-3">
+      <div class="text-xs text-amber-100/90 kh-text truncate max-w-[70%]">
+        <span class="font-bold text-amber-300">{{ displayPhotos[activeIndex]?.title || `Moment ${activeIndex + 1}` }}</span>
+        <span v-if="displayPhotos[activeIndex]?.caption" class="opacity-80"> &mdash; {{ displayPhotos[activeIndex].caption }}</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20"
+          @click="prevPhoto"
+        >
+          &larr;
+        </button>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20"
+          @click="paused = !paused"
+        >
+          {{ paused ? 'Play 3D' : 'Pause' }}
+        </button>
+        <button
+          type="button"
+          class="px-2.5 py-1 rounded-full text-[10px] font-bold border border-amber-400/40 bg-black/40 text-amber-200 hover:bg-amber-500/20"
+          @click="nextPhoto"
+        >
+          &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { PhotoMomentMeta } from '~/types/invitation'
+
+const props = withDefaults(defineProps<{
+  images: string[]
+  moments?: PhotoMomentMeta[]
+  title?: string
+  accentColor?: string
+  compact?: boolean
+}>(), {
+  moments: () => [],
+  title: 'កម្រងរូបភាព 3D',
+  accentColor: '#D4AF37',
+  compact: false
+})
+
+const activeIndex = ref(0)
+const paused = ref(false)
+const isHovered = ref(false)
+
+const displayPhotos = computed(() => {
+  const list = (props.images || []).filter(Boolean)
+  return list.map((src, i) => ({
+    src,
+    originalIndex: i,
+    title: props.moments?.[i]?.title || `Moment ${i + 1}`,
+    caption: props.moments?.[i]?.caption || ''
+  }))
+})
+
+// Build 8 evenly spaced orbiting cards around the center portrait (repeating cleanly if user uploaded fewer)
+const ringPhotos = computed(() => {
+  const srcList = displayPhotos.value
+  if (!srcList.length) return []
+  const targetCount = Math.min(10, Math.max(8, srcList.length))
+  const out: Array<{ src: string; originalIndex: number; title: string; caption: string }> = []
+  for (let i = 0; i < targetCount; i++) {
+    out.push(srcList[(i + 1) % srcList.length])
+  }
+  return out
+})
+
+function getOrbitCardStyle(idx: number, total: number) {
+  const angle = (360 / Math.max(1, total)) * idx
+  const radius = props.compact ? 155 : 225
+  const yWave = Math.round(Math.sin((angle * Math.PI) / 180) * (props.compact ? 18 : 26))
+  return {
+    transform: `rotateY(${angle}deg) translateZ(${radius}px) translateY(${yWave}px)`
+  }
+}
+
+function selectPhoto(origIdx: number) {
+  activeIndex.value = origIdx
+}
+
+function prevPhoto() {
+  const n = displayPhotos.value.length
+  if (!n) return
+  activeIndex.value = (activeIndex.value - 1 + n) % n
+}
+
+function nextPhoto() {
+  const n = displayPhotos.value.length
+  if (!n) return
+  activeIndex.value = (activeIndex.value + 1) % n
+}
+
+const bokehDots = [
+  { id: 1, left: '12%', top: '16%', size: '18px', opacity: 0.45, delay: '0s' },
+  { id: 2, left: '26%', top: '12%', size: '10px', opacity: 0.65, delay: '1.1s' },
+  { id: 3, left: '78%', top: '14%', size: '24px', opacity: 0.35, delay: '0.6s' },
+  { id: 4, left: '88%', top: '34%', size: '8px', opacity: 0.75, delay: '2.2s' },
+  { id: 5, left: '16%', top: '76%', size: '14px', opacity: 0.5, delay: '1.5s' },
+  { id: 6, left: '64%', top: '82%', size: '20px', opacity: 0.4, delay: '0.9s' },
+  { id: 7, left: '44%', top: '8%', size: '7px', opacity: 0.8, delay: '1.8s' },
+  { id: 8, left: '72%', top: '68%', size: '9px', opacity: 0.7, delay: '2.5s' },
+  { id: 9, left: '8%', top: '46%', size: '11px', opacity: 0.55, delay: '0.4s' },
+  { id: 10, left: '92%', top: '72%', size: '15px', opacity: 0.42, delay: '1.3s' }
+]
+</script>
+
+<style scoped>
+.orbit-stage {
+  perspective: 1100px;
+  transform-style: preserve-3d;
+}
+
+.orbit-center-frame {
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65), 0 0 28px rgba(212, 175, 55, 0.25);
+}
+
+.orbit-ring {
+  transform-style: preserve-3d;
+  animation: orbitSpin3d 24s linear infinite;
+}
+
+.orbit-paused {
+  animation-play-state: paused;
+}
+
+.orbit-card {
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 14px rgba(212, 175, 55, 0.22);
+  backface-visibility: visible;
+}
+
+.orbit-bokeh {
+  animation: bokehTwinkle 4.5s ease-in-out infinite;
+}
+
+@keyframes orbitSpin3d {
+  from {
+    transform: rotateX(-8deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(-8deg) rotateY(360deg);
+  }
+}
+
+@keyframes bokehTwinkle {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.85;
+  }
+}
+</style>
