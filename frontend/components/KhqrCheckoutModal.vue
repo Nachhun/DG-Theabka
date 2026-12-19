@@ -224,12 +224,15 @@ const successMsg = ref('')
 const activePlan = computed(() => plans.value.find(p => p.code === selectedPlan.value) || plans.value[0])
 
 async function loadPlans() {
-  if (plans.value.length) return
   loadingPlans.value = true
   try {
     const res = await $fetch<{ plans: PlanItem[]; merchant: any }>('/api/plans')
     plans.value = res.plans || []
     merchant.value = res.merchant || null
+    if (plans.value.length && !plans.value.some(p => p.code === selectedPlan.value)) {
+      const pop = plans.value.find(p => p.popular) || plans.value[0]
+      selectedPlan.value = pop.code
+    }
   } catch {
     errorMsg.value = 'Could not load pricing packages.'
   } finally {

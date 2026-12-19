@@ -298,4 +298,141 @@ class DgInvitationApiTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['totalUsers', 'totalEvents', 'totalGuests', 'sentGuests', 'checkedInGuests', 'rsvpRate']);
     }
+
+    public function test_admin_pricing_plans_crud_merchant_khqr_and_order_approval_flow(): void
+    {
+        $admin = User::create([
+            'name' => 'Pricing Admin',
+            'email' => 'padmin@test.com',
+            'password' => 'admin1234',
+            'role' => 'admin',
+        ]);
+        $host = User::create([
+            'name' => 'Couple Host',
+            'email' => 'phost@test.com',
+            'password' => 'user1234',
+            'role' => 'user',
+        ]);
+        $stranger = User::create([
+            'name' => 'Stranger',
+            'email' => 'stranger@test.com',
+            'password' => 'user1234',
+            'role' => 'user',
+        ]);
+
+        // 1. Public /api/plans returns default 3 plans & merchant config
+        $this->getJson('/api/plans')
+            ->assertOk()
+            ->assertJsonCount(3, 'plans')
+            ->assertJsonStructure(['plans', 'merchant']);
+
+        // 2. Non-admin blocked from Admin Pricing & Orders endpoints (RBAC)
+        $this->actingAs($host, 'sanctum')->getJson('/api/admin/plans')->assertStatus(403);
+        $this->actingAs($host, 'sanctum')->postJson('/api/admin/plans', ['name' => 'Hack', 'priceUsd' => 0])->assertStatus(403);
+        $this->actingAs($host, 'sanctum')->putJson('/api/admin/merchant-settings', [
+            'bankName' => 'X', 'accountName' => 'Y', 'accountNumber' => '1',
+        ])->assertStatus(403);
+        $this->actingAs($host, 'sanctum')->getJson('/api/admin/orders')->assertStatus(403);
+
+        // 3. Admin CRUD: Create plan -> Update price -> Save Merchant KHQR
+        $createPlan = $this->actingAs($admin, 'sanctum')->postJson('/api/admin/plans', [
+            'code' => 'gold_vip',
+            'name' => 'Gold VIP Suite',
+            'nameKh' => 'កញ្ចប់មាស VIP',
+            'priceUsd' => 29.50,
+            'popular' => true,
+            'isActive' => true,
+            'sortOrder' => 4,
+            'features' => ['Feature A', 'Feature B'],
+        ])->assertStatus(201)
+            ->assertJsonPath('plan.code', 'gold_vip')
+            ->assertJsonPath('plan.priceUsd', 29.5);
+
+        $planId = $createPlan->json('plan.id');
+
+        $this->actingAs($admin, 'sanctum')->putJson("/api/admin/plans/{$planId}", [
+            'priceUsd' => 25.00,
+        ])->assertOk()->assertJsonPath('plan.priceUsd', 25);
+
+        $this->actingAs($admin, 'sanctum')->putJson('/api/admin/merchant-settings', [
+            'bankName' => 'ACLEDA Bank (KHQR)',
+            'accountName' => 'OUK CHHUNNA',
+            'accountNumber' => '096 590 0986',
+            'khqrImageUrl' => '/uploads/test-khqr.png',
+            'telegramContact' => 'https://t.me/dgtheabka',
+        ])->assertOk()->assertJsonPath('merchant.khqrImageUrl', '/uploads/test-khqr.png');
+
+        // Public /api/plans reflects updated DB price & KHQR immediately
+        $this->getJson('/api/plans')
+            ->assertOk()
+            ->assertJsonCount(4, 'plans')
+            ->assertJsonPath('merchant.bankName', 'ACLEDA Bank (KHQR)');
+
+        // 4. Create an event for Host, verify IDOR protection & server-side price lookup
+        $tpl = InvitationTemplate::create([
+            'name' => 'Test Suite',
+            'slug' => 'test-suite-pricing',
+            'category' => 'Wedding',
+            'description' => 'Test',
+            'is_active' => true,
+            'ui_config' => [
+                'style' => 'luxury',
+                'colors' => ['primary' => '#D4AF37', 'background' => '#111', 'surface' => '#222', 'text' => '#fff', 'accent' => '#D4AF37'],
+                'fonts' => ['heading' => 'Moul', 'body' => 'Kantumruy Pro'],
+                'coverBadgeText' => 'WEDDING',
+                'ctaButtonText' => 'Open',
+                'sections' => ['envelopeIntro' => true, 'countdown' => true, 'schedule' => true, 'googleMap' => true, 'khqrGift' => true, 'rsvp' => true],
+            ],
+        ]);
+
+        $evRes = $this->actingAs($host, 'sanctum')->postJson('/api/events', [
+            'templateId' => $tpl->id,
+            'title' => 'Vanpich & Hatha Wedding',
+            'hostLine' => 'Vanpich & Hatha',
+            'eventDate' => '2026-12-27T17:00',
+            'venueName' => 'Koh Pich',
+        ])->assertStatus(201)->assertJsonPath('event.isPaid', false);
+
+        $eventId = (int) $evRes->json('event.id');
+
+        // Stranger cannot submit order for Host's event (403 IDOR block)
+        $this->actingAs($stranger, 'sanctum')->postJson('/api/orders', [
+            'eventId' => $eventId,
+            'planCode' => 'gold_vip',
+            'paymentMethod' => 'ABA_KHQR',
+            'paymentSlipUrl' => '/uploads/slip.jpg',
+        ])->assertStatus(403);
+
+        // Host submits KHQR order -> server uses DB price ($25.00)
+        $ordRes = $this->actingAs($host, 'sanctum')->postJson('/api/orders', [
+            'eventId' => $eventId,
+            'planCode' => 'gold_vip',
+            'paymentMethod' => 'ACLEDA_KHQR',
+            'paymentSlipUrl' => '/uploads/slip.jpg',
+            'transactionRef' => 'AC-998877',
+        ])->assertStatus(201)
+            ->assertJsonPath('order.amountUsd', 25)
+            ->assertJsonPath('order.status', 'pending');
+
+        $orderId = $ordRes->json('order.id');
+
+        // 5. Admin approves order -> unlocks event & updates revenue KPI
+        $this->actingAs($admin, 'sanctum')->postJson("/api/admin/orders/{$orderId}/approve", [
+            'adminNote' => 'Received $25 via ACLEDA',
+        ])->assertOk()->assertJsonPath('order.status', 'paid');
+
+        $this->actingAs($host, 'sanctum')->getJson("/api/events/{$eventId}")
+            ->assertOk()
+            ->assertJsonPath('event.isPaid', true)
+            ->assertJsonPath('event.planCode', 'gold_vip');
+
+        $this->actingAs($admin, 'sanctum')->getJson('/api/admin/orders')
+            ->assertOk()
+            ->assertJsonPath('summary.paidCount', 1)
+            ->assertJsonPath('summary.totalRevenueUsd', 25);
+
+        // 6. Admin deletes temporary plan cleanly
+        $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/plans/{$planId}")
+            ->assertOk();
+    }
 }

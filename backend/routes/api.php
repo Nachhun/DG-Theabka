@@ -76,6 +76,12 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/orders', [OrderController::class, 'adminIndex']);
         Route::post('/admin/orders/{order}/approve', [OrderController::class, 'approve']);
         Route::post('/admin/orders/{order}/reject', [OrderController::class, 'reject']);
+
+        Route::get('/admin/plans', [OrderController::class, 'adminPlans']);
+        Route::post('/admin/plans', [OrderController::class, 'storePlan']);
+        Route::put('/admin/plans/{plan}', [OrderController::class, 'updatePlan']);
+        Route::delete('/admin/plans/{plan}', [OrderController::class, 'destroyPlan']);
+        Route::put('/admin/merchant-settings', [OrderController::class, 'updateMerchantSettings']);
         Route::post('/templates', [TemplateController::class, 'store']);
         Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip']);
         Route::put('/templates/{template}', [TemplateController::class, 'update']);

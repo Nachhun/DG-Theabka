@@ -3,69 +3,180 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppSetting;
 use App\Models\InvitationEvent;
 use App\Models\Order;
+use App\Models\PricingPlan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class OrderController extends Controller
 {
-    public const PLANS = [
-        'standard' => [
-            'code' => 'standard',
-            'name' => 'Standard Wedding',
-            'nameKh' => 'កញ្ចប់ស្តង់ដារ',
-            'priceUsd' => 9.00,
-            'features' => [
-                'Unlock Classic, Floral & Minimal templates',
-                'Remove DG.Theabka preview watermark',
-                'Unlimited personalized guest links',
-                'RSVP, Guest Wishes & KHQR Digital Gift',
-            ],
-        ],
-        'vip_3d' => [
-            'code' => 'vip_3d',
-            'name' => 'VIP 3D Luxury',
-            'nameKh' => 'កញ្ចប់ VIP 3D ប្រណីត',
-            'priceUsd' => 19.00,
-            'popular' => true,
-            'features' => [
-                'Unlock ALL 53 templates (3D Door, 3D Orbit, Royal Suite)',
-                'Full 5-section Love Story & Polaroid/3D Gallery',
-                'Unlimited guests + Bulk CSV + Reception QR Check-In',
-                'Instant Telegram RSVP Alerts + Priority Support',
-            ],
-        ],
-        'custom' => [
-            'code' => 'custom',
-            'name' => 'Custom VIP Design',
-            'nameKh' => 'កញ្ចប់រចនាពិសេស',
-            'priceUsd' => 39.00,
-            'features' => [
-                'Everything in VIP 3D Luxury',
-                '1-on-1 custom color, monogram & photo retouching',
-                'Custom background music & guest list setup by our team',
-                'Dedicated support by Ouk Chhunna until wedding day',
-            ],
-        ],
-    ];
-
     /**
-     * Public pricing packages & merchant KHQR receiving info.
+     * Public pricing packages (active only) & merchant KHQR receiving info from MySQL.
      */
     public function plans(): JsonResponse
     {
+        PricingPlan::ensureDefaultsSeeded();
+
+        $plans = PricingPlan::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (PricingPlan $p) => $p->toApiArray());
+
         return response()->json([
-            'plans' => array_values(self::PLANS),
-            'merchant' => [
-                'bankName' => env('DG_MERCHANT_BANK', 'ABA Bank (KHQR)'),
-                'accountName' => env('DG_MERCHANT_ACCOUNT_NAME', 'OUK CHHUNNA'),
-                'accountNumber' => env('DG_MERCHANT_ACCOUNT_NUMBER', '096 590 0986'),
-                'khqrImageUrl' => env('DG_MERCHANT_KHQR_URL', ''),
-                'telegramContact' => env('DG_MERCHANT_TELEGRAM', 'https://t.me/+855965900986'),
-            ],
+            'plans' => $plans,
+            'merchant' => AppSetting::merchantSettings(),
+        ]);
+    }
+
+    /**
+     * Admin: List all pricing plans (active & inactive) + merchant KHQR settings.
+     */
+    public function adminPlans(): JsonResponse
+    {
+        PricingPlan::ensureDefaultsSeeded();
+
+        $plans = PricingPlan::orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->map(fn (PricingPlan $p) => $p->toApiArray());
+
+        return response()->json([
+            'plans' => $plans,
+            'merchant' => AppSetting::merchantSettings(),
+        ]);
+    }
+
+    /**
+     * Admin: Create a new pricing plan.
+     */
+    public function storePlan(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['nullable', 'string', 'max:40', 'unique:pricing_plans,code'],
+            'name' => ['required', 'string', 'max:120'],
+            'nameKh' => ['nullable', 'string', 'max:120'],
+            'priceUsd' => ['required', 'numeric', 'min:0', 'max:9999'],
+            'popular' => ['nullable', 'boolean'],
+            'isActive' => ['nullable', 'boolean'],
+            'sortOrder' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'features' => ['nullable', 'array'],
+            'features.*' => ['string', 'max:240'],
+        ]);
+
+        $code = ! empty($validated['code'])
+            ? Str::slug($validated['code'], '_')
+            : Str::slug($validated['name'], '_').'_'.Str::lower(Str::random(4));
+
+        $plan = PricingPlan::create([
+            'code' => $code,
+            'name' => $validated['name'],
+            'name_kh' => $validated['nameKh'] ?? '',
+            'price_usd' => round((float) $validated['priceUsd'], 2),
+            'popular' => (bool) ($validated['popular'] ?? false),
+            'is_active' => (bool) ($validated['isActive'] ?? true),
+            'sort_order' => (int) ($validated['sortOrder'] ?? (PricingPlan::max('sort_order') + 1)),
+            'features' => array_values(array_filter($validated['features'] ?? [], fn ($f) => trim($f) !== '')),
+        ]);
+
+        return response()->json([
+            'message' => 'Pricing plan created.',
+            'plan' => $plan->toApiArray(),
+        ], 201);
+    }
+
+    /**
+     * Admin: Update an existing pricing plan.
+     */
+    public function updatePlan(Request $request, PricingPlan $plan): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['sometimes', 'string', 'max:40', Rule::unique('pricing_plans', 'code')->ignore($plan->id)],
+            'name' => ['sometimes', 'required', 'string', 'max:120'],
+            'nameKh' => ['nullable', 'string', 'max:120'],
+            'priceUsd' => ['sometimes', 'required', 'numeric', 'min:0', 'max:9999'],
+            'popular' => ['nullable', 'boolean'],
+            'isActive' => ['nullable', 'boolean'],
+            'sortOrder' => ['nullable', 'integer', 'min:0', 'max:999'],
+            'features' => ['nullable', 'array'],
+            'features.*' => ['string', 'max:240'],
+        ]);
+
+        $updates = [];
+        if (array_key_exists('code', $validated)) {
+            $updates['code'] = Str::slug($validated['code'], '_');
+        }
+        if (array_key_exists('name', $validated)) {
+            $updates['name'] = $validated['name'];
+        }
+        if (array_key_exists('nameKh', $validated)) {
+            $updates['name_kh'] = $validated['nameKh'] ?? '';
+        }
+        if (array_key_exists('priceUsd', $validated)) {
+            $updates['price_usd'] = round((float) $validated['priceUsd'], 2);
+        }
+        if (array_key_exists('popular', $validated)) {
+            $updates['popular'] = (bool) $validated['popular'];
+        }
+        if (array_key_exists('isActive', $validated)) {
+            $updates['is_active'] = (bool) $validated['isActive'];
+        }
+        if (array_key_exists('sortOrder', $validated)) {
+            $updates['sort_order'] = (int) $validated['sortOrder'];
+        }
+        if (array_key_exists('features', $validated)) {
+            $updates['features'] = array_values(array_filter($validated['features'] ?? [], fn ($f) => trim($f) !== ''));
+        }
+
+        $plan->update($updates);
+
+        return response()->json([
+            'message' => 'Pricing plan updated.',
+            'plan' => $plan->fresh()->toApiArray(),
+        ]);
+    }
+
+    /**
+     * Admin: Delete a pricing plan.
+     */
+    public function destroyPlan(PricingPlan $plan): JsonResponse
+    {
+        if (PricingPlan::count() <= 1) {
+            return response()->json(['message' => 'At least one pricing plan must remain.'], 422);
+        }
+
+        $plan->delete();
+
+        return response()->json(['message' => 'Pricing plan deleted.']);
+    }
+
+    /**
+     * Admin: Update Merchant KHQR & Bank receiving settings stored in MySQL.
+     */
+    public function updateMerchantSettings(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'bankName' => ['required', 'string', 'max:120'],
+            'accountName' => ['required', 'string', 'max:120'],
+            'accountNumber' => ['required', 'string', 'max:80'],
+            'khqrImageUrl' => ['nullable', 'string', 'max:500'],
+            'telegramContact' => ['nullable', 'string', 'max:250'],
+        ]);
+
+        AppSetting::setValue('merchant_bank_name', $validated['bankName']);
+        AppSetting::setValue('merchant_account_name', $validated['accountName']);
+        AppSetting::setValue('merchant_account_number', $validated['accountNumber']);
+        AppSetting::setValue('merchant_khqr_url', $validated['khqrImageUrl'] ?? '');
+        AppSetting::setValue('merchant_telegram', $validated['telegramContact'] ?? '');
+
+        return response()->json([
+            'message' => 'Merchant KHQR settings saved.',
+            'merchant' => AppSetting::merchantSettings(),
         ]);
     }
 
@@ -89,9 +200,11 @@ class OrderController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        PricingPlan::ensureDefaultsSeeded();
+
         $validated = $request->validate([
             'eventId' => ['required', 'integer', 'exists:events,id'],
-            'planCode' => ['required', 'string', 'in:standard,vip_3d,custom'],
+            'planCode' => ['required', 'string', 'exists:pricing_plans,code'],
             'paymentMethod' => ['required', 'string', 'in:ABA_KHQR,ACLEDA_KHQR,WING_KHQR'],
             'paymentSlipUrl' => ['required', 'string', 'max:500'],
             'transactionRef' => ['nullable', 'string', 'max:120'],
@@ -105,16 +218,20 @@ class OrderController extends Controller
             return response()->json(['message' => 'Forbidden: You do not own this invitation event.'], 403);
         }
 
-        // Server-side price lookup (never trust client-sent price!)
-        $plan = self::PLANS[$validated['planCode']];
+        // Server-side price lookup directly from MySQL pricing_plans (never trust client price!)
+        $plan = PricingPlan::where('code', $validated['planCode'])->where('is_active', true)->first();
+        if (! $plan) {
+            return response()->json(['message' => 'Selected pricing plan is no longer active.'], 422);
+        }
+
         $orderCode = 'DG-'.now()->format('Ymd').'-'.strtoupper(Str::random(4));
 
         $order = Order::create([
             'order_code' => $orderCode,
             'user_id' => $user->id,
             'event_id' => $event->id,
-            'plan_code' => $plan['code'],
-            'amount_usd' => $plan['priceUsd'],
+            'plan_code' => $plan->code,
+            'amount_usd' => (float) $plan->price_usd,
             'payment_method' => $validated['paymentMethod'],
             'payment_slip_url' => $validated['paymentSlipUrl'],
             'transaction_ref' => $validated['transactionRef'] ?? null,
