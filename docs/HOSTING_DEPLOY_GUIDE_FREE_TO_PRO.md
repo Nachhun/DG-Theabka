@@ -2,6 +2,9 @@
 
 This guide shows how to launch **DG.Theabka** (Nuxt 3 Frontend + Laravel 12 API + MySQL + Wedding Photos + KHQR) live on the internet starting with **\$0 (no money needed)**, and how to upgrade seamlessly to a 24/7 commercial business server using your first 2 wedding sales.
 
+> **Updated recommendation for the \$0 path:** the recommended option is now an **Oracle Cloud Always Free VM** running the full stack (Nuxt + Laravel + MySQL + Caddy HTTPS) — see [`docs/DEPLOY_ORACLE_ALWAYS_FREE.md`](./DEPLOY_ORACLE_ALWAYS_FREE.md).
+> Note: Vercel Hobby is restricted to non-commercial personal use (do not use it for a paid invitation business); Aiven discontinued free MySQL (Nov 2026); Render free still works without a card but sleeps after 15 minutes idle.
+
 ---
 
 ## 1. System Architecture
