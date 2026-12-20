@@ -53,7 +53,7 @@
           :class="activeTab === 'pricing' ? 'border-amber-600 text-amber-800' : 'border-transparent text-slate-500 hover:text-slate-800'"
           @click="activeTab = 'pricing'"
         >
-          Pricing Plans &amp; Merchant KHQR ({{ plans.length }})
+          Pricing Plans ({{ plans.length }})
         </button>
         <button
           type="button"
@@ -287,7 +287,7 @@
         </div>
       </div>
 
-      <!-- ==================== TAB 2: PRICING PLANS CRUD & MERCHANT KHQR SETTINGS ==================== -->
+      <!-- ==================== TAB 2: PRICING PLANS CRUD ==================== -->
       <div v-else-if="activeTab === 'pricing'" class="space-y-8">
         <!-- Pricing Packages Grid (Full Admin CRUD) -->
         <div class="space-y-3">
@@ -368,129 +368,13 @@
           </div>
         </div>
 
-        <!-- Merchant Receiving KHQR & Bank Details -->
-        <div class="rounded-2xl bg-white border border-teal-200 p-5 sm:p-6 shadow-xs space-y-4">
-          <div>
-            <h2 class="text-base font-extrabold text-slate-900">Merchant KHQR &amp; Receiving Bank Account</h2>
-            <p class="text-xs text-slate-500">Upload your ABA or ACLEDA KHQR image here — customers will scan it inside the Checkout modal on /me.</p>
-          </div>
-
-          <form class="grid grid-cols-1 md:grid-cols-12 gap-5 items-start" @submit.prevent="saveMerchant">
-            <!-- Live KHQR Upload Preview -->
-            <div class="md:col-span-4 flex flex-col items-center gap-3 p-4 rounded-2xl bg-teal-50/50 border border-teal-200">
-              <div class="w-44 h-44 rounded-2xl bg-white border-2 border-teal-300 p-2 flex items-center justify-center overflow-hidden shadow-xs">
-                <img
-                  v-if="merchantForm.khqrImageUrl"
-                  :src="merchantForm.khqrImageUrl"
-                  alt="Merchant KHQR"
-                  class="w-full h-full object-contain rounded-xl"
-                />
-                <div v-else class="text-center text-xs text-slate-400 px-3">
-                  No KHQR uploaded yet
-                </div>
-              </div>
-              <label class="px-4 py-2 rounded-xl text-xs font-bold bg-teal-700 text-white hover:bg-teal-800 cursor-pointer shadow-xs">
-                {{ uploadingKhqr ? 'Uploading...' : 'Upload ABA / ACLEDA KHQR' }}
-                <input type="file" accept="image/*" class="hidden" :disabled="uploadingKhqr" @change="onUploadMerchantKhqr" />
-              </label>
-            </div>
-
-            <!-- Bank Fields -->
-            <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Bank Name *</label>
-                <input v-model="merchantForm.bankName" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300" placeholder="ABA Bank (KHQR)" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Account Name *</label>
-                <input v-model="merchantForm.accountName" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300" placeholder="OUK CHHUNNA" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Account Number / Phone *</label>
-                <input v-model="merchantForm.accountNumber" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300" placeholder="096 590 0986" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Telegram Contact URL</label>
-                <input v-model="merchantForm.telegramContact" class="w-full px-3 py-2.5 rounded-xl border border-slate-300" placeholder="https://t.me/+855965900986" />
-              </div>
-              <div class="sm:col-span-2 flex justify-end pt-2">
-                <button
-                  type="submit"
-                  :disabled="savingMerchant"
-                  class="px-6 py-2.5 rounded-xl text-xs font-extrabold text-white shadow-sm disabled:opacity-50"
-                  style="background: linear-gradient(135deg, #20998b 0%, #157a6e 100%);"
-                >
-                  {{ savingMerchant ? 'Saving...' : 'Save Merchant KHQR Settings' }}
-                </button>
-              </div>
-            </div>
-          </form>
-        </div>
-
-        <!-- Google & Telegram Social Login Settings (Stored Safely in MySQL) -->
-        <div class="rounded-2xl bg-white border border-blue-200/80 p-5 sm:p-6 shadow-xs space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-extrabold text-slate-900">Google &amp; Telegram Login Settings</h2>
-              <p class="text-xs text-slate-500">Configure 1-click Google Sign-In and Telegram Login directly from Admin (no .env editing needed).</p>
-            </div>
-            <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase">
-              <span
-                class="px-2.5 py-1 rounded-full"
-                :class="socialForm.googleClientId ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'"
-              >
-                Google: {{ socialForm.googleClientId ? 'Active' : 'Off' }}
-              </span>
-              <span
-                class="px-2.5 py-1 rounded-full"
-                :class="socialForm.telegramBotUsername && socialHasToken ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'"
-              >
-                Telegram: {{ socialForm.telegramBotUsername && socialHasToken ? 'Active' : 'Off' }}
-              </span>
-            </div>
-          </div>
-
-          <form class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs" @submit.prevent="saveSocialAuth">
-            <div class="md:col-span-2">
-              <label class="block font-bold text-slate-700 mb-1">Google OAuth 2.0 Web Client ID</label>
-              <input
-                v-model="socialForm.googleClientId"
-                placeholder="1234567890-xxxx.apps.googleusercontent.com"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs"
-              />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Telegram Bot Username (from @BotFather)</label>
-              <input
-                v-model="socialForm.telegramBotUsername"
-                placeholder="dg_theabka_bot"
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs"
-              />
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">
-                Telegram Bot Token
-                <span v-if="socialHasToken" class="ml-1 text-emerald-700 font-semibold">(Saved in DB — leave blank to keep)</span>
-              </label>
-              <input
-                v-model="socialForm.telegramBotToken"
-                type="password"
-                autocomplete="off"
-                placeholder="123456789:AAF..."
-                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs"
-              />
-            </div>
-            <div class="md:col-span-2 flex justify-end pt-1">
-              <button
-                type="submit"
-                :disabled="savingSocial"
-                class="px-6 py-2.5 rounded-xl text-xs font-extrabold bg-blue-700 text-white hover:bg-blue-800 shadow-sm disabled:opacity-50"
-              >
-                {{ savingSocial ? 'Saving...' : 'Save Google & Telegram Settings' }}
-              </button>
-            </div>
-          </form>
-        </div>
+        <!-- Moved to consolidated Admin Settings page -->
+        <NuxtLink
+          to="/admin/settings"
+          class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition"
+        >
+          Merchant KHQR &amp; Social Login settings moved to Settings &rarr;
+        </NuxtLink>
       </div>
 
       <!-- ==================== TAB 3: CUSTOMER EVENTS & MANUAL UNLOCK ==================== -->
@@ -713,26 +597,6 @@ const planForm = reactive({
   featuresText: ''
 })
 
-// Merchant KHQR Settings State
-const uploadingKhqr = ref(false)
-const savingMerchant = ref(false)
-const merchantForm = reactive({
-  bankName: '',
-  accountName: '',
-  accountNumber: '',
-  khqrImageUrl: '',
-  telegramContact: ''
-})
-
-// Google & Telegram OAuth Settings State
-const savingSocial = ref(false)
-const socialHasToken = ref(false)
-const socialForm = reactive({
-  googleClientId: '',
-  telegramBotUsername: '',
-  telegramBotToken: ''
-})
-
 const statusTabs = [
   { value: 'all', label: 'All Orders' },
   { value: 'pending', label: 'Pending Review' },
@@ -763,15 +627,8 @@ async function loadPlansAndMerchant() {
   if (!user.value || user.value.role !== 'admin') return
   try {
     const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-    const res = await $fetch<{ plans: PricingPlan[]; merchant: any }>('/api/admin/plans', { headers })
+    const res = await $fetch<{ plans: PricingPlan[] }>('/api/admin/plans', { headers })
     plans.value = res.plans || []
-    if (res.merchant) {
-      merchantForm.bankName = res.merchant.bankName || ''
-      merchantForm.accountName = res.merchant.accountName || ''
-      merchantForm.accountNumber = res.merchant.accountNumber || ''
-      merchantForm.khqrImageUrl = res.merchant.khqrImageUrl || ''
-      merchantForm.telegramContact = res.merchant.telegramContact || ''
-    }
   } catch (err: any) {
     errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to load pricing plans.'
   }
@@ -809,47 +666,9 @@ async function toggleEventPaid(ev: any) {
   }
 }
 
-async function loadSocialAuth() {
-  if (!user.value || user.value.role !== 'admin') return
-  try {
-    const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
-    const res = await $fetch<{ googleClientId: string; telegramBotUsername: string; hasTelegramBotToken: boolean }>('/api/admin/social-auth', { headers })
-    socialForm.googleClientId = res.googleClientId || ''
-    socialForm.telegramBotUsername = res.telegramBotUsername || ''
-    socialHasToken.value = !!res.hasTelegramBotToken
-    socialForm.telegramBotToken = ''
-  } catch {
-    // Non-blocking
-  }
-}
-
-async function saveSocialAuth() {
-  if (savingSocial.value) return
-  savingSocial.value = true
-  toast.value = ''
-  errorMsg.value = ''
-  try {
-    const res = await $fetch<{ settings: { googleClientId: string; telegramBotUsername: string; hasTelegramBotToken: boolean } }>('/api/admin/social-auth', {
-      method: 'PUT',
-      body: {
-        googleClientId: socialForm.googleClientId.trim(),
-        telegramBotUsername: socialForm.telegramBotUsername.trim(),
-        ...(socialForm.telegramBotToken.trim() ? { telegramBotToken: socialForm.telegramBotToken.trim() } : {})
-      }
-    })
-    socialHasToken.value = !!res?.settings?.hasTelegramBotToken
-    socialForm.telegramBotToken = ''
-    toast.value = 'Google & Telegram login settings saved to MySQL!'
-  } catch (err: any) {
-    errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to save social login settings.'
-  } finally {
-    savingSocial.value = false
-  }
-}
-
 async function refreshAll() {
   errorMsg.value = ''
-  await Promise.all([loadOrders(), loadPlansAndMerchant(), loadAdminEvents(), loadSocialAuth()])
+  await Promise.all([loadOrders(), loadPlansAndMerchant(), loadAdminEvents()])
 }
 
 function openCreatePlan() {
@@ -943,45 +762,6 @@ async function deletePlan(p: PricingPlan) {
     errorMsg.value = err?.data?.message || 'Failed to delete package.'
   } finally {
     planBusyId.value = null
-  }
-}
-
-async function onUploadMerchantKhqr(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-  uploadingKhqr.value = true
-  errorMsg.value = ''
-  try {
-    const fd = new FormData()
-    fd.append('file', file)
-    const res = await $fetch<{ url: string }>('/api/upload', { method: 'POST', body: fd })
-    merchantForm.khqrImageUrl = res.url
-    toast.value = 'KHQR image uploaded! Click "Save Merchant KHQR Settings" to publish.'
-  } catch (err: any) {
-    errorMsg.value = err?.data?.message || 'Failed to upload KHQR image.'
-  } finally {
-    uploadingKhqr.value = false
-    input.value = ''
-  }
-}
-
-async function saveMerchant() {
-  if (savingMerchant.value) return
-  savingMerchant.value = true
-  toast.value = ''
-  errorMsg.value = ''
-  try {
-    await $fetch('/api/admin/merchant-settings', {
-      method: 'PUT',
-      body: { ...merchantForm }
-    })
-    toast.value = 'Merchant KHQR & bank receiving details saved!'
-    await loadPlansAndMerchant()
-  } catch (err: any) {
-    errorMsg.value = err?.data?.message || 'Failed to save merchant settings.'
-  } finally {
-    savingMerchant.value = false
   }
 }
 

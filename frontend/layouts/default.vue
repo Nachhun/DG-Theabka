@@ -52,6 +52,14 @@
           >
             Users
           </NuxtLink>
+          <NuxtLink
+            v-if="user?.role === 'admin'"
+            to="/admin/settings"
+            class="px-2.5 lg:px-3.5 py-2 rounded-lg text-[13px] font-semibold text-amber-700 hover:bg-amber-50 whitespace-nowrap"
+            active-class="bg-amber-50 text-amber-800"
+          >
+            Settings
+          </NuxtLink>
         </nav>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -143,6 +151,15 @@
           @click="mobileMenuOpen = false"
         >
           Users &amp; MySQL
+        </NuxtLink>
+        <NuxtLink
+          v-if="user?.role === 'admin'"
+          to="/admin/settings"
+          class="block px-3.5 py-2.5 rounded-xl text-sm font-semibold text-amber-800 hover:bg-amber-50"
+          active-class="bg-amber-50 text-amber-900"
+          @click="mobileMenuOpen = false"
+        >
+          Settings
         </NuxtLink>
 
         <div class="pt-2 mt-2 border-t border-slate-100 flex items-center gap-2">
@@ -284,7 +301,7 @@
       aria-label="Mobile Navigation"
       class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg"
     >
-      <div class="grid h-14 text-[11px] font-bold" :class="user.role === 'admin' ? 'grid-cols-4' : 'grid-cols-3'">
+      <div class="grid h-14 text-[11px] font-bold" :class="user.role === 'admin' ? 'grid-cols-5' : 'grid-cols-3'">
         <NuxtLink
           to="/"
           class="flex flex-col items-center justify-center gap-0.5 text-slate-500"
@@ -311,11 +328,20 @@
         </NuxtLink>
         <NuxtLink
           v-if="user.role === 'admin'"
+          to="/admin/settings"
+          class="flex flex-col items-center justify-center gap-0.5 text-amber-700"
+          active-class="text-amber-900 bg-amber-50/70"
+        >
+          <span class="text-base leading-none">&#9881;</span>
+          <span>Settings</span>
+        </NuxtLink>
+        <NuxtLink
+          v-if="user.role === 'admin'"
           to="/admin/orders"
           class="relative flex flex-col items-center justify-center gap-0.5 text-amber-700"
           :class="route.path.startsWith('/admin') ? 'text-amber-900 bg-amber-50/70' : ''"
         >
-          <span class="text-base leading-none">&#9881;</span>
+          <span class="text-base leading-none">&#9965;</span>
           <span>Admin</span>
           <span
             v-if="pendingOrdersCount > 0"

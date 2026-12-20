@@ -1,6 +1,7 @@
 <template>
   <div class="max-w-md mx-auto px-4 py-14">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
+      <template v-if="!user">
       <div class="mb-4">
         <BrandLogo size="sm" />
       </div>
@@ -64,6 +65,19 @@
         New here?
         <NuxtLink to="/register" class="font-bold text-blue-700 hover:underline">Create a free account</NuxtLink>
       </p>
+      </template>
+      <div v-else class="py-6 text-center space-y-3">
+        <p class="text-sm font-semibold text-slate-700">
+          You are already signed in as <span class="font-extrabold">{{ user.name }}</span>.
+        </p>
+        <p class="text-xs text-slate-500">Redirecting to your account…</p>
+        <NuxtLink
+          :to="user.role === 'admin' ? '/admin/templates' : '/me'"
+          class="inline-block px-5 py-2.5 rounded-xl text-sm font-bold bg-blue-700 text-white hover:bg-blue-800"
+        >
+          Continue
+        </NuxtLink>
+      </div>
     </div>
   </div>
 </template>
@@ -71,10 +85,29 @@
 <script setup lang="ts">
 useHead({ title: 'Sign In — DG Invitation' })
 const { user, fetchUser, login } = useAuth()
+const redirecting = ref(false)
+
+async function goAfterLogin(u: { role?: string } | null) {
+  if (!u || redirecting.value) return
+  redirecting.value = true
+  const target = u.role === 'admin' ? '/admin/templates' : '/me'
+  try {
+    await navigateTo(target)
+  } catch {
+    if (import.meta.client) window.location.assign(target)
+  } finally {
+    redirecting.value = false
+  }
+}
+
 await fetchUser()
 if (user.value) {
-  await navigateTo(user.value.role === 'admin' ? '/admin/templates' : '/me')
+  await goAfterLogin(user.value)
 }
+
+watch(user, (u) => {
+  if (u) void goAfterLogin(u)
+})
 
 const email = ref('')
 const password = ref('')
@@ -87,7 +120,7 @@ async function onSubmit() {
   errorMsg.value = ''
   try {
     const loggedIn = await login(email.value, password.value)
-    await navigateTo(loggedIn.role === 'admin' ? '/admin/templates' : '/me')
+    await goAfterLogin(loggedIn)
   } catch (err: any) {
     errorMsg.value = err?.data?.statusMessage || err?.data?.message || 'Invalid email or password.'
   } finally {
@@ -95,6 +128,6 @@ async function onSubmit() {
   }
 }
 async function onSocialSuccess(loggedIn: { role?: string }) {
-  await navigateTo(loggedIn?.role === 'admin' ? '/admin/templates' : '/me')
+  await goAfterLogin(loggedIn)
 }
 </script>

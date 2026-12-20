@@ -59,6 +59,12 @@
         </svg>
         <span>Continue with Telegram</span>
       </button>
+      <p
+        v-if="mounted && providers.telegram.enabled && !clientOriginOk"
+        class="text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl leading-relaxed"
+      >
+        Telegram Login needs a public HTTPS domain registered with <code class="font-mono">@BotFather</code> (<code class="font-mono">/setdomain</code>). It cannot open a popup on localhost, so the button will not respond here.
+      </p>
     </div>
 
     <p v-if="busy" class="text-center text-xs font-semibold text-blue-700">
@@ -82,6 +88,8 @@ const googleBtnRef = ref<HTMLElement | null>(null)
 const telegramBtnRef = ref<HTMLElement | null>(null)
 const busy = ref(false)
 const localError = ref('')
+const mounted = ref(false)
+const clientOriginOk = ref(true)
 
 const providers = reactive({
   google: { enabled: false, clientId: '' },
@@ -90,9 +98,9 @@ const providers = reactive({
 
 function showSetupHint(provider: 'google' | 'telegram') {
   if (provider === 'google') {
-    localError.value = 'Google Sign-In is ready — add your free GOOGLE_CLIENT_ID in backend/.env to activate the live Google popup.'
+    localError.value = 'Google Sign-In is ready — configure the Google Client ID in Admin → Settings.'
   } else {
-    localError.value = 'Telegram Login is ready — add TELEGRAM_BOT_USERNAME and TELEGRAM_BOT_TOKEN (from @BotFather) in backend/.env to activate.'
+    localError.value = 'Telegram Login is ready — add Bot Username and Bot Token in Admin → Settings (from @BotFather).'
   }
 }
 
@@ -188,6 +196,9 @@ function mountTelegramWidget() {
 }
 
 onMounted(async () => {
+  const hostname = window.location.hostname
+  clientOriginOk.value = !(hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '[::1]' || hostname === '::1' || hostname.endsWith('.local'))
+  mounted.value = true
   try {
     const res = await $fetch<typeof providers>('/api/auth/providers')
     if (res?.google) {

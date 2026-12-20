@@ -11,6 +11,7 @@
         </div>
       </div>
 
+      <template v-if="!(user && user.role === 'admin')">
       <form class="space-y-4" @submit.prevent="onSubmit">
         <div>
           <label class="block text-xs font-bold text-slate-300 mb-1.5">Admin Email</label>
@@ -57,6 +58,13 @@
           {{ loading ? 'Verifying...' : 'Sign In to Admin Panel' }}
         </button>
       </form>
+      </template>
+      <div v-else class="py-6 text-center space-y-2">
+        <p class="text-sm font-semibold text-white">
+          Signed in as admin <span class="font-extrabold">{{ user.name }}</span>
+        </p>
+        <p class="text-xs text-slate-400">Redirecting to the admin panel…</p>
+      </div>
 
       <div class="mt-6 pt-5 border-t border-slate-800 text-center">
         <NuxtLink to="/" class="text-xs font-semibold text-slate-400 hover:text-white">
@@ -72,10 +80,29 @@ definePageMeta({ layout: 'blank' })
 useHead({ title: 'Admin Sign In — DG Invitation' })
 
 const { user, fetchUser, login } = useAuth()
+const redirecting = ref(false)
+
+async function goAfterLogin(u: { role?: string } | null) {
+  if (!u || u.role !== 'admin' || redirecting.value) return
+  redirecting.value = true
+  const target = '/admin/templates'
+  try {
+    await navigateTo(target)
+  } catch {
+    if (import.meta.client) window.location.assign(target)
+  } finally {
+    redirecting.value = false
+  }
+}
+
 await fetchUser()
 if (user.value?.role === 'admin') {
-  await navigateTo('/admin/templates')
+  await goAfterLogin(user.value)
 }
+
+watch(user, (u) => {
+  if (u?.role === 'admin') void goAfterLogin(u)
+})
 
 const email = ref('')
 const password = ref('')
@@ -94,7 +121,7 @@ async function onSubmit() {
       errorMsg.value = 'Admin privileges are required for this portal.'
       return
     }
-    await navigateTo('/admin/templates')
+    await goAfterLogin(loggedIn)
   } catch (err: any) {
     errorMsg.value = err?.data?.statusMessage || err?.data?.message || 'Invalid administrator credentials.'
   } finally {
