@@ -18,6 +18,10 @@ class User extends Authenticatable
         'phone',
         'password',
         'role',
+        'google_id',
+        'telegram_id',
+        'telegram_username',
+        'avatar_url',
     ];
 
     protected $hidden = [

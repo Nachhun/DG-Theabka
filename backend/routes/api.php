@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\EventController;
 use App\Http\Controllers\Api\GuestController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PublicInvitationController;
+use App\Http\Controllers\Api\SocialAuthController;
 use App\Http\Controllers\Api\TemplateController;
 use App\Http\Controllers\Api\UploadController;
 use Illuminate\Support\Facades\DB;
@@ -32,9 +33,12 @@ Route::get('/health', function () {
 });
 
 // Auth (Rate Limited)
+Route::get('/auth/providers', [SocialAuthController::class, 'providers']);
 Route::middleware('throttle:15,1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/google', [SocialAuthController::class, 'google']);
+    Route::post('/auth/telegram', [SocialAuthController::class, 'telegram']);
 });
 Route::get('/auth/me', [AuthController::class, 'me']);
 Route::post('/auth/logout', [AuthController::class, 'logout']);

@@ -62,6 +62,10 @@
         </button>
       </form>
 
+      <div class="mt-5">
+        <SocialLoginButtons @success="onSocialSuccess" />
+      </div>
+
       <p class="mt-5 text-center text-xs text-slate-500">
         Already have an account?
         <NuxtLink to="/login" class="font-bold text-blue-700 hover:underline">Sign In</NuxtLink>
@@ -94,5 +98,9 @@ async function onSubmit() {
   } finally {
     loading.value = false
   }
+}
+async function onSocialSuccess() {
+  const tpl = route.query.template ? `?create=1&template=${encodeURIComponent(String(route.query.template))}` : ''
+  await navigateTo(`/me${tpl}`)
 }
 </script>

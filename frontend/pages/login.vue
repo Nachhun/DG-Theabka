@@ -1,8 +1,8 @@
 <template>
   <div class="max-w-md mx-auto px-4 py-14">
     <div class="bg-white rounded-3xl border border-slate-200 shadow-sm p-8">
-      <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-700 to-amber-500 text-white font-extrabold flex items-center justify-center shadow-sm mb-4">
-        DG
+      <div class="mb-4">
+        <BrandLogo size="sm" />
       </div>
       <h1 class="text-2xl font-extrabold text-slate-900 mb-1">Welcome Back</h1>
       <p class="text-sm text-slate-500 mb-6 kh-text">
@@ -56,6 +56,10 @@
         </button>
       </form>
 
+      <div class="mt-5">
+        <SocialLoginButtons @success="onSocialSuccess" />
+      </div>
+
       <p class="mt-6 text-center text-xs text-slate-500">
         New here?
         <NuxtLink to="/register" class="font-bold text-blue-700 hover:underline">Create a free account</NuxtLink>
@@ -89,5 +93,8 @@ async function onSubmit() {
   } finally {
     loading.value = false
   }
+}
+async function onSocialSuccess(loggedIn: { role?: string }) {
+  await navigateTo(loggedIn?.role === 'admin' ? '/admin/templates' : '/me')
 }
 </script>

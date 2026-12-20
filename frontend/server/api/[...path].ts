@@ -66,11 +66,11 @@ export default defineEventHandler(async (event) => {
     return text
   }
 
-  // Persist Sanctum Bearer token in HttpOnly cookie on login / register
+  // Persist Sanctum Bearer token in HttpOnly cookie on login / register / Google / Telegram OAuth
   if (
     upstream.ok &&
     parsed?.token &&
-    (reqUrl.pathname === '/api/auth/login' || reqUrl.pathname === '/api/auth/register')
+    ['/api/auth/login', '/api/auth/register', '/api/auth/google', '/api/auth/telegram'].includes(reqUrl.pathname)
   ) {
     setCookie(event, TOKEN_COOKIE, String(parsed.token), {
       httpOnly: true,

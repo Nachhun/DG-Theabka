@@ -6,6 +6,7 @@ use App\Models\InvitationTemplate;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class DgInvitationApiTest extends TestCase
@@ -460,5 +461,72 @@ class DgInvitationApiTest extends TestCase
         // 6. Admin deletes temporary plan cleanly
         $this->actingAs($admin, 'sanctum')->deleteJson("/api/admin/plans/{$planId}")
             ->assertOk();
+    }
+
+    public function test_google_and_telegram_social_auth_security_and_login(): void
+    {
+        $botToken = '999999:TEST_BOT_SECRET_TOKEN_XYZ';
+        putenv("TELEGRAM_BOT_TOKEN={$botToken}");
+        putenv('TELEGRAM_BOT_USERNAME=dgtheabka_bot');
+        putenv('GOOGLE_CLIENT_ID=test-google-client-id.apps.googleusercontent.com');
+
+        // 1. /api/auth/providers exposes public config only, NEVER bot token
+        $prov = $this->getJson('/api/auth/providers')
+            ->assertOk()
+            ->assertJsonPath('google.enabled', true)
+            ->assertJsonPath('telegram.enabled', true)
+            ->assertJsonPath('telegram.botUsername', 'dgtheabka_bot');
+        $this->assertStringNotContainsString($botToken, $prov->getContent());
+
+        // 2. Valid Telegram HMAC-SHA256 payload logs in and creates user
+        $tgFields = [
+            'auth_date' => time(),
+            'first_name' => 'Chhunna',
+            'id' => 778899001,
+            'last_name' => 'Ouk',
+            'username' => 'chhunna_dev',
+        ];
+        ksort($tgFields);
+        $checkString = collect($tgFields)->map(fn ($v, $k) => "{$k}={$v}")->implode("\n");
+        $validHash = hash_hmac('sha256', $checkString, hash('sha256', $botToken, true));
+
+        $this->postJson('/api/auth/telegram', array_merge($tgFields, ['hash' => $validHash]))
+            ->assertOk()
+            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email', 'role']])
+            ->assertJsonPath('user.name', 'Chhunna Ouk');
+
+        // 3. Tampered Telegram hash rejected (401)
+        $this->postJson('/api/auth/telegram', array_merge($tgFields, ['hash' => str_repeat('a', 64)]))
+            ->assertStatus(401);
+
+        // 4. Expired Telegram auth_date (> 24h) rejected (401)
+        $expiredFields = array_merge($tgFields, ['auth_date' => time() - 90000]);
+        ksort($expiredFields);
+        $expCheck = collect($expiredFields)->map(fn ($v, $k) => "{$k}={$v}")->implode("\n");
+        $expHash = hash_hmac('sha256', $expCheck, hash('sha256', $botToken, true));
+        $this->postJson('/api/auth/telegram', array_merge($expiredFields, ['hash' => $expHash]))
+            ->assertStatus(401);
+
+        // 5. Google ID Token verified via Google tokeninfo (mocked HTTP)
+        Http::fake([
+            'https://oauth2.googleapis.com/tokeninfo*' => Http::response([
+                'aud' => 'test-google-client-id.apps.googleusercontent.com',
+                'sub' => 'google-sub-123456',
+                'email' => 'couple@gmail.com',
+                'email_verified' => 'true',
+                'name' => 'Vanpich & Hatha',
+                'picture' => 'https://example.com/avatar.jpg',
+            ], 200),
+        ]);
+
+        $this->postJson('/api/auth/google', ['credential' => 'fake.jwt.token'])
+            ->assertOk()
+            ->assertJsonStructure(['token', 'user' => ['id', 'name', 'email']])
+            ->assertJsonPath('user.email', 'couple@gmail.com');
+
+        // Cleanup test env vars
+        putenv('TELEGRAM_BOT_TOKEN=');
+        putenv('TELEGRAM_BOT_USERNAME=');
+        putenv('GOOGLE_CLIENT_ID=');
     }
 }
