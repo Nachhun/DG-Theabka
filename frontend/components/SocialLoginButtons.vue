@@ -9,7 +9,7 @@
     </div>
 
     <div class="space-y-2.5">
-      <!-- 1. Google Sign-In -->
+      <!-- 1. Google Sign-In (Clean White Pill Style) -->
       <div v-if="providers.google.enabled" class="flex justify-center">
         <div ref="googleBtnRef" class="w-full flex justify-center min-h-[42px]" />
       </div>
@@ -17,27 +17,44 @@
         v-else
         type="button"
         :disabled="busy"
-        class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 transition shadow-2xs"
+        class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs"
         @click="showSetupHint('google')"
       >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-          <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.8-5.5 3.8-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.2 14.7 2.2 12 2.2 6.6 2.2 2.2 6.6 2.2 12s4.4 9.8 9.8 9.8c5.7 0 9.4-4 9.4-9.6 0-.6-.1-1.1-.2-1.6H12z" />
+          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z" />
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z" />
+          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z" />
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z" />
         </svg>
         <span>Continue with Google</span>
       </button>
 
-      <!-- 2. Telegram Login -->
-      <div v-if="providers.telegram.enabled" class="flex justify-center">
-        <div ref="telegramBtnRef" class="w-full flex justify-center min-h-[40px]" />
+      <!-- 2. Telegram Login (Matching White Pill Style like Google!) -->
+      <div v-if="providers.telegram.enabled" class="relative w-full">
+        <button
+          type="button"
+          :disabled="busy"
+          class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs pointer-events-none"
+        >
+          <svg class="w-4 h-4 shrink-0 text-[#229ED9]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M9.04 15.47 8.64 21c.57 0 .82-.25 1.12-.54l2.69-2.57 5.58 4.08c1.02.56 1.74.27 2.02-.94L23.7 3.93c.35-1.5-.54-2.09-1.54-1.72L1.88 10.03c-1.39.54-1.37 1.31-.24 1.66l5.18 1.62L18.85 5.7c.57-.38 1.09-.17.66.21L9.04 15.47z" />
+          </svg>
+          <span>Continue with Telegram</span>
+        </button>
+        <!-- Transparent official Telegram widget overlay so clicks open official Telegram auth popup while keeping exact Google-like styling -->
+        <div
+          ref="telegramBtnRef"
+          class="absolute inset-0 opacity-0 overflow-hidden flex items-center justify-center cursor-pointer"
+        />
       </div>
       <button
         v-else
         type="button"
         :disabled="busy"
-        class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl bg-[#229ED9] text-white text-sm font-bold hover:brightness-105 transition shadow-2xs"
+        class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs"
         @click="showSetupHint('telegram')"
       >
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <svg class="w-4 h-4 shrink-0 text-[#229ED9]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
           <path d="M9.04 15.47 8.64 21c.57 0 .82-.25 1.12-.54l2.69-2.57 5.58 4.08c1.02.56 1.74.27 2.02-.94L23.7 3.93c.35-1.5-.54-2.09-1.54-1.72L1.88 10.03c-1.39.54-1.37 1.31-.24 1.66l5.18 1.62L18.85 5.7c.57-.38 1.09-.17.66.21L9.04 15.47z" />
         </svg>
         <span>Continue with Telegram</span>
