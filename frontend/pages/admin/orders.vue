@@ -426,6 +426,71 @@
             </div>
           </form>
         </div>
+
+        <!-- Google & Telegram Social Login Settings (Stored Safely in MySQL) -->
+        <div class="rounded-2xl bg-white border border-blue-200/80 p-5 sm:p-6 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900">Google &amp; Telegram Login Settings</h2>
+              <p class="text-xs text-slate-500">Configure 1-click Google Sign-In and Telegram Login directly from Admin (no .env editing needed).</p>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-extrabold uppercase">
+              <span
+                class="px-2.5 py-1 rounded-full"
+                :class="socialForm.googleClientId ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'"
+              >
+                Google: {{ socialForm.googleClientId ? 'Active' : 'Off' }}
+              </span>
+              <span
+                class="px-2.5 py-1 rounded-full"
+                :class="socialForm.telegramBotUsername && socialHasToken ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'"
+              >
+                Telegram: {{ socialForm.telegramBotUsername && socialHasToken ? 'Active' : 'Off' }}
+              </span>
+            </div>
+          </div>
+
+          <form class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs" @submit.prevent="saveSocialAuth">
+            <div class="md:col-span-2">
+              <label class="block font-bold text-slate-700 mb-1">Google OAuth 2.0 Web Client ID</label>
+              <input
+                v-model="socialForm.googleClientId"
+                placeholder="1234567890-xxxx.apps.googleusercontent.com"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Telegram Bot Username (from @BotFather)</label>
+              <input
+                v-model="socialForm.telegramBotUsername"
+                placeholder="dg_theabka_bot"
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs"
+              />
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">
+                Telegram Bot Token
+                <span v-if="socialHasToken" class="ml-1 text-emerald-700 font-semibold">(Saved in DB — leave blank to keep)</span>
+              </label>
+              <input
+                v-model="socialForm.telegramBotToken"
+                type="password"
+                autocomplete="off"
+                placeholder="123456789:AAF..."
+                class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs"
+              />
+            </div>
+            <div class="md:col-span-2 flex justify-end pt-1">
+              <button
+                type="submit"
+                :disabled="savingSocial"
+                class="px-6 py-2.5 rounded-xl text-xs font-extrabold bg-blue-700 text-white hover:bg-blue-800 shadow-sm disabled:opacity-50"
+              >
+                {{ savingSocial ? 'Saving...' : 'Save Google & Telegram Settings' }}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
 
       <!-- ==================== TAB 3: CUSTOMER EVENTS & MANUAL UNLOCK ==================== -->
@@ -659,6 +724,15 @@ const merchantForm = reactive({
   telegramContact: ''
 })
 
+// Google & Telegram OAuth Settings State
+const savingSocial = ref(false)
+const socialHasToken = ref(false)
+const socialForm = reactive({
+  googleClientId: '',
+  telegramBotUsername: '',
+  telegramBotToken: ''
+})
+
 const statusTabs = [
   { value: 'all', label: 'All Orders' },
   { value: 'pending', label: 'Pending Review' },
@@ -735,9 +809,47 @@ async function toggleEventPaid(ev: any) {
   }
 }
 
+async function loadSocialAuth() {
+  if (!user.value || user.value.role !== 'admin') return
+  try {
+    const headers = import.meta.server ? useRequestHeaders(['cookie']) : undefined
+    const res = await $fetch<{ googleClientId: string; telegramBotUsername: string; hasTelegramBotToken: boolean }>('/api/admin/social-auth', { headers })
+    socialForm.googleClientId = res.googleClientId || ''
+    socialForm.telegramBotUsername = res.telegramBotUsername || ''
+    socialHasToken.value = !!res.hasTelegramBotToken
+    socialForm.telegramBotToken = ''
+  } catch {
+    // Non-blocking
+  }
+}
+
+async function saveSocialAuth() {
+  if (savingSocial.value) return
+  savingSocial.value = true
+  toast.value = ''
+  errorMsg.value = ''
+  try {
+    const res = await $fetch<{ settings: { googleClientId: string; telegramBotUsername: string; hasTelegramBotToken: boolean } }>('/api/admin/social-auth', {
+      method: 'PUT',
+      body: {
+        googleClientId: socialForm.googleClientId.trim(),
+        telegramBotUsername: socialForm.telegramBotUsername.trim(),
+        ...(socialForm.telegramBotToken.trim() ? { telegramBotToken: socialForm.telegramBotToken.trim() } : {})
+      }
+    })
+    socialHasToken.value = !!res?.settings?.hasTelegramBotToken
+    socialForm.telegramBotToken = ''
+    toast.value = 'Google & Telegram login settings saved to MySQL!'
+  } catch (err: any) {
+    errorMsg.value = err?.data?.message || err?.data?.statusMessage || 'Failed to save social login settings.'
+  } finally {
+    savingSocial.value = false
+  }
+}
+
 async function refreshAll() {
   errorMsg.value = ''
-  await Promise.all([loadOrders(), loadPlansAndMerchant(), loadAdminEvents()])
+  await Promise.all([loadOrders(), loadPlansAndMerchant(), loadAdminEvents(), loadSocialAuth()])
 }
 
 function openCreatePlan() {

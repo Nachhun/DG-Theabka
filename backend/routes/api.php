@@ -34,7 +34,7 @@ Route::get('/health', function () {
 
 // Auth (Rate Limited)
 Route::get('/auth/providers', [SocialAuthController::class, 'providers']);
-Route::middleware('throttle:15,1')->group(function () {
+Route::middleware('throttle:10,1')->group(function () {
     Route::post('/auth/register', [AuthController::class, 'register']);
     Route::post('/auth/login', [AuthController::class, 'login']);
     Route::post('/auth/google', [SocialAuthController::class, 'google']);
@@ -82,21 +82,23 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/admin/orders/{order}/reject', [OrderController::class, 'reject'])->middleware('throttle:30,1');
 
         Route::get('/admin/plans', [OrderController::class, 'adminPlans']);
-        Route::post('/admin/plans', [OrderController::class, 'storePlan']);
-        Route::put('/admin/plans/{plan}', [OrderController::class, 'updatePlan']);
-        Route::delete('/admin/plans/{plan}', [OrderController::class, 'destroyPlan']);
-        Route::put('/admin/merchant-settings', [OrderController::class, 'updateMerchantSettings']);
-        Route::post('/templates', [TemplateController::class, 'store']);
+        Route::post('/admin/plans', [OrderController::class, 'storePlan'])->middleware('throttle:30,1');
+        Route::put('/admin/plans/{plan}', [OrderController::class, 'updatePlan'])->middleware('throttle:30,1');
+        Route::delete('/admin/plans/{plan}', [OrderController::class, 'destroyPlan'])->middleware('throttle:30,1');
+        Route::put('/admin/merchant-settings', [OrderController::class, 'updateMerchantSettings'])->middleware('throttle:30,1');
+        Route::get('/admin/social-auth', [SocialAuthController::class, 'adminSettings']);
+        Route::put('/admin/social-auth', [SocialAuthController::class, 'updateAdminSettings'])->middleware('throttle:30,1');
+        Route::post('/templates', [TemplateController::class, 'store'])->middleware('throttle:30,1');
         Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip'])->middleware('throttle:15,1');
-        Route::put('/templates/{template}', [TemplateController::class, 'update']);
-        Route::delete('/templates/{template}', [TemplateController::class, 'destroy']);
+        Route::put('/templates/{template}', [TemplateController::class, 'update'])->middleware('throttle:30,1');
+        Route::delete('/templates/{template}', [TemplateController::class, 'destroy'])->middleware('throttle:30,1');
 
         Route::get('/admin/stats', [AdminController::class, 'stats']);
         Route::get('/admin/db-status', [AdminController::class, 'dbStatus']);
         Route::get('/admin/events', [AdminController::class, 'events']);
         Route::patch('/admin/events/{event}/billing', [AdminController::class, 'updateEventBilling'])->middleware('throttle:30,1');
         Route::get('/admin/users', [AdminController::class, 'users']);
-        Route::put('/admin/users/{user}', [AdminController::class, 'updateUserRole']);
+        Route::put('/admin/users/{user}', [AdminController::class, 'updateUserRole'])->middleware('throttle:30,1');
         Route::delete('/admin/users/{user}', [AdminController::class, 'deleteUser'])->middleware('throttle:20,1');
         Route::get('/admin/backup', [AdminController::class, 'backup'])->middleware('throttle:10,1');
     });

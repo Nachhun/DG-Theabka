@@ -30,11 +30,11 @@
       </button>
 
       <!-- 2. Telegram Login (Matching White Pill Style like Google!) -->
-      <div v-if="providers.telegram.enabled" class="relative w-full">
+      <div v-if="providers.telegram.enabled" class="relative w-full max-w-[320px] mx-auto">
         <button
           type="button"
           :disabled="busy"
-          class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs pointer-events-none"
+          class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-full border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs pointer-events-none"
         >
           <svg class="w-4 h-4 shrink-0 text-[#229ED9]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
             <path d="M9.04 15.47 8.64 21c.57 0 .82-.25 1.12-.54l2.69-2.57 5.58 4.08c1.02.56 1.74.27 2.02-.94L23.7 3.93c.35-1.5-.54-2.09-1.54-1.72L1.88 10.03c-1.39.54-1.37 1.31-.24 1.66l5.18 1.62L18.85 5.7c.57-.38 1.09-.17.66.21L9.04 15.47z" />
@@ -51,7 +51,7 @@
         v-else
         type="button"
         :disabled="busy"
-        class="w-full flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs"
+        class="w-full max-w-[320px] mx-auto flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-full border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 hover:border-slate-400 transition shadow-2xs"
         @click="showSetupHint('telegram')"
       >
         <svg class="w-4 h-4 shrink-0 text-[#229ED9]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\AppSetting;
 use App\Models\User;
 use App\Support\DgSerializer;
 use Illuminate\Http\JsonResponse;
@@ -17,18 +18,63 @@ class SocialAuthController extends Controller
      */
     public function providers(): JsonResponse
     {
-        $googleClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
-        $telegramBotUsername = ltrim(trim((string) env('TELEGRAM_BOT_USERNAME', '')), '@');
-        $telegramHasToken = trim((string) env('TELEGRAM_BOT_TOKEN', '')) !== '';
+        $cfg = AppSetting::socialAuthConfig();
 
         return response()->json([
             'google' => [
-                'enabled' => $googleClientId !== '',
-                'clientId' => $googleClientId,
+                'enabled' => $cfg['googleClientId'] !== '',
+                'clientId' => $cfg['googleClientId'],
             ],
             'telegram' => [
-                'enabled' => $telegramBotUsername !== '' && $telegramHasToken,
-                'botUsername' => $telegramBotUsername,
+                'enabled' => $cfg['telegramBotUsername'] !== '' && $cfg['telegramBotToken'] !== '',
+                'botUsername' => $cfg['telegramBotUsername'],
+            ],
+        ]);
+    }
+
+    /**
+     * Admin: Read current Google & Telegram login settings (bot token masked as boolean).
+     */
+    public function adminSettings(): JsonResponse
+    {
+        $cfg = AppSetting::socialAuthConfig();
+
+        return response()->json([
+            'googleClientId' => $cfg['googleClientId'],
+            'telegramBotUsername' => $cfg['telegramBotUsername'],
+            'hasTelegramBotToken' => $cfg['telegramBotToken'] !== '',
+        ]);
+    }
+
+    /**
+     * Admin: Save Google & Telegram OAuth settings in MySQL app_settings.
+     */
+    public function updateAdminSettings(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'googleClientId' => ['nullable', 'string', 'max:255'],
+            'telegramBotUsername' => ['nullable', 'string', 'max:80'],
+            'telegramBotToken' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        if (array_key_exists('googleClientId', $validated)) {
+            AppSetting::setValue('google_client_id', trim((string) ($validated['googleClientId'] ?? '')));
+        }
+        if (array_key_exists('telegramBotUsername', $validated)) {
+            AppSetting::setValue('telegram_bot_username', ltrim(trim((string) ($validated['telegramBotUsername'] ?? '')), '@'));
+        }
+        if (! empty($validated['telegramBotToken'])) {
+            AppSetting::setValue('telegram_bot_token', trim((string) $validated['telegramBotToken']));
+        }
+
+        $fresh = AppSetting::socialAuthConfig();
+
+        return response()->json([
+            'message' => 'Google & Telegram login settings saved!',
+            'settings' => [
+                'googleClientId' => $fresh['googleClientId'],
+                'telegramBotUsername' => $fresh['telegramBotUsername'],
+                'hasTelegramBotToken' => $fresh['telegramBotToken'] !== '',
             ],
         ]);
     }
@@ -42,10 +88,10 @@ class SocialAuthController extends Controller
             'credential' => ['required', 'string', 'max:4096'],
         ]);
 
-        $expectedClientId = trim((string) env('GOOGLE_CLIENT_ID', ''));
+        $expectedClientId = AppSetting::socialAuthConfig()['googleClientId'];
         if ($expectedClientId === '') {
             return response()->json([
-                'message' => 'Google Sign-In is not configured yet on the server (set GOOGLE_CLIENT_ID in backend/.env).',
+                'message' => 'Google Sign-In is not configured yet (set it in Admin -> KHQR & Pricing -> Settings).',
             ], 503);
         }
 
@@ -116,19 +162,17 @@ class SocialAuthController extends Controller
             'hash' => ['required', 'string', 'size:64'],
         ]);
 
-        $botToken = trim((string) env('TELEGRAM_BOT_TOKEN', ''));
+        $botToken = AppSetting::socialAuthConfig()['telegramBotToken'];
         if ($botToken === '') {
             return response()->json([
-                'message' => 'Telegram Login is not configured yet on the server (set TELEGRAM_BOT_TOKEN in backend/.env).',
+                'message' => 'Telegram Login is not configured yet (set it in Admin -> KHQR & Pricing -> Settings).',
             ], 503);
         }
 
-        // Reject stale auth payloads older than 24 hours
         if (abs(time() - (int) $validated['auth_date']) > 86400) {
             return response()->json(['message' => 'Telegram authentication expired. Please try again.'], 401);
         }
 
-        // Official Telegram data-check-string verification
         $checkFields = collect($validated)
             ->except('hash')
             ->filter(fn ($v) => $v !== null && $v !== '')
