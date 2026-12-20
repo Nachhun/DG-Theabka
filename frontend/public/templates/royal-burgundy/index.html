@@ -1394,6 +1394,12 @@
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
+      // Escape values before they are interpolated into innerHTML (query params are attacker-controlled)
+      function escHtml(v) {
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+        });
+      }
       var guest = params.get('guest');
       var host = params.get('host');
       var date = params.get('date');
@@ -1475,7 +1481,7 @@
           im.alt = displayHost + ' Wedding';
         });
         document.querySelectorAll('#gallery .chapter-location-tag').forEach(function (el) {
-          el.innerHTML = '<span class="location-gem">❖</span> ' + (venue || displayHost);
+          el.innerHTML = '<span class="location-gem">❖</span> ' + escHtml(venue || displayHost);
         });
         document.querySelectorAll('#gallery .story-pill-badge').forEach(function (el) {
           el.textContent = venue || 'Wedding Moment';
@@ -1516,13 +1522,13 @@
           var c0 = timelineCards[0];
           var vText0 = c0.querySelector('.event-venue-text');
           if (vText0) {
-            vText0.innerHTML = '<strong>' + (venue || 'Wedding Venue') + '</strong>' + (address ? '<br>' + address : '');
+            vText0.innerHTML = '<strong>' + escHtml(venue || 'Wedding Venue') + '</strong>' + (address ? '<br>' + escHtml(address) : '');
           }
           var tDisp0 = c0.querySelector('.event-time-display');
           if (tDisp0 && date) tDisp0.textContent = date;
           var mapLink0 = c0.querySelector('.btn-map-link');
           if (mapLink0) {
-            mapLink0.href = mapUrl || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([venue, address].filter(Boolean).join(' ')));
+            mapLink0.href = (mapUrl && /^https?:\/\//i.test(mapUrl)) ? mapUrl : ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([venue, address].filter(Boolean).join(' ')));
           }
           // Hide 2nd hardcoded NZ restaurant card ("Jolly Seafood Restaurant, Wigram, Christchurch")
           for (var ti = 1; ti < timelineCards.length; ti++) {
@@ -1671,7 +1677,7 @@
                 var chTitle = block.querySelector('.chapter-title');
                 if (chTitle && visibleChapterCount === 1) chTitle.textContent = 'Our Wedding Memories';
                 var chLoc = block.querySelector('.chapter-location-tag');
-                if (chLoc) chLoc.innerHTML = '<span class="location-gem">❖</span> ' + venueLabel;
+                if (chLoc) chLoc.innerHTML = '<span class="location-gem">❖</span> ' + escHtml(venueLabel);
               }
             });
           }

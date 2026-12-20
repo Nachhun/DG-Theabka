@@ -88,6 +88,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/admin/merchant-settings', [OrderController::class, 'updateMerchantSettings'])->middleware('throttle:30,1');
         Route::get('/admin/social-auth', [SocialAuthController::class, 'adminSettings']);
         Route::put('/admin/social-auth', [SocialAuthController::class, 'updateAdminSettings'])->middleware('throttle:30,1');
+        Route::get('/admin/settings', [AdminController::class, 'settingsIndex']);
+        Route::post('/admin/settings', [AdminController::class, 'settingsStore'])->middleware('throttle:30,1');
+        Route::put('/admin/settings/{setting}', [AdminController::class, 'settingsUpdate'])->middleware('throttle:30,1');
+        Route::delete('/admin/settings/{setting}', [AdminController::class, 'settingsDestroy'])->middleware('throttle:30,1');
         Route::post('/templates', [TemplateController::class, 'store'])->middleware('throttle:30,1');
         Route::post('/templates/upload-zip', [UploadController::class, 'storeTemplateZip'])->middleware('throttle:15,1');
         Route::put('/templates/{template}', [TemplateController::class, 'update'])->middleware('throttle:30,1');

@@ -17,7 +17,7 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
-            'password' => ['required', 'string', 'min:4'],
+            'password' => ['required', 'string', 'min:8', 'max:200'],
         ]);
 
         $user = User::create([
@@ -79,8 +79,8 @@ class AuthController extends Controller
         $current = (string) ($request->input('currentPassword') ?? $request->input('current_password', ''));
         $next = (string) ($request->input('newPassword') ?? $request->input('new_password', ''));
 
-        if (! $current || strlen($next) < 6) {
-            return response()->json(['message' => 'Current password and new password (min 6 characters) are required.'], 400);
+        if (! $current || ! $next) {
+            return response()->json(['message' => 'Current password and new password (min 8 characters) are required.'], 400);
         }
 
         $user = $request->user();
@@ -88,7 +88,20 @@ class AuthController extends Controller
             return response()->json(['message' => 'Current password is incorrect.'], 400);
         }
 
+        if (strlen($next) < 8 || strlen($next) > 200) {
+            return response()->json(['message' => 'New password must be between 8 and 200 characters.'], 422);
+        }
+
+        if (Hash::check($next, $user->password)) {
+            return response()->json(['message' => 'New password must be different from the current password.'], 422);
+        }
+
         $user->update(['password' => $next]);
+
+        $currentTokenId = $request->user()->currentAccessToken()?->id;
+        if ($currentTokenId !== null) {
+            $user->tokens()->where('id', '!=', $currentTokenId)->delete();
+        }
 
         return response()->json(['ok' => true, 'message' => 'Password updated successfully.']);
     }

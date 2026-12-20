@@ -91,7 +91,7 @@ class SocialAuthController extends Controller
         $expectedClientId = AppSetting::socialAuthConfig()['googleClientId'];
         if ($expectedClientId === '') {
             return response()->json([
-                'message' => 'Google Sign-In is not configured yet (set it in Admin -> KHQR & Pricing -> Settings).',
+                'message' => 'Google Sign-In is not configured yet (set it in Admin -> Settings).',
             ], 503);
         }
 
@@ -165,7 +165,7 @@ class SocialAuthController extends Controller
         $botToken = AppSetting::socialAuthConfig()['telegramBotToken'];
         if ($botToken === '') {
             return response()->json([
-                'message' => 'Telegram Login is not configured yet (set it in Admin -> KHQR & Pricing -> Settings).',
+                'message' => 'Telegram Login is not configured yet (set it in Admin -> Settings).',
             ], 503);
         }
 

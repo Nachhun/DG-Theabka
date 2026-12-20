@@ -64,7 +64,10 @@ class UploadController extends Controller
             mkdir($targetDir, 0755, true);
         }
 
-        $allowedExt = ['html', 'htm', 'css', 'js', 'png', 'jpg', 'jpeg', 'webp', 'svg', 'gif', 'woff', 'woff2', 'ttf', 'mp3', 'json'];
+        $allowedExt = ['html', 'htm', 'css', 'js', 'png', 'jpg', 'jpeg', 'webp', 'gif', 'woff', 'woff2', 'ttf', 'mp3', 'json'];
+        $maxEntryBytes = 20 * 1024 * 1024;
+        $maxTotalBytes = 100 * 1024 * 1024;
+        $totalBytes = 0;
         $zip = new \ZipArchive;
         if ($zip->open($file->getRealPath()) !== true) {
             return response()->json(['statusMessage' => 'Could not open ZIP archive.'], 422);
@@ -82,9 +85,31 @@ class UploadController extends Controller
             if (str_starts_with($entryName, '/') || str_contains($entryName, '..')) {
                 continue;
             }
+            // Reject symlink entries
+            $opsys = 0;
+            $attr = 0;
+            if ($zip->getExternalAttributesIndex($i, $opsys, $attr)
+                && $opsys === \ZipArchive::OPSYS_UNIX
+                && (($attr >> 16) & 0170000) === 0120000) {
+                continue;
+            }
             $ext = strtolower(pathinfo($entryName, PATHINFO_EXTENSION));
             if (! in_array($ext, $allowedExt, true)) {
                 continue;
+            }
+
+            $stat = $zip->statIndex($i);
+            $entrySize = is_array($stat) && isset($stat['size']) ? (int) $stat['size'] : 0;
+            if ($entrySize > $maxEntryBytes) {
+                $zip->close();
+
+                return response()->json(['statusMessage' => 'A file in the ZIP exceeds the 20 MB per-file limit.'], 422);
+            }
+            $totalBytes += $entrySize;
+            if ($totalBytes > $maxTotalBytes) {
+                $zip->close();
+
+                return response()->json(['statusMessage' => 'ZIP archive exceeds the 100 MB total uncompressed limit.'], 422);
             }
 
             $destPath = $targetDir.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $entryName);

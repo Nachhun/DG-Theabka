@@ -207,6 +207,79 @@ class AdminController extends Controller
         ]);
     }
 
+    public function settingsIndex(): JsonResponse
+    {
+        return response()->json([
+            'settings' => AppSetting::orderBy('key')->get()->map(fn ($s) => [
+                'id' => $s->id,
+                'key' => $s->key,
+                'value' => $s->value ?? '',
+                'updatedAt' => $s->updated_at?->toIso8601String(),
+            ])->values(),
+        ]);
+    }
+
+    public function settingsStore(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'key' => ['required', 'string', 'max:80', 'regex:/^[a-z0-9][a-z0-9_.-]*$/', 'unique:app_settings,key'],
+            'value' => ['nullable', 'string', 'max:65000'],
+        ]);
+
+        $setting = AppSetting::create([
+            'key' => trim($validated['key']),
+            'value' => $validated['value'] ?? '',
+        ]);
+
+        return response()->json([
+            'setting' => [
+                'id' => $setting->id,
+                'key' => $setting->key,
+                'value' => $setting->value ?? '',
+            ],
+            'message' => 'Setting created.',
+        ], 201);
+    }
+
+    public function settingsUpdate(Request $request, AppSetting $setting): JsonResponse
+    {
+        $validated = $request->validate([
+            'key' => ['sometimes', 'required', 'string', 'max:80', 'regex:/^[a-z0-9][a-z0-9_.-]*$/', 'unique:app_settings,key,'.$setting->id],
+            'value' => ['sometimes', 'nullable', 'string', 'max:65000'],
+        ]);
+
+        $payload = [];
+        if (array_key_exists('key', $validated)) {
+            $payload['key'] = trim($validated['key']);
+        }
+        if (array_key_exists('value', $validated)) {
+            $payload['value'] = $validated['value'] ?? '';
+        }
+
+        if ($payload !== []) {
+            $setting->update($payload);
+        }
+
+        $fresh = $setting->fresh();
+
+        return response()->json([
+            'setting' => [
+                'id' => $fresh->id,
+                'key' => $fresh->key,
+                'value' => (string) ($fresh->value ?? ''),
+                'updatedAt' => $fresh->updated_at?->toIso8601String(),
+            ],
+            'message' => 'Setting updated.',
+        ]);
+    }
+
+    public function settingsDestroy(AppSetting $setting): JsonResponse
+    {
+        $setting->delete();
+
+        return response()->json(['deleted' => true, 'message' => 'Setting deleted.']);
+    }
+
     public function backup(): JsonResponse
     {
         $dateTag = now()->format('Y-m-d');
@@ -222,6 +295,7 @@ class AdminController extends Controller
         return response()->json([
             'exportedAt' => now()->toIso8601String(),
             'version' => '2.1-laravel',
+            'redacted' => true,
             'counts' => [
                 'users' => $users->count(),
                 'templates' => $templates->count(),
@@ -234,11 +308,25 @@ class AdminController extends Controller
             'data' => [
                 'users' => $users->map(fn ($u) => DgSerializer::user($u)),
                 'templates' => $templates->map(fn ($t) => DgSerializer::template($t)),
-                'events' => $events->map(fn ($e) => DgSerializer::event($e, false, true)),
+                'events' => $events->map(function ($e) {
+                    $data = DgSerializer::event($e, false, true);
+                    $data['telegramBotToken'] = ! empty($data['telegramBotToken']) ? '***REDACTED***' : '';
+                    $data['telegramChatId'] = ! empty($data['telegramChatId']) ? '***REDACTED***' : '';
+
+                    return $data;
+                }),
                 'guests' => $guests->map(fn ($g) => DgSerializer::guest($g)),
                 'orders' => $orders->map(fn ($o) => $o->toApiArray()),
                 'pricing_plans' => $plans->map(fn ($p) => $p->toApiArray()),
-                'app_settings' => $settings->map(fn ($s) => ['key' => $s->key, 'value' => $s->value]),
+                'app_settings' => $settings->map(function ($s) {
+                    $isSecret = (bool) preg_match('/token|secret|password|private/i', $s->key);
+                    $value = $s->value;
+                    if ($isSecret && $value !== null && $value !== '') {
+                        $value = '***REDACTED***';
+                    }
+
+                    return ['key' => $s->key, 'value' => $value];
+                }),
             ],
         ])->header('Content-Disposition', "attachment; filename=\"dg-invitation-backup-{$dateTag}.json\"");
     }

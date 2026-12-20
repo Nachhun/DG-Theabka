@@ -466,9 +466,11 @@ class DgInvitationApiTest extends TestCase
     public function test_google_and_telegram_social_auth_security_and_login(): void
     {
         $botToken = '999999:TEST_BOT_SECRET_TOKEN_XYZ';
-        putenv("TELEGRAM_BOT_TOKEN={$botToken}");
-        putenv('TELEGRAM_BOT_USERNAME=dgtheabka_bot');
-        putenv('GOOGLE_CLIENT_ID=test-google-client-id.apps.googleusercontent.com');
+        config([
+            'dg.social.telegram_bot_token' => $botToken,
+            'dg.social.telegram_bot_username' => 'dgtheabka_bot',
+            'dg.social.google_client_id' => 'test-google-client-id.apps.googleusercontent.com',
+        ]);
 
         // 1. /api/auth/providers exposes public config only, NEVER bot token
         $prov = $this->getJson('/api/auth/providers')
@@ -525,8 +527,10 @@ class DgInvitationApiTest extends TestCase
             ->assertJsonPath('user.email', 'couple@gmail.com');
 
         // Cleanup test env vars
-        putenv('TELEGRAM_BOT_TOKEN=');
-        putenv('TELEGRAM_BOT_USERNAME=');
-        putenv('GOOGLE_CLIENT_ID=');
+        config([
+            'dg.social.telegram_bot_token' => '',
+            'dg.social.telegram_bot_username' => '',
+            'dg.social.google_client_id' => '',
+        ]);
     }
 }

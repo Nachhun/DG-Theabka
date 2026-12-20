@@ -1,8 +1,36 @@
+const securityHeaders = {
+  'X-Frame-Options': 'SAMEORIGIN',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(self), microphone=(), geolocation=()',
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://accounts.google.com https://telegram.org https://oauth.telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' ws: wss: https:; frame-src 'self' https://accounts.google.com https://oauth.telegram.org https://t.me; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+}
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-03-01',
   devtools: { enabled: false },
   modules: ['@nuxtjs/tailwindcss'],
   css: ['~/assets/css/main.css'],
+  runtimeConfig: {
+    public: {
+      // Demo helper UI / credentials are only exposed when explicitly enabled.
+      demoMode: process.env.DEMO_MODE === 'true'
+    }
+  },
+  routeRules: {
+    '/**': { headers: securityHeaders }
+  },
+  vite: {
+    server: {
+      // Allow tunnel hosts (e.g. Cloudflare quick tunnel) in dev.
+      allowedHosts: ['.trycloudflare.com', 'localhost', '127.0.0.1']
+    },
+    preview: {
+      allowedHosts: ['.trycloudflare.com']
+    }
+  },
   app: {
     head: {
       title: 'DG.Theabka — ធៀបការឌីជីថល Digital Invitation',
